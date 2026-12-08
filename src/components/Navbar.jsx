@@ -93,7 +93,7 @@ export default function Navbar({ route = '/' }) {
     <header className="fixed inset-x-0 top-0 z-nav">
       <div className="shell pt-3">
         <nav
-          aria-label="Primary"
+          aria-label={t('nav.primary')}
           className={`flex h-14 items-center justify-between gap-4 rounded-full border ps-4 pe-2 transition-[background-color,border-color,box-shadow] duration-300 ease-out md:h-16 md:ps-5 ${
             scrolled || open
               ? 'border-line bg-surface shadow-[0_18px_40px_-24px_var(--shadow-deep)]'

@@ -6,7 +6,7 @@ import ProjectIndex from './ProjectIndex.jsx';
 
 const featured = FEATURED_IDS.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
 
-function WorkCard({ project, index, isAr, visitLabel }) {
+function WorkCard({ project, index, isAr, visitLabel, coverAlt }) {
   const reveal = useReveal();
   const description = isAr ? project.description_ar : project.description;
   const type = isAr ? project.type_ar : project.type;
@@ -37,7 +37,7 @@ function WorkCard({ project, index, isAr, visitLabel }) {
             height="1000"
             loading="lazy"
             decoding="async"
-            alt={`${project.name} website, home page`}
+            alt={coverAlt.replace('{name}', project.name)}
             className="block aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-700 ease-out can-hover:group-hover:scale-[1.035]"
           />
         </div>
@@ -97,6 +97,7 @@ export default function Work() {
               index={i}
               isAr={isAr}
               visitLabel={t('work.visit')}
+              coverAlt={t('work.coverAlt')}
             />
           ))}
         </ul>
