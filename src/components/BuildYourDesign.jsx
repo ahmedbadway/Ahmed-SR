@@ -199,7 +199,7 @@ export default function BuildYourDesign() {
           >
             <ArrowLeft
               size={16}
-              className="transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100"
+              className="transition-transform rtl:-scale-x-100 can-hover:group-hover:-translate-x-0.5 can-hover:rtl:group-hover:translate-x-0.5"
             />
             {t('build.back')}
           </button>
