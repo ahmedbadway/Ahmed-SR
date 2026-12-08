@@ -193,6 +193,44 @@ test.describe('navigation', () => {
   });
 });
 
+test.describe('process journey', () => {
+  const states = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.journey-step')].map((el) => el.getAttribute('data-state'))
+    );
+
+  test('steps light up in order as the page scrolls, earlier ones settle to done', async ({ page }) => {
+    await page.goto('/');
+    expect(await states(page)).toEqual(['upcoming', 'upcoming', 'upcoming', 'upcoming']);
+
+    // Real wheel input through the section (Lenis drives the scroll).
+    const order = [];
+    await page.mouse.move(200, 200);
+    for (let i = 0; i < 400; i++) {
+      await page.mouse.wheel(0, 160);
+      await page.waitForTimeout(30);
+      const active = (await states(page)).indexOf('active');
+      if (active >= 0 && order[order.length - 1] !== active) order.push(active);
+      if (active === 3) break;
+    }
+    expect(order).toEqual([0, 1, 2, 3]);
+    expect(await states(page)).toEqual(['done', 'done', 'done', 'active']);
+  });
+
+  test('with reduced motion every step shows at once and nothing pins', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/Ahmed-SR/' });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect.poll(() => states(page)).toEqual(['done', 'done', 'done', 'active']);
+    const position = await page.evaluate(
+      () => getComputedStyle(document.querySelector('.journey-stage')).position
+    );
+    expect(position).not.toBe('sticky');
+    for (const el of await page.locator('.journey-text').all()) await expect(el).toBeVisible();
+    await context.close();
+  });
+});
+
 test.describe('language', () => {
   test('switches to Arabic with RTL and persists across reloads', async ({ page }) => {
     await page.goto('/');
