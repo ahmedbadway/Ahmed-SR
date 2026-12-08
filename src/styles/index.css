@@ -712,6 +712,402 @@ html[dir='rtl'] .journey-text {
 }
 
 /* ============================================================
+   Build Your Design: step transitions, phone dock and preview sheet.
+   ============================================================ */
+/* Each step enters from the side the visitor is heading: --sdir is +1 for
+   Next and -1 for Back, --dir flips it under RTL. */
+.builder {
+  --dir: 1;
+}
+html[dir='rtl'] .builder {
+  --dir: -1;
+}
+.builder-step {
+  animation: builder-step-in 380ms var(--ease-out) both;
+}
+@keyframes builder-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(24px * var(--sdir, 1) * var(--dir)));
+  }
+}
+
+.builder-dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-nav);
+  padding: 0.875rem 1.25rem calc(0.875rem + env(safe-area-inset-bottom));
+  background: color-mix(in oklch, var(--bg) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-block-start: 1px solid var(--border);
+}
+
+/* Native modal dialog, docked to the bottom as a sheet. */
+.builder-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  border: 0;
+  border-block-start: 1px solid var(--border-strong);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  transform: translateY(0);
+  transition:
+    transform 320ms var(--ease-out),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+.builder-sheet:not([open]) {
+  transform: translateY(100%);
+}
+@starting-style {
+  .builder-sheet[open] {
+    transform: translateY(100%);
+  }
+}
+.builder-sheet::backdrop {
+  background: oklch(0.08 0.02 265 / 0.6);
+  transition:
+    opacity 320ms var(--ease-out),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+.builder-sheet:not([open])::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  .builder-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   Live preview mock (.pv). The palette arrives as inline variables
+   (--pv-bg, --pv-alt, --pv-accent, --pv-ink); the vibe sets corners,
+   type and spacing. Sizes follow the mock's own width (container units).
+   ============================================================ */
+.pv {
+  --pv-r: 6px;
+  --pv-head: 'AB Sans', 'Reem Kufi Variable', system-ui, sans-serif;
+  --pv-weight: 500;
+  --pv-stretch: 100%;
+  --pv-track: -0.01em;
+  --pv-gap: 4.5cqi;
+  --pv-label-font: inherit;
+  /* Cards sit a step off the page, not in the full secondary color. */
+  --pv-card: color-mix(in oklch, var(--pv-alt) 32%, var(--pv-bg));
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--pv-bg);
+  color: var(--pv-ink);
+  box-shadow: 0 30px 60px -30px var(--shadow-deep);
+  transition: background-color 300ms var(--ease-out);
+}
+.pv[data-vibe='luxury'] {
+  --pv-r: 2px;
+  --pv-head: ui-serif, Georgia, 'Reem Kufi Variable', serif;
+  --pv-weight: 400;
+  --pv-track: 0.06em;
+}
+.pv[data-vibe='bold'] {
+  --pv-r: 0px;
+  --pv-weight: 800;
+  --pv-stretch: 125%;
+  --pv-track: -0.02em;
+  --pv-gap: 3.5cqi;
+}
+.pv[data-vibe='soft'] {
+  --pv-r: 20px;
+  --pv-weight: 600;
+  --pv-gap: 5cqi;
+}
+.pv[data-vibe='editorial'] {
+  --pv-r: 0px;
+  --pv-head: ui-serif, Georgia, 'Reem Kufi Variable', serif;
+  --pv-weight: 500;
+  --pv-label-font: theme('fontFamily.mono');
+}
+/* Arabic: Reem Kufi for headlines, never tracked or set in Latin mono. */
+html[dir='rtl'] .pv {
+  --pv-head: 'Reem Kufi Variable', system-ui, sans-serif;
+  --pv-track: 0;
+  --pv-label-font: inherit;
+}
+
+.pv-chrome {
+  display: flex;
+  gap: 1.4cqi;
+  padding: 2.4cqi 3.5cqi;
+  background: color-mix(in oklch, var(--pv-ink) 8%, var(--pv-bg));
+  border-block-end: 1px solid color-mix(in oklch, var(--pv-ink) 12%, transparent);
+}
+.pv-chrome span {
+  width: 2cqi;
+  height: 2cqi;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--pv-ink) 25%, transparent);
+}
+.pv-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-gap);
+  min-height: 92cqi;
+  padding: 4cqi 5cqi 6cqi;
+  animation: pv-in 260ms var(--ease-out) both;
+}
+@keyframes pv-in {
+  from {
+    opacity: 0;
+  }
+}
+.pv-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqi;
+}
+.pv-brand {
+  font-family: var(--pv-head);
+  font-weight: var(--pv-weight);
+  font-stretch: var(--pv-stretch);
+  font-size: 3.4cqi;
+  letter-spacing: var(--pv-track);
+}
+.pv-links {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqi;
+}
+.pv-links i {
+  display: block;
+  width: 6cqi;
+  height: 1cqi;
+  border-radius: 1cqi;
+  background: color-mix(in oklch, var(--pv-ink) 35%, transparent);
+}
+.pv-cart {
+  display: block;
+  width: 3.6cqi;
+  height: 3.6cqi;
+  border-radius: var(--pv-r);
+  background: var(--pv-accent);
+}
+.pv-line {
+  display: block;
+  width: var(--w, 100%);
+  height: 1.3cqi;
+  border-radius: 1cqi;
+  background: color-mix(in oklch, var(--pv-ink) 22%, transparent);
+}
+.pv-label {
+  font-family: var(--pv-label-font);
+  font-size: 2.4cqi;
+  letter-spacing: 0.08em;
+  color: var(--pv-accent);
+}
+html[dir='rtl'] .pv-label {
+  letter-spacing: 0;
+}
+.pv-h {
+  font-family: var(--pv-head);
+  font-weight: var(--pv-weight);
+  font-stretch: var(--pv-stretch);
+  font-size: 6.4cqi;
+  line-height: 1.08;
+  letter-spacing: var(--pv-track);
+  text-wrap: balance;
+}
+.pv-h-xl {
+  font-size: 9cqi;
+}
+html[dir='rtl'] .pv-h {
+  line-height: 1.35;
+}
+.pv-img {
+  display: block;
+  aspect-ratio: var(--ar, 4/3);
+  border-radius: var(--pv-r);
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--pv-accent) 45%, transparent), transparent 70%),
+    var(--pv-alt);
+}
+.pv-grid-port {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.4cqi;
+}
+.pv-span-2 {
+  grid-column: span 3;
+}
+.pv-split {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 4cqi;
+  align-items: center;
+}
+.pv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqi;
+}
+.pv-card {
+  padding: 3.4cqi;
+  border-radius: var(--pv-r);
+  background: var(--pv-card);
+  border: 1px solid color-mix(in oklch, var(--pv-ink) 10%, transparent);
+}
+.pv-doctor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqi;
+}
+.pv-avatar {
+  width: 12cqi;
+  height: 12cqi;
+  border-radius: 50%;
+  background: var(--pv-accent);
+}
+.pv-row {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqi;
+  padding: 2.4cqi 3cqi;
+  border-radius: var(--pv-r);
+  background: var(--pv-card);
+}
+.pv-dot {
+  flex: none;
+  width: 3cqi;
+  height: 3cqi;
+  border-radius: 50%;
+  background: var(--pv-accent);
+}
+.pv-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqi;
+}
+.pv-tag {
+  align-self: flex-start;
+  font-size: 2.6cqi;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pv-accent);
+}
+.pv-btn {
+  align-self: flex-start;
+  padding: 1.8cqi 4cqi;
+  border-radius: var(--pv-r);
+  background: var(--pv-accent);
+  color: var(--pv-bg);
+  font-size: 2.8cqi;
+  font-weight: 600;
+}
+.pv[data-vibe='soft'] .pv-btn {
+  border-radius: 999px;
+}
+.pv-logos {
+  display: flex;
+  gap: 3cqi;
+  margin-block-start: auto;
+}
+.pv-logo-chip {
+  width: 12cqi;
+  height: 3cqi;
+  border-radius: 1cqi;
+  background: color-mix(in oklch, var(--pv-ink) 16%, transparent);
+}
+.pv-hero-img {
+  display: flex;
+  align-items: flex-end;
+  padding: 4cqi;
+}
+.pv-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 2cqi;
+}
+.pv-menu-row .pv-line {
+  flex: none;
+}
+.pv-leader {
+  flex: 1;
+  border-block-end: 1px dotted color-mix(in oklch, var(--pv-ink) 35%, transparent);
+}
+.pv-menu-row .pv-tag {
+  align-self: center;
+}
+.pv-app {
+  display: grid;
+  grid-template-columns: 22cqi 1fr;
+  gap: 4cqi;
+}
+.pv-side {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqi;
+  padding: 3cqi;
+  border-radius: var(--pv-r);
+  background: var(--pv-card);
+}
+.pv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqi;
+}
+.pv-stats .pv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqi;
+  padding: 2.4cqi;
+}
+.pv-stat {
+  font-family: var(--pv-head);
+  font-weight: var(--pv-weight);
+  font-size: 4cqi;
+  font-variant-numeric: tabular-nums;
+}
+.pv-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.8cqi;
+  height: 24cqi;
+}
+.pv-bar {
+  flex: 1;
+  height: var(--h);
+  border-radius: min(var(--pv-r), 1.5cqi) min(var(--pv-r), 1.5cqi) 0 0;
+  background: var(--pv-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-step {
+    animation-name: builder-fade;
+  }
+  @keyframes builder-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .builder-sheet,
+  .builder-sheet::backdrop {
+    transition: none;
+  }
+}
+
+/* ============================================================
    Project index filter: View Transitions morph the rows when the filter
    changes.
    ============================================================ */
