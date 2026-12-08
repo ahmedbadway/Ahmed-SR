@@ -259,33 +259,106 @@ test.describe('contact', () => {
   });
 });
 
-test.describe('build your design studio', () => {
-  test('progress and WhatsApp brief reflect the chosen options', async ({ page }) => {
-    await page.goto('/#/build');
-    // Capture the URL instead of letting the test leave for wa.me.
-    await page.evaluate(() => {
-      window.open = (url) => {
-        window.__openedUrl = url;
-        return null;
-      };
-    });
-    await page.getByRole('button', { name: /Clinic \/ Medical/ }).click();
-    await page.getByRole('button', { name: 'Luxury' }).click();
-    await expect(page.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow', '0');
+// Swap window.open so the WhatsApp link is captured instead of followed.
+async function captureWindowOpen(page) {
+  await page.evaluate(() => {
+    window.open = (url) => {
+      window.__openedUrl = url;
+      return null;
+    };
+  });
+}
 
+test.describe('build your design studio', () => {
+  test('five steps, edit from the summary, and every choice in the WhatsApp brief', async ({ page }) => {
+    await page.goto('/#/build');
+    await captureWindowOpen(page);
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    // Step 1 moves on by itself once a type is picked.
+    await page.getByRole('button', { name: /Clinic \/ Medical/ }).click();
+    await expect(page.getByText('Step 2 of 5')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Luxury' }).click();
+    await page.getByRole('button', { name: 'Luxe Rosé' }).click();
+    await next.click();
+
+    await expect(page.getByText('Step 3 of 5')).toBeVisible();
+    // Three size cards replace the old page counter.
+    await expect(page.getByRole('button', { name: /^(Small|Medium|Large)/ })).toHaveCount(3);
+    await expect(page.getByRole('button', { name: 'Fewer pages' })).toHaveCount(0);
+    await page.getByRole('button', { name: /^Medium/ }).click();
+    await page.getByRole('button', { name: 'Rush (1-2 wks)' }).click();
+    await next.click();
+
+    await expect(page.getByText('Arabic + English', { exact: false }).first()).toBeVisible();
+    await page.getByRole('button', { name: /^Contact form/ }).click();
+    await page.getByRole('button', { name: /^Online booking/ }).click();
+    await next.click();
+
+    await expect(page.getByText('Step 5 of 5')).toBeVisible();
     await page.getByLabel('Your name').fill('Mona Fathy');
+
+    // Tap a summary line, change it, and come straight back.
+    await page.getByRole('button', { name: /^Project .*Edit$/ }).click();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await page.getByRole('button', { name: /^SaaS Dashboard/ }).click();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to summary' }).click();
+    await expect(page.getByText('Step 5 of 5')).toBeVisible();
+    await expect(page.getByLabel('Your name')).toHaveValue('Mona Fathy');
+
     await page.getByRole('button', { name: 'Send brief on WhatsApp' }).click();
     const url = decodeURIComponent(await page.evaluate(() => window.__openedUrl));
     expect(url).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
-    expect(url).toContain('Clinic / Medical');
-    expect(url).toContain('Luxury');
-    expect(url).toContain('Mona Fathy');
+    for (const part of [
+      'SaaS Dashboard',
+      'Luxury',
+      'Luxe Rosé',
+      'Medium (4-6 pages)',
+      'Rush (1-2 wks)',
+      'Contact form',
+      'Online booking',
+      'Arabic + English',
+      'Mona Fathy',
+    ]) {
+      expect(url).toContain(part);
+    }
+    expect(url).not.toContain('Clinic / Medical');
   });
 
-  test('page-count stepper respects its bounds', async ({ page }) => {
+  test('the Arabic brief carries the choices in Arabic', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
     await page.goto('/#/build');
-    const less = page.getByRole('button', { name: 'Fewer pages' });
-    for (let i = 0; i < 6; i++) await less.click({ force: true });
-    await expect(less).toBeDisabled();
+    await captureWindowOpen(page);
+    await page.getByRole('button', { name: /عيادة/ }).click();
+    await expect(page.getByText('خطوة 2 من 5')).toBeVisible();
+    await page.getByRole('button', { name: 'فخامة' }).click();
+    const next = page.getByRole('button', { name: 'التالي', exact: true });
+    await next.click();
+    await page.getByRole('button', { name: /^متوسط/ }).click();
+    await next.click();
+    await page.getByRole('button', { name: /^حجز أونلاين/ }).click();
+    await next.click();
+    await page.getByRole('button', { name: 'ابعت الطلب على واتساب' }).click();
+    const url = decodeURIComponent(await page.evaluate(() => window.__openedUrl));
+    for (const part of ['عيادة / طبّي', 'فخامة', 'متوسط (4-6 صفحات)', 'حجز أونلاين']) {
+      expect(url).toContain(part);
+    }
+  });
+
+  test('on phones the preview opens from the dock as a sheet and closes', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The dock and sheet are phone-only.');
+    await page.goto('/#/build');
+    const sheet = page.locator('dialog.builder-sheet');
+    await expect(sheet).not.toBeVisible();
+    await page.getByRole('button', { name: /Show preview/ }).click();
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('.pv')).toBeVisible();
+    await page.getByRole('button', { name: 'Close preview' }).click();
+    await expect(sheet).not.toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/lenis-stopped/);
   });
 });
