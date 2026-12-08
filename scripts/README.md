@@ -1,8 +1,10 @@
 # Project cover screenshots
 
-One cover per project, referenced by the `image` field in `src/data/projects.js`.
+One cover per project in `public/projects/`, referenced by the `image` field in `src/data/projects.js`.
 
-To add or replace a cover, drop a PNG/JPEG screenshot here named after the
+This guide lives outside `public/` so it is not deployed with the site.
+
+To add or replace a cover, drop a PNG/JPEG screenshot into `public/projects/` named after the
 project (for example `nefeera.png`, ideally a 1440x900 viewport captured at
 1600px wide), then run:
 

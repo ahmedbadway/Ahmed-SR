@@ -31,7 +31,7 @@
 ---
 
 ## 🎨 Brand
-- **Logo:** custom "AB" SVG monogram in `src/components/Logo.jsx` (A in ink, B in gold, shared stroke) + wordmark "Ahmed Badway"
+- **Logo:** custom "AB" SVG monogram in `src/components/Logo.jsx` (A in ink, B in gold, shared stroke) + wordmark "Ahmed Badway" (stays in English in both language versions, see Project exceptions)
 - **Brand colors (OKLCH, `src/styles/index.css`):**
   - Background `oklch(0.15 0.008 265)` (cool off-black), surfaces `0.198` / `0.242`
   - Accent champagne gold `oklch(0.81 0.125 88)` (hover `0.89 0.105 92`, dim `0.67 0.115 84`)
@@ -40,13 +40,26 @@
 - **Design direction:** Taste alone with a soft-premium lean (no single direction skill was applied). Corner radius: cards 18px, contact panel 28px, pills for buttons
 - **Motion level:** medium: scroll reveals, hero pointer parallax, project-index hover preview, Lenis smooth scroll; all respect `prefers-reduced-motion`
 - **Default language on first visit:** en (prerendered English; Arabic restored from `localStorage` key `ab-lang`)
-- **Default theme on first visit:** dark only. **Project exception to CLAUDE.md:** this site is dark-only on purpose; the brand is dark by identity. Do not add a light theme unless Ahmed asks in the current session
+- **Default theme on first visit:** dark only (see Project exceptions below)
 - **Fonts (self-hosted):**
   - Latin: "AB Sans" (Mona Sans, OFL, Latin subset instanced to wdth 100-125 / wght 400-700, renamed per OFL). Display type uses the 125% width
   - Arabic display: Reem Kufi Variable; Arabic running text: Alexandria Variable
   - Labels/figures: Geist Mono Variable (switches to Alexandria under RTL)
 - **Reference sites he likes:** not stated
 - **Things he does NOT want:** generic templates, gradient text on headings, neon glows, flags in the language switch, emojis, em-dashes in UI copy
+
+---
+
+## ⚖️ Project exceptions to CLAUDE.md
+Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
+
+1. **Dark-only, no light theme.** Exception to CLAUDE.md "Light + Dark Mode — ALWAYS".
+   - **Reason:** dark is part of the brand identity (champagne gold on cool off-black). The brand gold `oklch(0.81 0.125 88)` fails contrast on a light background, so a light theme would force a different gold and weaken the identity.
+   - **What this means:** no theme toggle, no `[data-theme]` variables, no light `theme-color`. Keep `color-scheme: dark` on `:root` and `<meta name="color-scheme" content="dark">`. Contrast still has to pass WCAG AA in the dark theme.
+   - **Do not add a light theme** unless Ahmed asks for it in the current session.
+2. **Logo wordmark "Ahmed Badway" stays in English** in both the Arabic and English versions. It is part of the brand mark with the AB monogram, not UI copy, so it is not translated. The home button keeps its translated `aria-label` (`nav.home`).
+3. **Custom i18n Context** (`src/i18n/LanguageProvider.jsx` + `translations.js`) instead of i18next. The string set is small and it keeps the bundle lean.
+4. **No client-image-system.** Ahmed maintains the images himself with `scripts/optimizeImages.mjs` and `public/projects/` (see Images & Media).
 
 ---
 
@@ -90,6 +103,7 @@
 - **Photos:** project cover screenshots in `public/projects/` (`<id>.webp` 1600x1000 + `<id>-800.webp`), plus `public/og.jpg` (1200x630) and `public/apple-touch-icon.png`
 - **Pipeline:** `npm run images:optimize` (`scripts/optimizeImages.mjs`): drops a PNG/JPEG named after the project, crops to 16:10 top-anchored, WebP under 200KB, writes the 800px companion, deletes the source. Run manually; outputs are committed
 - **Project exception:** this site does NOT use the client-image-system (`public/image/` + `ConvertImages.mjs`). Ahmed maintains it himself. Keep `optimizeImages.mjs` working
+- **Cover guide:** `scripts/README.md` (kept outside `public/` so it is not deployed)
 - **Videos:** none
 - **Who uploads images later:** Ahmed
 
@@ -98,7 +112,7 @@
 ## 🏗️ Build specifics (keep working)
 - `npm run build` = `vite build` + `vite build --ssr src/EntryServer.jsx` + `node scripts/prerender.mjs`: prerenders the English home route into `dist/index.html`, preloads the AB Sans Latin font, inlines the CSS, deletes `dist-ssr/`
 - Returning Arabic visitors: inline script in `index.html` sets `lang/dir` and the `pre-ar` class to hide the English markup until React renders Arabic
-- i18n is a custom Context (`src/i18n/LanguageProvider.jsx`), not i18next. **Project exception:** keep it; the string set is small and it keeps the bundle lean
+- i18n is a custom Context (`src/i18n/LanguageProvider.jsx`), not i18next (see Project exceptions)
 - In cloud sessions `NODE_ENV=production` is set, so install with `npm ci --include=dev`
 
 ---
@@ -112,5 +126,4 @@
 ---
 
 ## 💬 Notes
-- The `deploy`/`predeploy` scripts and the `gh-pages` dev dependency are leftovers from the old `gh-pages` branch method; CLAUDE.md forbids a `gh-pages` branch
 - Meta tags are English only and `index.html` hardcodes "Ten live projects"; update it when the project list changes
