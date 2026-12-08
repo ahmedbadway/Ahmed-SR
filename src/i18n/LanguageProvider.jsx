@@ -27,6 +27,11 @@ export function LanguageProvider({ children }) {
     // index.html hides the prerendered (English) markup from returning Arabic
     // visitors; the first committed render is the right moment to reveal it.
     el.classList.remove('pre-ar');
+    // Title and description follow the language. Link previews (og:) are read
+    // from the static English HTML, since crawlers do not run JavaScript.
+    const table = translations[lang] || translations.en;
+    document.title = table['meta.title'];
+    document.querySelector('meta[name="description"]')?.setAttribute('content', table['meta.description']);
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {
