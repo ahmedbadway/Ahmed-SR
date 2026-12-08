@@ -9,20 +9,21 @@ import {
 import { useLang } from '../i18n/LanguageProvider.jsx';
 import { useReveal } from '../hooks/useReveal.js';
 import { navigate } from '../hooks/useHashRoute.js';
-
-const WHATSAPP_URL = 'https://wa.me/201552886293';
+import { config, whatsappUrl } from '../data/Config.js';
 
 export default function Contact() {
   const { t } = useLang();
   const reveal = useReveal();
   const listReveal = useReveal();
 
+  const whatsapp = whatsappUrl();
+  // An empty value in Config.js hides its row.
   const channels = [
-    { label: t('contact.call'), value: '+20 155 288 6293', href: 'tel:+201552886293', Icon: Phone },
-    { label: t('contact.email'), value: 'ahoshos@icloud.com', href: 'mailto:ahoshos@icloud.com', Icon: EnvelopeSimple },
-    { label: t('contact.instagram'), value: '@ahoshos993', href: 'https://instagram.com/ahoshos993', Icon: InstagramLogo, external: true },
-    { label: t('contact.github'), value: 'ahmedbadway', href: 'https://github.com/ahmedbadway', Icon: GithubLogo, external: true },
-  ];
+    config.phoneDial && { label: t('contact.call'), value: config.phoneDisplay || config.phoneDial, href: `tel:${config.phoneDial}`, Icon: Phone },
+    config.email && { label: t('contact.email'), value: config.email, href: `mailto:${config.email}`, Icon: EnvelopeSimple },
+    config.instagram && { label: t('contact.instagram'), value: `@${config.instagram}`, href: `https://instagram.com/${config.instagram}`, Icon: InstagramLogo, external: true },
+    config.github && { label: t('contact.github'), value: config.github, href: `https://github.com/${config.github}`, Icon: GithubLogo, external: true },
+  ].filter(Boolean);
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-24 py-28 md:py-40">
@@ -50,15 +51,17 @@ export default function Contact() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                <WhatsappLogo size={19} weight="fill" />
-                {t('contact.whatsapp')}
-              </a>
+              {whatsapp ? (
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <WhatsappLogo size={19} weight="fill" />
+                  {t('contact.whatsapp')}
+                </a>
+              ) : (
+                <span aria-disabled="true" className="btn btn-ghost cursor-not-allowed opacity-60">
+                  <WhatsappLogo size={19} />
+                  {t('contact.whatsappOff')}
+                </span>
+              )}
               <button type="button" onClick={() => navigate('/build')} className="btn btn-ghost">
                 {t('nav.cta')}
                 <ArrowUpRight size={16} weight="bold" className="rtl:-scale-x-100" />

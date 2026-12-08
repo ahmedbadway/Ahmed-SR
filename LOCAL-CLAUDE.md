@@ -26,7 +26,8 @@
 - **Google Maps link / address:** none (Mansoura, Egypt, shown as text only)
 - **Old website:** none; current live URL is https://ahmedbadway.github.io/Ahmed-SR/
 
-> Today these values are hardcoded in `src/components/Contact.jsx`, `src/components/BuildYourDesign.jsx` and `index.html` (JSON-LD). There is no `src/data/Config.js` yet (see the audit PR plan).
+> These values live in `src/data/Config.js` (an empty value hides its row; an empty WhatsApp number turns the WhatsApp buttons off). The JSON-LD in `index.html` repeats the email and socials by hand: update it too.
+> Default language is not in Config on purpose: the prerendered HTML is English, so switching the default to Arabic needs a change in `index.html`'s inline script and the prerender, not just a value.
 
 ---
 
@@ -126,4 +127,5 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 ---
 
 ## 💬 Notes
-- Meta tags are English only and `index.html` hardcodes "Ten live projects"; update it when the project list changes
+- `document.title` and the meta description switch with the language (`meta.*` keys). `og:` tags stay English because there is one URL and crawlers do not run JavaScript
+- `index.html` hardcodes "Ten live projects" in its description; update it when the project list changes

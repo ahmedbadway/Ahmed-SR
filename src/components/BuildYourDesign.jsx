@@ -16,8 +16,7 @@ import {
 import { navigate } from '../hooks/useHashRoute.js';
 import { scrollToId } from '../utils/scrollToId.js';
 import { useLang } from '../i18n/LanguageProvider.jsx';
-
-const WHATSAPP = '201552886293';
+import { whatsappUrl } from '../data/Config.js';
 
 const PROJECT_TYPES = [
   { id: 'portfolio', key: 'type.portfolio', Icon: Browsers },
@@ -163,8 +162,8 @@ export default function BuildYourDesign() {
   }, [type, style, palette, pagesLabel, extras, timeline, name, note, lang]);
 
   const sendWhatsApp = () => {
-    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(brief)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const url = whatsappUrl(brief);
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const copyBrief = async () => {
@@ -417,14 +416,17 @@ export default function BuildYourDesign() {
               </dl>
 
               <div className="flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={sendWhatsApp}
-                  className="btn btn-primary w-full"
-                >
-                  <WhatsappLogo size={19} weight="fill" />
-                  {t('build.send')}
-                </button>
+                {whatsappUrl() ? (
+                  <button type="button" onClick={sendWhatsApp} className="btn btn-primary w-full">
+                    <WhatsappLogo size={19} weight="fill" />
+                    {t('build.send')}
+                  </button>
+                ) : (
+                  <span aria-disabled="true" className="btn btn-ghost w-full cursor-not-allowed opacity-60">
+                    <WhatsappLogo size={19} />
+                    {t('contact.whatsappOff')}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={copyBrief}

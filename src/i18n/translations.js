@@ -7,6 +7,10 @@
 // 'hero.title', words wrapped in *asterisks* render in the accent color.
 export const translations = {
   en: {
+    'meta.title': 'Ahmed Badway | Frontend Developer in Egypt',
+    'meta.description':
+      'Ahmed Badway designs and builds fast, bilingual Arabic and English websites for clinics, brands, and studios, in React from first sketch to launch.',
+
     'nav.work': 'Work',
     'nav.services': 'Services',
     'nav.about': 'About',
@@ -16,6 +20,7 @@ export const translations = {
     'nav.open': 'Open menu',
     'nav.close': 'Close menu',
     'nav.skip': 'Skip to content',
+    'nav.primary': 'Primary',
 
     'lang.switch': 'Switch language',
     'lang.en': 'English',
@@ -38,6 +43,7 @@ export const translations = {
     'work.filter.brands': 'Brands & stores',
     'work.filter.studios': 'Studios & services',
     'work.visit': 'Visit the live site (opens in a new tab)',
+    'work.coverAlt': '{name} website, home page',
     'work.index': 'Every project',
     'work.index.lead': 'The full list. Hover a name to preview it, or open it live.',
 
@@ -88,6 +94,7 @@ export const translations = {
     'contact.title': 'Have a project in mind?',
     'contact.lead': 'Message me on WhatsApp, or put a brief together in under a minute.',
     'contact.whatsapp': 'Message on WhatsApp',
+    'contact.whatsappOff': 'WhatsApp not available yet',
     'contact.direct': 'Or reach me directly',
     'contact.call': 'Phone',
     'contact.email': 'Email',
@@ -180,6 +187,10 @@ export const translations = {
   },
 
   ar: {
+    'meta.title': 'أحمد بدوي | مطوّر واجهات من مصر',
+    'meta.description':
+      'أحمد بدوي بيصمّم وبيبني مواقع سريعة بالعربي والإنجليزي للعيادات والبراندات والاستوديوهات، بـ React من أول فكرة لحد الإطلاق.',
+
     'nav.work': 'أعمالي',
     'nav.services': 'خدماتي',
     'nav.about': 'عنّي',
@@ -189,6 +200,7 @@ export const translations = {
     'nav.open': 'افتح القائمة',
     'nav.close': 'اقفل القائمة',
     'nav.skip': 'انتقل للمحتوى',
+    'nav.primary': 'القائمة الرئيسية',
 
     'lang.switch': 'تغيير اللغة',
     'lang.en': 'English',
@@ -210,6 +222,7 @@ export const translations = {
     'work.filter.brands': 'براندات ومتاجر',
     'work.filter.studios': 'استوديوهات وخدمات',
     'work.visit': 'زيارة الموقع (بيفتح في تبويب جديد)',
+    'work.coverAlt': 'الصفحة الرئيسية لموقع {name}',
     'work.index': 'كل المشاريع',
     'work.index.lead': 'القائمة كاملة. عدّي على أي اسم تشوف شكله، أو افتحه لايف.',
 
@@ -260,6 +273,7 @@ export const translations = {
     'contact.title': 'عندك مشروع في دماغك؟',
     'contact.lead': 'ابعتلي على واتساب، أو جهّز طلبك في أقل من دقيقة.',
     'contact.whatsapp': 'كلّمني على واتساب',
+    'contact.whatsappOff': 'الواتساب مش متاح لسه',
     'contact.direct': 'أو تواصل معايا مباشرة',
     'contact.call': 'تليفون',
     'contact.email': 'إيميل',
