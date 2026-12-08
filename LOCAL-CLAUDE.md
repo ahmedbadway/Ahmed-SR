@@ -1,74 +1,116 @@
-# Project: [Project Name]
+# Project: Ahmed Badway Portfolio (Ahmed-SR)
 
-> Project brief for this client. Fill what you know; leave the rest empty.
-> Claude reads this after CLAUDE.md. Anything written here wins over CLAUDE.md for this project.
+> Project brief for this client. Claude reads this after CLAUDE.md. Anything written here wins over CLAUDE.md for this project.
+> This is Ahmed's own portfolio: Ahmed is the client. Filled from the code and content on 2026-12-08.
 
 ---
 
 ## 👤 Client
-- **Name (Arabic / English):**
-- **Field:** (e.g. dental clinic, perfume brand, interior studio)
-- **City:**
-- **Years of experience:**
-- **Target audience:** (who visits the site, age, what they want)
-- **What makes them different:** (1-2 lines)
+- **Name (Arabic / English):** أحمد بدوي / Ahmed Badway
+- **Field:** Frontend developer and freelance web designer (bilingual Arabic + English websites)
+- **City:** Mansoura, Egypt
+- **Years of experience:** not stated on the site; proof is 10 live client sites
+- **Target audience:** Arabic- and English-speaking business owners who need a premium site: clinics and doctors, product and e-commerce brands, interior/architecture studios, wedding planners, coaches. They decide on a phone and contact on WhatsApp
+- **What makes him different:** Every site designed from scratch (no templates), bilingual with real RTL from day one, one person from first idea to launch, fast on phones
 
 ---
 
 ## 📱 Contact & Social
-- **WhatsApp (international, digits only, e.g. 201001234567):**
-- **Phone:**
-- **Email:**
-- **Instagram:**
-- **TikTok:**
-- **Facebook:**
-- **Google Maps link / address:**
-- **Old website:**
+- **WhatsApp (international, digits only):** 201552886293
+- **Phone:** +20 155 288 6293
+- **Email:** ahoshos@icloud.com
+- **Instagram:** @ahoshos993 (https://instagram.com/ahoshos993)
+- **TikTok:** none
+- **Facebook:** none
+- **GitHub:** https://github.com/ahmedbadway
+- **Google Maps link / address:** none (Mansoura, Egypt, shown as text only)
+- **Old website:** none; current live URL is https://ahmedbadway.github.io/Ahmed-SR/
+
+> Today these values are hardcoded in `src/components/Contact.jsx`, `src/components/BuildYourDesign.jsx` and `index.html` (JSON-LD). There is no `src/data/Config.js` yet (see the audit PR plan).
 
 ---
 
 ## 🎨 Brand
-- **Logo:** provided / needs design
-- **Brand colors:** (hex if known, or "pick for me")
-- **Vibe:** (e.g. premium, friendly, medical, luxury, playful)
-- **Design direction:** auto / soft / minimalist / brutalist / awwwards
-- **Motion level:** minimal / medium / rich
-- **Default language on first visit:** ar / en
-- **Default theme on first visit:** system / light / dark
-- **Fonts:** (leave empty to let Claude pick an Arabic + Latin pair)
-- **Reference sites he likes:**
-- **Things he does NOT want:**
-
-> Fixed by CLAUDE.md for every site, no need to write here: Arabic + English, RTL, light + dark mode, client image system, auto WebP.
+- **Logo:** custom "AB" SVG monogram in `src/components/Logo.jsx` (A in ink, B in gold, shared stroke) + wordmark "Ahmed Badway"
+- **Brand colors (OKLCH, `src/styles/index.css`):**
+  - Background `oklch(0.15 0.008 265)` (cool off-black), surfaces `0.198` / `0.242`
+  - Accent champagne gold `oklch(0.81 0.125 88)` (hover `0.89 0.105 92`, dim `0.67 0.115 84`)
+  - Text `oklch(0.98 0.003 260)`, muted `0.78`, faint `0.64` (all pass WCAG AA on bg and surfaces)
+- **Vibe:** dark luxury, editorial, confident, quiet
+- **Design direction:** Taste alone with a soft-premium lean (no single direction skill was applied). Corner radius: cards 18px, contact panel 28px, pills for buttons
+- **Motion level:** medium: scroll reveals, hero pointer parallax, project-index hover preview, Lenis smooth scroll; all respect `prefers-reduced-motion`
+- **Default language on first visit:** en (prerendered English; Arabic restored from `localStorage` key `ab-lang`)
+- **Default theme on first visit:** dark only. **Project exception to CLAUDE.md:** this site is dark-only on purpose; the brand is dark by identity. Do not add a light theme unless Ahmed asks in the current session
+- **Fonts (self-hosted):**
+  - Latin: "AB Sans" (Mona Sans, OFL, Latin subset instanced to wdth 100-125 / wght 400-700, renamed per OFL). Display type uses the 125% width
+  - Arabic display: Reem Kufi Variable; Arabic running text: Alexandria Variable
+  - Labels/figures: Geist Mono Variable (switches to Alexandria under RTL)
+- **Reference sites he likes:** not stated
+- **Things he does NOT want:** generic templates, gradient text on headings, neon glows, flags in the language switch, emojis, em-dashes in UI copy
 
 ---
 
 ## 📄 Pages & Content
-- **Pages:** (e.g. Home, About, Services, Gallery, Contact)
-- **Main CTA:** (e.g. Book on WhatsApp, Call, Order)
-- **Contact method:** WhatsApp button / EmailJS form / both
-- **Services or products:** (list, with prices if shown)
-- **Copy (text):** provided by client / Claude writes it (Arabic + English)
-- **Testimonials:** provided / not needed
-- **Gallery / portfolio items:** (how many, which categories)
+- **Pages (hash routes, `src/hooks/useHashRoute.js`):**
+  - `/` one-page home: Hero, Work (4 featured + full project index with filter), Services, Process, About, Contact, Footer
+  - `/build` "Build your design" brief builder (type, vibe, palette, pages, add-ons, timeline, notes) that sends a formatted brief to WhatsApp or copies it
+- **Main CTA:** Start a project (opens `/build`) and Message on WhatsApp
+- **Contact method:** WhatsApp (primary) + phone, email, Instagram, GitHub links. No form, no EmailJS
+- **Services:**
+  1. Clinic and medical sites (treatment pages, doctor profile, WhatsApp booking)
+  2. Stores and product brands (collections, product pages, cart, bilingual)
+  3. Studios and creative services (portfolios for architects, designers, planners)
+  4. Personal brands and coaching (programs, results, sign-up path)
+  - No prices shown; price is quoted after the brief
+- **Process:** Brief, Direction, Build, Launch
+- **Stack shown:** React, Tailwind CSS, Motion, GSAP
+- **Projects (order fixed, `src/data/projects.js`, do not re-sort):**
+
+  | id | Name | Category | Type | Live URL |
+  |---|---|---|---|---|
+  | elo | ELO Perfumes | brands | Luxury e-commerce | https://ahmedbadway.github.io/omar-berfun/ |
+  | amr-ziada | Amr Ziada Interiors | studios | Interior design | https://ahmedbadway.github.io/amr-zida/ |
+  | dr-galal | Dr. Ahmed Galal Clinic | clinics | Aesthetic medicine | https://ahmedbadway.github.io/dr-ahmed-gala/ |
+  | moghazy | DR. Moghazy | clinics | Hair restoration | https://ahmedbadway.github.io/DR-Moghzy-/ |
+  | apothy | Apothy Beauty | brands | Skincare | https://ahmedbadway.github.io/Apothy-Beauty/ |
+  | dasani | Dasani | brands | Product landing | https://ahmedbadway.github.io/Dasani/ |
+  | lufara | Lufara | brands | Natural products | https://ahmedbadway.github.io/Lufara/ |
+  | amr-samir | Amr Samir | studios | Sports coaching | https://ahmedbadway.github.io/AMR-SMAIER/ |
+  | nefeera | Nefeera | studios | Wedding planning | https://ahmedbadway.github.io/Nefeera/ |
+  | hosni-arc | Hosni Arc Studio | studios | Architecture & interiors | https://www.hosniarcstudio.com/ |
+
+  Featured on top of Work: nefeera, dasani, amr-ziada, elo
+- **Copy (text):** written by Ahmed/Claude; Arabic is Egyptian colloquial, English is plain and direct. All UI copy lives in `src/i18n/translations.js`; project copy (`type_ar`, `description_ar`) lives in `src/data/projects.js`
+- **Testimonials:** none yet
+- **Gallery / portfolio items:** 10 project covers (see Images)
 
 ---
 
 ## 🖼️ Images & Media
-- **Photos:** provided / placeholders until client uploads
-- **Videos:** provided / not needed (hero video? yes / no)
-- **Who uploads images later:** client (GitHub collaborator) / me
-- **Client's GitHub username (if he uploads):**
+- **Photos:** project cover screenshots in `public/projects/` (`<id>.webp` 1600x1000 + `<id>-800.webp`), plus `public/og.jpg` (1200x630) and `public/apple-touch-icon.png`
+- **Pipeline:** `npm run images:optimize` (`scripts/optimizeImages.mjs`): drops a PNG/JPEG named after the project, crops to 16:10 top-anchored, WebP under 200KB, writes the 800px companion, deletes the source. Run manually; outputs are committed
+- **Project exception:** this site does NOT use the client-image-system (`public/image/` + `ConvertImages.mjs`). Ahmed maintains it himself. Keep `optimizeImages.mjs` working
+- **Videos:** none
+- **Who uploads images later:** Ahmed
+
+---
+
+## 🏗️ Build specifics (keep working)
+- `npm run build` = `vite build` + `vite build --ssr src/EntryServer.jsx` + `node scripts/prerender.mjs`: prerenders the English home route into `dist/index.html`, preloads the AB Sans Latin font, inlines the CSS, deletes `dist-ssr/`
+- Returning Arabic visitors: inline script in `index.html` sets `lang/dir` and the `pre-ar` class to hide the English markup until React renders Arabic
+- i18n is a custom Context (`src/i18n/LanguageProvider.jsx`), not i18next. **Project exception:** keep it; the string set is small and it keeps the bundle lean
+- In cloud sessions `NODE_ENV=production` is set, so install with `npm ci --include=dev`
 
 ---
 
 ## 🚀 Delivery
-- **Platform:** GitHub Pages / Vercel / Netlify
-- **Domain:** client's own (write it) / GitHub Pages link for now
-- **EmailJS:** yes / no
-- **Deadline:**
+- **Platform:** GitHub Pages via `.github/workflows/deploy.yml` (two jobs)
+- **Domain:** https://ahmedbadway.github.io/Ahmed-SR/ (Vite `base: '/Ahmed-SR/'`), no custom domain
+- **EmailJS:** no
+- **Deadline:** none (ongoing)
 
 ---
 
 ## 💬 Notes
-(anything else about the client or the project)
+- The `deploy`/`predeploy` scripts and the `gh-pages` dev dependency are leftovers from the old `gh-pages` branch method; CLAUDE.md forbids a `gh-pages` branch
+- Meta tags are English only and `index.html` hardcodes "Ten live projects"; update it when the project list changes
