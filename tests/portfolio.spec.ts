@@ -149,6 +149,15 @@ test.describe('work', () => {
     );
     expect(broken).toEqual([]);
   });
+
+  test('a missing cover hides the broken image and shows the project name', async ({ page }) => {
+    await page.route(/\/projects\/.*\.webp/, (route) => route.fulfill({ status: 404, body: '' }));
+    await page.goto('/');
+    const card = page.locator('#work a.group').first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator('img')).toHaveCSS('visibility', 'hidden');
+    await expect(card.locator('span[aria-hidden="true"]').first()).toBeVisible();
+  });
 });
 
 test.describe('about', () => {
@@ -156,8 +165,16 @@ test.describe('about', () => {
     await page.goto('/');
     const facts = page.locator('#about dl');
     await expect(facts.locator('dt')).toHaveCount(4);
-    await expect(facts).toContainText(`${PROJECT_COUNT}, and every one is open to visit`);
+    await expect(facts).toContainText(`${PROJECT_COUNT} sites, and every one is open to visit`);
     await expect(page.locator('.marquee')).toHaveCount(0);
+  });
+
+  test('the Arabic site count uses the plural form that fits the number', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
+    await page.goto('/');
+    // 3-10 take مواقع, 11 and up take موقع.
+    const noun = PROJECT_COUNT >= 3 && PROJECT_COUNT <= 10 ? 'مواقع' : 'موقع';
+    await expect(page.locator('#about dl')).toContainText(`${PROJECT_COUNT} ${noun}،`);
   });
 });
 

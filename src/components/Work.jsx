@@ -2,6 +2,7 @@ import { ArrowUpRight } from '@phosphor-icons/react';
 import { useLang } from '../i18n/LanguageProvider.jsx';
 import { useReveal } from '../hooks/useReveal.js';
 import { projects, FEATURED_IDS, coverSrc, coverSrcSet } from '../data/projects.js';
+import { hideBrokenImage } from '../utils/HideBrokenImage.js';
 import ProjectIndex from './ProjectIndex.jsx';
 
 const featured = FEATURED_IDS.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
@@ -29,7 +30,15 @@ function WorkCard({ project, index, isAr, visitLabel, coverAlt }) {
         style={{ '--i': index % 2 }}
       >
         <div className="relative overflow-hidden rounded-card bg-surface ring-1 ring-line">
+          {/* Shows only if the cover fails to load (the image sits on top). */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 grid place-items-center px-6 text-center font-display text-2xl font-medium text-faint"
+          >
+            {project.name}
+          </span>
           <img
+            onError={hideBrokenImage}
             src={coverSrc(project.image)}
             srcSet={coverSrcSet(project.image)}
             sizes="(min-width: 768px) 46vw, 100vw"
@@ -38,7 +47,7 @@ function WorkCard({ project, index, isAr, visitLabel, coverAlt }) {
             loading="lazy"
             decoding="async"
             alt={coverAlt.replace('{name}', project.name)}
-            className="block aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-700 ease-out can-hover:group-hover:scale-[1.035]"
+            className="relative block aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-700 ease-out can-hover:group-hover:scale-[1.035]"
           />
         </div>
 

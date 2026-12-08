@@ -7,7 +7,11 @@ import { projects } from '../data/projects.js';
 const FACTS = ['sites', 'industries', 'languages', 'stack'];
 
 export default function About() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  // Arabic has six plural forms (Intl picks one, two, few or many), so the
+  // count's noun comes from its own key instead of a fixed "{count} sites".
+  const count = projects.length;
+  const sitesLabel = t(`about.sites.${new Intl.PluralRules(lang).select(count)}`).replace('{count}', count);
   const factsReveal = useReveal();
 
   // Each word lights up as the paragraph scrolls through the viewport (CSS
@@ -37,7 +41,7 @@ export default function About() {
               <div key={key} className="border-t border-line pt-5">
                 <dt className="font-mono text-[0.8rem] text-gold">{t(`about.fact.${key}.label`)}</dt>
                 <dd className="mt-3 max-w-[36ch] text-pretty text-lg leading-snug text-ink">
-                  {t(`about.fact.${key}.value`).replace('{count}', projects.length)}
+                  {t(`about.fact.${key}.value`).replace('{sites}', sitesLabel)}
                 </dd>
               </div>
             ))}
