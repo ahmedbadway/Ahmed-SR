@@ -126,6 +126,20 @@ export const projects = [
     image: 'nefeera.webp',
   },
   {
+    id: 'mirva',
+    name: 'Mirva Jewels',
+    category: 'brands',
+    type: 'Jewelry E-commerce',
+    type_ar: 'متجر إكسسوارات',
+    description:
+      'An Arabic-first store for gold-plated jewelry, with a cart that writes the WhatsApp order for you: codes, quantities, and total.',
+    description_ar:
+      'متجر إكسسوارات مطلية بلون الدهب، عربي في الأساس، بسلة بتكتب طلب الواتساب لوحدها: الأكواد والكميات والإجمالي.',
+    tech: ['React', 'Tailwind', 'i18n', 'WhatsApp API'],
+    url: 'https://ahmedbadway.github.io/Mirva-jewels/',
+    image: 'mirva.webp',
+  },
+  {
     id: 'hosni-arc',
     name: 'Hosni Arc Studio',
     category: 'studios',

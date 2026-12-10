@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // started automatically by playwright.config.ts, which also serves the app
 // under the GitHub-Pages base path, so every test just goes to '/'.
 
-const PROJECT_COUNT = 10;
+const PROJECT_COUNT = 11;
 
 // Real wheel input, not a raw scrollTo jump: Lenis drives window.scrollY from
 // wheel events the same way it does for a visitor.

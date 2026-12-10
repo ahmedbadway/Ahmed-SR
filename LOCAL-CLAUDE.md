@@ -9,7 +9,7 @@
 - **Name (Arabic / English):** أحمد بدوي / Ahmed Badway
 - **Field:** Frontend developer and freelance web designer (bilingual Arabic + English websites)
 - **City:** Mansoura, Egypt
-- **Years of experience:** not stated on the site; proof is 10 live client sites
+- **Years of experience:** not stated on the site; proof is 11 live client sites
 - **Target audience:** Arabic- and English-speaking business owners who need a premium site: clinics and doctors, product and e-commerce brands, interior/architecture studios, wedding planners, coaches. They decide on a phone and contact on WhatsApp
 - **What makes him different:** Every site designed from scratch (no templates), bilingual with real RTL from day one, one person from first idea to launch, fast on phones
 
@@ -128,4 +128,4 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 
 ## 💬 Notes
 - `document.title` and the meta description switch with the language (`meta.*` keys). `og:` tags stay English because there is one URL and crawlers do not run JavaScript
-- `index.html` hardcodes "Ten live projects" in its description; update it when the project list changes
+- `index.html` hardcodes "Eleven live projects" in its description; update it when the project list changes
