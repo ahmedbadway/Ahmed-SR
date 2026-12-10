@@ -4,6 +4,7 @@ import { ArrowUpRight } from '@phosphor-icons/react';
 import { useLang } from '../i18n/LanguageProvider.jsx';
 import { useReveal } from '../hooks/useReveal.js';
 import { projects, CATEGORIES, coverSmall } from '../data/projects.js';
+import { hideBrokenImage } from '../utils/HideBrokenImage.js';
 
 const FILTERS = ['all', ...CATEGORIES];
 
@@ -136,12 +137,13 @@ function IndexRow({ project, isAr, categoryLabel, visitLabel, handlers }) {
       >
         <img
           src={coverSmall(project.image)}
+          onError={hideBrokenImage}
           width="800"
           height="500"
           alt=""
           loading="lazy"
           decoding="async"
-          className="h-12 w-[4.8rem] rounded-[10px] object-cover object-top ring-1 ring-line md:hidden"
+          className="h-12 w-[4.8rem] rounded-[10px] object-cover object-top bg-surface-2 ring-1 ring-line md:hidden"
         />
         <div className="min-w-0 md:contents">
           <h4 className="text-balance font-display md:truncate text-[clamp(1.2rem,2.3vw,2rem)] font-medium leading-tight tracking-tight text-ink">
@@ -254,6 +256,7 @@ export default function ProjectIndex() {
                   <img
                     key={p.id}
                     src={coverSmall(p.image)}
+                    onError={hideBrokenImage}
                     width="800"
                     height="500"
                     alt=""

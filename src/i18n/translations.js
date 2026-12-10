@@ -82,7 +82,14 @@ export const translations = {
       "I'm Ahmed, a frontend developer in Mansoura, Egypt. I design and code every site myself, in Arabic and English, and the goal never changes: look premium, load fast, and make it easy to get in touch.",
     'about.facts': 'At a glance',
     'about.fact.sites.label': 'Live sites',
-    'about.fact.sites.value': '{count}, and every one is open to visit',
+    'about.fact.sites.value': '{sites}, and every one is open to visit',
+    // {sites} is filled with the plural form that matches the count.
+    'about.sites.zero': '{count} sites',
+    'about.sites.one': '{count} site',
+    'about.sites.two': '{count} sites',
+    'about.sites.few': '{count} sites',
+    'about.sites.many': '{count} sites',
+    'about.sites.other': '{count} sites',
     'about.fact.industries.label': 'Industries',
     'about.fact.industries.value':
       'Medical clinics, perfume, skincare and product brands, interiors and architecture, weddings, and sports coaching',
@@ -299,7 +306,14 @@ export const translations = {
       'أنا أحمد، مطوّر واجهات من المنصورة. بصمّم وبكتب كود كل موقع بنفسي، بالعربي والإنجليزي، والهدف عمره ما بيتغيّر: شكل فخم، تحميل سريع، وتواصل سهل.',
     'about.facts': 'باختصار',
     'about.fact.sites.label': 'مواقع لايف',
-    'about.fact.sites.value': '{count} مواقع، وكل واحد فيهم تقدر تفتحه وتجرّبه',
+    'about.fact.sites.value': '{sites}، وكل واحد فيهم تقدر تفتحه وتجرّبه',
+    // Arabic plural: 1 موقع واحد، 2 موقعين، 3-10 مواقع، 11+ موقع.
+    'about.sites.zero': '{count} موقع',
+    'about.sites.one': 'موقع واحد',
+    'about.sites.two': 'موقعين',
+    'about.sites.few': '{count} مواقع',
+    'about.sites.many': '{count} موقع',
+    'about.sites.other': '{count} موقع',
     'about.fact.industries.label': 'المجالات',
     'about.fact.industries.value':
       'عيادات طبية، وبراندات عطور وعناية ومنتجات، وتصميم داخلي وعمارة، وتنظيم أفراح، وتدريب رياضي',
