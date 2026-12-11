@@ -27,4 +27,5 @@ that phones load through `srcset`.
 | `lufara.webp`      | Lufara                  | https://ahmedbadway.github.io/Lufara/ |
 | `amr-samir.webp`   | Amr Samir               | https://ahmedbadway.github.io/AMR-SMAIER/ |
 | `nefeera.webp`     | Nefeera                 | https://ahmedbadway.github.io/Nefeera/ |
+| `mirva.webp`       | Mirva Jewels            | https://ahmedbadway.github.io/Mirva-jewels/ |
 | `hosni-arc.webp`   | Hosni Arc Studio        | https://www.hosniarcstudio.com/ |
