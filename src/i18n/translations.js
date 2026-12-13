@@ -15,6 +15,7 @@ export const translations = {
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.cta': 'Start a project',
+    'nav.build': 'Build your design',
 
     'lang.switch': 'Switch language',
     'lang.en': 'English',
@@ -26,6 +27,7 @@ export const translations = {
       'Illustration of Ahmed relaxing on a Cairo rooftop at night, the Giza pyramids under a starry sky behind him',
     'scene.me': 'About me',
     'scene.laptop': 'See my work',
+    'scene.tea': 'Build your design',
     'scene.phone': 'Contact me',
 
     'panel.close': 'Close',
@@ -245,6 +247,7 @@ export const translations = {
     'nav.about': 'عنّي',
     'nav.contact': 'تواصل',
     'nav.cta': 'ابدأ مشروعك',
+    'nav.build': 'اعمل تصميمك',
 
     'lang.switch': 'تغيير اللغة',
     'lang.en': 'English',
@@ -255,6 +258,7 @@ export const translations = {
     'scene.alt': 'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
     'scene.me': 'عنّي',
     'scene.laptop': 'شوف شغلي',
+    'scene.tea': 'اعمل تصميمك',
     'scene.phone': 'كلّمني',
 
     'panel.close': 'اقفل',

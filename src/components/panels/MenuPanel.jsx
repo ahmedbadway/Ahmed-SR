@@ -12,7 +12,7 @@ const LINKS = [
   { route: '/work', key: 'nav.work' },
   { route: '/about', key: 'nav.about' },
   { route: '/contact', key: 'nav.contact' },
-  { route: '/build', key: 'nav.cta', accent: true },
+  { route: '/build', key: 'nav.build', accent: true },
 ];
 
 // The glass menu button and its panel. The button sits in the top-left sky
