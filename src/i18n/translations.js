@@ -20,10 +20,11 @@ export const translations = {
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    // The scene's headline, in the rooftop's own voice: an invitation up for
-    // tea (the tea glass opens Build Your Design), then what it leads to.
-    'scene.invite': 'Come up for tea.',
-    'scene.offer': "Let's build your website.",
+    // The scene's headline, in the rooftop's own voice (Ahmed's words,
+    // 2026-12-13): tea over matcha, then the website it leads to. The tea
+    // glass opens Build Your Design.
+    'scene.invite': "F*ck matcha, let's have a cup of tea",
+    'scene.offer': '& build your website together',
     'scene.hint': 'Tap the glowing things',
     'scene.alt':
       'Illustration of Ahmed relaxing on a Cairo rooftop at night, an old radio on the wall beside him and the Giza pyramids under a starry sky behind him',
@@ -270,8 +271,8 @@ export const translations = {
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'scene.invite': 'اطلعلي نشرب شاي،',
-    'scene.offer': 'ونعمل موقعك سوا.',
+    'scene.invite': 'تجي نعملك موقع سوا؟',
+    'scene.offer': 'بس الأول نشرب شاي',
     'scene.hint': 'دوس على الحاجات اللي بتنوّر',
     'scene.alt':
       'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، جنبه راديو قديم على السور، ووراه أهرامات الجيزة تحت سما مليانة نجوم',

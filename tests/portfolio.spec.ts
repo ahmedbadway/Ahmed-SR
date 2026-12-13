@@ -275,7 +275,7 @@ test.describe('rooftop scene', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
-    await expect(page.locator('.scene-line')).toHaveText("Come up for tea. Let's build your website.");
+    await expect(page.locator('.scene-line')).toHaveText("F*ck matcha, let's have a cup of tea & build your website together");
     const hint = page.locator('.scene-hint-inner');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText('Tap the glowing things');
@@ -295,28 +295,54 @@ test.describe('rooftop scene', () => {
     await expect(next.locator('.scene-hint-inner')).toBeVisible();
   });
 
-  test('a new visit names the objects one after another, then all the names go together', async ({ page }) => {
+  test('the names take turns, one at a time, and loop back to the start', async ({ page }) => {
+    // A whole loop (about 15s) plus two holds: longer than the default 30s on a busy machine.
+    test.setTimeout(60_000);
     await page.goto('/');
-    // The names arrive in glow order and stay: me, then laptop, tea, phone.
-    const ids = ['me', 'laptop', 'tea', 'phone'];
-    for (const [i, id] of ids.entries()) {
-      await expect(object(page, id)).toHaveAttribute('data-lit', '');
-      for (const earlier of ids.slice(0, i)) {
-        await expect(object(page, earlier)).toHaveAttribute('data-lit', '');
-      }
+    // Ahmed's order: About me, Build your design, See my work, Contact me, the radio.
+    const ids = ['me', 'tea', 'laptop', 'phone', 'radio'];
+    for (const id of ids) {
+      await expect(object(page, id)).toHaveAttribute('data-lit', '', { timeout: 5000 });
+      // Only one name is ever on screen.
+      await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1);
     }
-    await expect(object(page, 'phone').locator('.scene-label')).toHaveCSS('opacity', '1');
+    // The lit name fades all the way in (read from whichever is lit now, so a
+    // slow machine never waits on a name that has already gone).
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const label = document.querySelector('.scene-hit[data-lit] .scene-label');
+          return label ? getComputedStyle(label).opacity : null;
+        })
+      )
+      .toBe('1');
+    // After the radio it starts over from About me.
+    await expect(object(page, 'me')).toHaveAttribute('data-lit', '', { timeout: 6000 });
 
-    // A beat after the last one, they all leave at once, on phones too.
-    await expect(page.locator('[data-lit]')).toHaveCount(0, { timeout: 3000 });
-    await expect(object(page, 'laptop').locator('.scene-label')).toHaveCSS('opacity', '0');
+    // Pointing at an object holds the loop, so its own name is the only one.
+    await object(page, 'phone').hover();
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(0);
+    await page.waitForTimeout(3000);
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(0);
+    await page.mouse.move(2, 2);
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1, { timeout: 3000 });
 
-    // Once the scene has been used, a reload in the same visit skips the tour.
+    // Keyboard focus on an object holds it too, while its focus ring shows the name.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(object(page, 'me')).toBeFocused();
+    await page.waitForTimeout(3000);
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(0);
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1, { timeout: 3000 });
+
+    // It keeps running after the scene has been used, and after a reload.
     await object(page, 'phone').click();
-    await page.keyboard.press('Escape');
+    await contactPanel(page).getByRole('button', { name: 'Close' }).click();
+    await page.mouse.move(2, 2);
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1, { timeout: 5000 });
     await page.reload();
-    await page.waitForTimeout(2500);
-    await expect(page.locator('[data-lit]')).toHaveCount(0);
+    await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1, { timeout: 5000 });
   });
 
   test('the sky is drawn on a canvas that stays out of the accessibility tree', async ({ page }) => {
@@ -629,11 +655,11 @@ test.describe('language', () => {
     await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
+    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
+    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
     await expect(page.locator('html')).not.toHaveClass(/pre-ar/);
     // The wordmark stays English in both languages.
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');

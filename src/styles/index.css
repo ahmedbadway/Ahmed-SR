@@ -739,16 +739,15 @@ html.pre-ar #root {
   }
 }
 
-/* Intro tour (HeroScene): the objects light to full one after another, each
-   with its name, and the names stay until the last has shown; then they all
-   fade together. Touch screens have no hover, so this is where phones learn
-   the names. */
+/* Intro loop (HeroScene): one object at a time lights to full with its name,
+   holds, and fades before the next; then it starts over. Touch screens have
+   no hover, so this is where phones learn the names. */
 .scene:not([data-zoom]) .scene-glow[data-lit] {
   opacity: 1;
   transition-duration: 700ms;
 }
-/* A name in the tour arrives slowly (a soft fade and a small rise), so each
-   one reads on its own; leaving, they all fade together a little quicker. */
+/* A name in the loop arrives slowly (a soft fade and a small rise), so it
+   reads on its own, and leaves a little quicker. */
 .scene-hit[data-lit] .scene-label {
   opacity: 1;
   transform: none;
