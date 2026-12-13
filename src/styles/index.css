@@ -483,16 +483,17 @@ html.pre-ar #root {
    painted once; the pulse animates opacity only, on the compositor. */
 .scene-glow {
   --glow: var(--glow-cool);
-  --glow-r1: max(3px, calc(var(--stage-w) * 0.0042));
-  --glow-r2: max(9px, calc(var(--stage-w) * 0.012));
-  --glow-a1: 75%;
-  --glow-a2: 45%;
+  --glow-r1: max(3px, calc(var(--stage-w) * 0.005));
+  --glow-r2: max(11px, calc(var(--stage-w) * 0.017));
+  --glow-a1: 85%;
+  --glow-a2: 58%;
   position: absolute;
   z-index: 3;
   inset: 0;
   pointer-events: none;
-  opacity: 0.45;
-  transition: opacity 240ms var(--ease-out);
+  opacity: 0.6;
+  /* Hover and focus ease up to full rather than snapping. */
+  transition: opacity 450ms var(--ease-out);
 }
 .scene-glow[data-obj='me'] {
   --glow: var(--glow-warm);
@@ -501,10 +502,10 @@ html.pre-ar #root {
    not a lamp. */
 .scene-glow[data-obj='tea'] {
   --glow: var(--glow-tea);
-  --glow-r1: max(2px, calc(var(--stage-w) * 0.003));
-  --glow-r2: max(6px, calc(var(--stage-w) * 0.0085));
-  --glow-a1: 70%;
-  --glow-a2: 38%;
+  --glow-r1: max(2px, calc(var(--stage-w) * 0.0036));
+  --glow-r2: max(8px, calc(var(--stage-w) * 0.012));
+  --glow-a1: 80%;
+  --glow-a2: 48%;
 }
 /* The radio glows the gold of its own lit dial. */
 .scene-glow[data-obj='radio'] {
@@ -530,13 +531,13 @@ html.pre-ar #root {
 }
 
 /* A slow breath, staggered me -> laptop -> tea -> phone -> radio (a fifth of
-   the 4.2s cycle apart) so the eye travels across the scene. The resting level
+   the 5.2s cycle apart) so the eye travels across the scene. The resting level
    (and its lift on hover and focus) sits on the layer; the breath runs on the
-   image inside it. The two opacities multiply: 0.5 x (0.6 to 1) at rest,
-   1 x (0.6 to 1) when hot. Reduced motion keeps a still, soft glow. */
+   image inside it. The two opacities multiply: 0.7 x (0.65 to 1) at rest,
+   1 x (0.65 to 1) when hot. Reduced motion keeps a still, soft glow. */
 @keyframes glow-pulse {
   from {
-    opacity: 0.6;
+    opacity: 0.65;
   }
   to {
     opacity: 1;
@@ -544,22 +545,22 @@ html.pre-ar #root {
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene-glow {
-    opacity: 0.5;
+    opacity: 0.7;
   }
   .scene-glow img {
-    animation: glow-pulse 2.1s ease-in-out infinite alternate;
+    animation: glow-pulse 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
   }
   .scene-glow[data-obj='laptop'] img {
-    animation-delay: 0.84s;
+    animation-delay: 1.04s;
   }
   .scene-glow[data-obj='tea'] img {
-    animation-delay: 1.68s;
+    animation-delay: 2.08s;
   }
   .scene-glow[data-obj='phone'] img {
-    animation-delay: 2.52s;
+    animation-delay: 3.12s;
   }
   .scene-glow[data-obj='radio'] img {
-    animation-delay: 3.36s;
+    animation-delay: 4.16s;
   }
 }
 /* While the music plays the radio's halo stops breathing and holds at full,
@@ -869,7 +870,7 @@ html[dir='rtl'] .scene-hint-inner {
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene-hint-dot {
-    animation: glow-pulse 2.1s ease-in-out infinite alternate;
+    animation: glow-pulse 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
   }
 }
 
