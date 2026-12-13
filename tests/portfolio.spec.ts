@@ -4,9 +4,10 @@ import { test, expect } from '@playwright/test';
 // started automatically by playwright.config.ts, which also serves the app
 // under the GitHub-Pages base path, so every test just goes to '/'.
 //
-// The home is one interactive scene: Ahmed on a Cairo rooftop at night. Three
-// objects open glass panels (me -> About, laptop -> Work, phone -> Contact),
-// and the glass menu in the top corner reaches everything else.
+// The home is one interactive scene: Ahmed on a Cairo rooftop at night. Four
+// objects lead on: me -> About, laptop -> Work and phone -> Contact open glass
+// panels, and the tea glass opens the Build Your Design page. The glass menu
+// in the top corner reaches everything else.
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
@@ -68,12 +69,16 @@ test.describe('page shell', () => {
       await page.keyboard.press('Escape');
       await expect(panel(page)).toBeHidden();
     }
+    await object(page, 'tea').click();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await page.goBack();
+    await expect(object(page, 'tea')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
 
 test.describe('rooftop scene', () => {
-  test('the picture, the stars and the three glow layers share one stage at every size', async ({ page }) => {
+  test('the picture, the stars and the four glow layers share one stage at every size', async ({ page }) => {
     await page.goto('/');
     for (const size of [
       { width: 375, height: 812 },
@@ -89,7 +94,7 @@ test.describe('rooftop scene', () => {
           return [r.left - stage.left, r.top - stage.top, r.width - stage.width, r.height - stage.height];
         });
       });
-      expect(offsets).toHaveLength(4);
+      expect(offsets).toHaveLength(5);
       for (const values of offsets) for (const v of values) expect(Math.abs(v)).toBeLessThan(0.5);
       await noOverflow(page);
     }
@@ -108,12 +113,13 @@ test.describe('rooftop scene', () => {
     expect(stars.y).toBeLessThanOrEqual(1);
   });
 
-  test('each object is a link to its panel and at least 44px each way', async ({ page }) => {
+  test('each object is a link to its panel or page and at least 44px each way', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
     for (const [id, href, name] of [
       ['me', '#/about', 'About me'],
       ['laptop', '#/work', 'See my work'],
+      ['tea', '#/build', 'Build your design'],
       ['phone', '#/contact', 'Contact me'],
     ]) {
       const link = object(page, id);
@@ -125,10 +131,96 @@ test.describe('rooftop scene', () => {
     }
   });
 
-  test('the title is one h1 in the sky, and the hint shows once ever', async ({ page }) => {
+  test('object targets never overlap, stay 44px and inside the frame, and stack phone > tea > laptop > me', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    for (const size of [
+      { width: 320, height: 568 },
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 640 },
+      { width: 1440, height: 900 },
+      { width: 812, height: 375 },
+    ]) {
+      await page.setViewportSize(size);
+      const where = `${size.width}x${size.height}`;
+      const hits = await page.evaluate(() =>
+        [...document.querySelectorAll('.scene-hit')].map((link) => ({
+          id: link.dataset.obj,
+          z: Number(getComputedStyle(link).zIndex),
+          // The link's own box plus any extra box it owns (.scene-hit-extra).
+          rects: [link, ...link.querySelectorAll('.scene-hit-extra')]
+            .map((el) => el.getBoundingClientRect())
+            .filter((r) => r.width > 0.5 && r.height > 0.5)
+            .map((r) => ({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom })),
+        }))
+      );
+      const by = Object.fromEntries(hits.map((hit) => [hit.id, hit]));
+      expect(Object.keys(by).sort()).toEqual(['laptop', 'me', 'phone', 'tea']);
+      // Different objects may touch but never share area.
+      for (const a of hits) {
+        for (const b of hits) {
+          if (a.id >= b.id) continue;
+          for (const r of a.rects) {
+            for (const q of b.rects) {
+              const w = Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0);
+              const h = Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0);
+              expect(w > 0.5 && h > 0.5, `${a.id} overlaps ${b.id} at ${where}`).toBe(false);
+            }
+          }
+        }
+      }
+      // The small objects keep a 44px target inside the visible frame (the
+      // 4:3 crop on portrait screens).
+      for (const id of ['tea', 'phone']) {
+        const [r] = by[id].rects;
+        expect(r.x1 - r.x0, `${id} width at ${where}`).toBeGreaterThanOrEqual(43.5);
+        expect(r.y1 - r.y0, `${id} height at ${where}`).toBeGreaterThanOrEqual(43.5);
+        expect(r.x0).toBeGreaterThanOrEqual(0);
+        expect(r.x1).toBeLessThanOrEqual(size.width);
+        expect(r.y1).toBeLessThanOrEqual(size.height);
+      }
+      expect(by.phone.z).toBeGreaterThan(by.tea.z);
+      expect(by.tea.z).toBeGreaterThan(by.laptop.z);
+      expect(by.laptop.z).toBeGreaterThan(by.me.z);
+    }
+  });
+
+  test('Tab reaches the menu, then the objects in their glow order, in both languages', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Tab order is a keyboard concern.');
+    const order = async () => {
+      const names = [];
+      for (let i = 0; i < 5; i++) {
+        await page.keyboard.press('Tab');
+        names.push(
+          await page.evaluate(() => {
+            const el = document.activeElement;
+            return el.getAttribute('aria-label') || el.textContent.trim();
+          })
+        );
+      }
+      return names;
+    };
+    await page.goto('/');
+    await expect(object(page, 'me')).toHaveAccessibleName('About me');
+    expect(await order()).toEqual(['Open menu', 'About me', 'See my work', 'Build your design', 'Contact me']);
+    await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
+    await page.reload();
+    // The Arabic render replaces the prerendered English one; wait for it, so
+    // the first Tab does not land on a node that is about to be swapped out.
+    await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
+    expect(await order()).toEqual(['افتح القائمة', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني']);
+  });
+
+  test('the title is the name as one h1, then the invitation, and the hint shows once ever', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
+    await expect(page.locator('.scene-line')).toHaveText("Come up for tea. Let's build your website.");
     const hint = page.locator('.scene-hint-inner');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText('Tap the glowing things');
@@ -172,6 +264,16 @@ test.describe('panels', () => {
     await panel.getByRole('button', { name: 'Close' }).click();
     await expect(panel).toBeHidden();
     await expect(object(page, 'phone')).toBeFocused();
+  });
+
+  test('the tea opens Build Your Design, and coming back hands focus to the tea', async ({ page }) => {
+    await page.goto('/');
+    await object(page, 'tea').click();
+    await expect(page).toHaveURL(/#\/build$/);
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await page.goBack();
+    await expect(object(page, 'tea')).toBeFocused();
+    await expect(page).not.toHaveURL(/#\/build/);
   });
 
   test('a click outside the card closes the panel', async ({ page }) => {
@@ -334,7 +436,7 @@ test.describe('menu', () => {
     for (const name of ['Home', 'Work', 'About', 'Contact']) {
       await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
     }
-    await expect(menu.getByRole('link', { name: /Start a project/ })).toHaveAttribute('href', '#/build');
+    await expect(menu.getByRole('link', { name: /Build your design/ })).toHaveAttribute('href', '#/build');
 
     // A panel opened from the menu hands focus back to the menu button.
     await menu.getByRole('link', { name: 'About', exact: true }).click();
@@ -353,7 +455,7 @@ test.describe('menu', () => {
   test('the studio link opens Build Your Design', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Open menu' }).click();
-    await menuPanel(page).getByRole('link', { name: /Start a project/ }).click();
+    await menuPanel(page).getByRole('link', { name: /Build your design/ }).click();
     await expect(page).toHaveURL(/#\/build$/);
     await expect(page.getByText('Step 1 of 5')).toBeVisible();
   });
@@ -366,11 +468,11 @@ test.describe('language', () => {
     await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.locator('.scene-role')).toHaveText('مطوّر واجهات ومصمّم مواقع من مصر');
+    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('.scene-role')).toHaveText('مطوّر واجهات ومصمّم مواقع من مصر');
+    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
     await expect(page.locator('html')).not.toHaveClass(/pre-ar/);
     // The wordmark stays English in both languages.
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
@@ -385,7 +487,7 @@ test.describe('reduced motion', () => {
     const names = await page.evaluate(() =>
       [...document.querySelectorAll('.scene-glow img')].map((img) => getComputedStyle(img).animationName)
     );
-    expect(names).toEqual(['none', 'none', 'none']);
+    expect(names).toEqual(['none', 'none', 'none', 'none']);
     // A soft glow stays visible.
     const opacity = await page.locator('.scene-glow').first().evaluate((el) => Number(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.3);
@@ -399,17 +501,76 @@ test.describe('reduced motion', () => {
 });
 
 test.describe('music', () => {
-  test('the player stays hidden until public/audio/ambient.mp3 exists, and never autoplays', async ({ page, request }) => {
+  test('the player shows before the track exists, never requests a missing file, and never autoplays', async ({
+    page,
+    request,
+  }) => {
     const res = await request.get('audio/ambient.mp3');
     const hasAudio = res.ok() && /audio/.test(res.headers()['content-type'] ?? '');
+    const fetched = [];
+    page.on('request', (req) => /ambient\.mp3/.test(req.url()) && fetched.push(req.url()));
     await page.goto('/');
     if (!hasAudio) {
-      await expect(page.locator('.music')).toHaveCount(0);
+      // Waiting for public/audio/ambient.mp3: visible, clearly not playable.
+      const player = page.getByRole('group', { name: 'Music coming soon' });
+      await expect(player).toBeVisible();
+      await expect(player.getByRole('button', { name: 'Play music' })).toBeDisabled();
+      await expect(page.locator('audio')).toHaveCount(0);
+      expect(fetched).toEqual([]);
       return;
     }
     await expect(page.getByRole('group', { name: 'Stay with me' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Play music' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play music' })).toBeEnabled();
     expect(await page.locator('audio').evaluate((a) => a.paused)).toBe(true);
+  });
+
+  test('on the Build Your Design page the player docks at the top and covers none of its controls', async ({
+    page,
+  }) => {
+    for (const lang of ['en', 'ar']) {
+      if (lang === 'ar') await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
+      for (const size of [
+        { width: 1440, height: 900 },
+        { width: 375, height: 812 },
+        { width: 812, height: 375 },
+      ]) {
+        await page.setViewportSize(size);
+        await page.goto('/#/build');
+        await expect(page.locator('.builder')).toBeVisible();
+        const music = await page.locator('.music').boundingBox();
+        expect(music.y + music.height).toBeLessThan(size.height / 2);
+        const covered = await page.evaluate(
+          (m) =>
+            [...document.querySelectorAll('main a, main button, main input, main textarea')]
+              .filter((el) => el.getClientRects().length > 0)
+              .filter((el) => {
+                const r = el.getBoundingClientRect();
+                const w = Math.min(r.right, m.x + m.width) - Math.max(r.left, m.x);
+                const h = Math.min(r.bottom, m.y + m.height) - Math.max(r.top, m.y);
+                return w > 0.5 && h > 0.5;
+              })
+              .map((el) => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 40)),
+          music
+        );
+        expect(covered, `${lang} ${size.width}x${size.height}`).toEqual([]);
+      }
+    }
+  });
+
+  test('the player never covers the menu button on a 320px phone, in either language', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    for (const lang of ['en', 'ar']) {
+      if (lang === 'ar') {
+        await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
+        await page.reload();
+      }
+      const music = await page.locator('.music').boundingBox();
+      const menu = await page.locator('.menu-button').boundingBox();
+      const apart = music.x >= menu.x + menu.width || menu.x >= music.x + music.width;
+      expect(apart, `player and menu overlap in ${lang}`).toBe(true);
+      await noOverflow(page);
+    }
   });
 });
 
