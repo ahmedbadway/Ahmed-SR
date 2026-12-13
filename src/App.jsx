@@ -1,69 +1,52 @@
-import { lazy, Suspense, useEffect } from 'react';
-import SiteBackdrop from './components/SiteBackdrop.jsx';
-import Navbar from './components/Navbar.jsx';
-import Hero from './components/Hero.jsx';
-import Work from './components/Work.jsx';
-import Services from './components/Services.jsx';
-import Process from './components/Process.jsx';
-import About from './components/About.jsx';
-import Contact from './components/Contact.jsx';
-import Footer from './components/Footer.jsx';
-import { useSmoothScroll } from './hooks/useSmoothScroll.js';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import HeroScene from './components/scene/HeroScene.jsx';
+import WorkPanel from './components/panels/WorkPanel.jsx';
+import AboutPanel from './components/panels/AboutPanel.jsx';
+import ContactPanel from './components/panels/ContactPanel.jsx';
+import MenuPanel from './components/panels/MenuPanel.jsx';
+import MusicPlayer from './components/MusicPlayer.jsx';
 import { useHashRoute } from './hooks/useHashRoute.js';
-import { useLang } from './i18n/LanguageProvider.jsx';
-import { getLenis } from './utils/lenis.js';
 
 // The Build Your Design studio only renders on /build, so keep it out of the
 // initial bundle and load it on demand.
 const BuildYourDesign = lazy(() => import('./components/BuildYourDesign.jsx'));
 
 export default function App() {
-  useSmoothScroll();
   const route = useHashRoute();
-  const { t } = useLang();
   const isBuild = route === '/build';
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Reset scroll to the top whenever the route changes so a page swap never
-  // lands mid-way down the new view. Route through Lenis when it's active.
+  // Swapping between the scene and the build page starts the new view at the
+  // top. Opening a panel is not a page swap, so it never scrolls anything.
   useEffect(() => {
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(0, { immediate: true });
-    else window.scrollTo(0, 0);
-  }, [route]);
+    window.scrollTo(0, 0);
+  }, [isBuild]);
 
   return (
     <>
-      <SiteBackdrop />
-      {/* Observed by the nav to know when the page has left the top. */}
-      <div id="top-sentinel" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-6" />
+      <MenuPanel route={route} open={menuOpen} onOpenChange={setMenuOpen} />
 
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-skip focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:font-medium focus:text-bg"
-      >
-        {t('nav.skip')}
-      </a>
-
-      <Navbar route={route} />
-
-      <main id="main" className="relative z-[var(--z-content)]">
+      <main id="main">
         {isBuild ? (
           <Suspense fallback={<div className="min-h-[100dvh]" />}>
             <BuildYourDesign />
           </Suspense>
         ) : (
-          <>
-            <Hero />
-            <Work />
-            <Services />
-            <Process />
-            <About />
-            <Contact />
-          </>
+          <HeroScene route={route} />
         )}
       </main>
 
-      <Footer />
+      {/* Always in the HTML on the scene, so every word of About, Work and
+          Contact is prerendered and indexable; closed dialogs stay hidden. */}
+      {isBuild ? null : (
+        <>
+          <WorkPanel open={route === '/work'} />
+          <AboutPanel open={route === '/about'} />
+          <ContactPanel open={route === '/contact'} />
+        </>
+      )}
+
+      <MusicPlayer />
     </>
   );
 }

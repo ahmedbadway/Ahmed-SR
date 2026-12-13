@@ -22,11 +22,11 @@
 
 /* ============================================================
    Design tokens: single OKLCH source of truth.
-   Dark-luxury theme: cool off-black base, one champagne-gold accent.
-   The brand is dark by identity, so the page locks to one theme.
+   Dark by identity (no light theme, see LOCAL-CLAUDE.md): a night sky over
+   Cairo, one champagne-gold accent, frosted glass for every panel.
    ============================================================ */
 :root {
-  --bg: oklch(0.15 0.008 265);          /* deep cool off-black */
+  --bg: oklch(0.15 0.008 265);          /* deep cool off-black (build page) */
   --surface: oklch(0.198 0.010 265);    /* lifted surface */
   --surface-2: oklch(0.242 0.013 265);  /* hover / nested surface */
 
@@ -44,6 +44,42 @@
   /* Shadows carry the background hue instead of pure black. */
   --shadow-deep: oklch(0.08 0.02 265 / 0.75);
 
+  /* Night sky, measured from the artwork: the scene's top row is
+     rgb(13 24 41). Portrait screens extend the sky with it, so the solid
+     colour and the picture meet without a seam. */
+  --sky: oklch(0.208 0.038 259);
+  /* Title colours come from the sky (soft blue-greys), not from the gold. */
+  --sky-text: oklch(0.91 0.028 250);
+  --sky-text-muted: oklch(0.79 0.038 252);
+
+  /* Object glows: warm amber on Ahmed, lit-screen blue on laptop and phone. */
+  --glow-warm: oklch(0.84 0.13 72);
+  --glow-cool: oklch(0.82 0.1 232);
+
+  /* Star canvas colours (StarSky.jsx converts them for the canvas). */
+  --star-cool: oklch(0.96 0.015 260);
+  --star-warm: oklch(0.95 0.035 80);
+  --star-blue: oklch(0.88 0.05 255);
+
+  /* Frosted glass. Opaque enough that body text keeps AA contrast even where
+     a panel sits over the lit laptop screen or a lantern. */
+  --glass-hi: oklch(0.28 0.03 258 / 0.78);
+  --glass-lo: oklch(0.2 0.03 260 / 0.8);
+  --glass-work: oklch(0.17 0.025 260 / 0.88);
+  --glass-solid: oklch(0.23 0.03 259);   /* prefers-reduced-transparency */
+  --glass-border: oklch(0.92 0.02 250 / 0.15);
+  --glass-border-strong: oklch(0.92 0.02 250 / 0.28);
+  --glass-sheen: oklch(1 0 0 / 0.09);
+  --glass-fill: oklch(1 0 0 / 0.06);     /* buttons on glass */
+  --glass-fill-hover: oklch(1 0 0 / 0.12);
+  --glass-float: oklch(0.24 0.03 258 / 0.55); /* buttons floating on the sky */
+
+  /* Dims the scene behind an open panel, and during the laptop zoom. */
+  --scrim: oklch(0.12 0.03 262 / 0.42);
+  --scrim-zoom: oklch(0.14 0.035 260 / 0.62);
+
+  --live: oklch(0.8 0.15 152);           /* "available for work" dot */
+
   /* Motion (Emil Kowalski): built-in easings are too weak. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -51,11 +87,9 @@
   /* AB Sans width for display type (100% = normal, 125% = expanded). */
   --display-stretch: 125%;
 
-  /* Layering scale: every z-index on the site comes from here. */
-  --z-backdrop: 0;
-  --z-content: 10;
+  /* Layering scale. Panels are native modal dialogs (the top layer), so only
+     the floating controls need a level. */
   --z-nav: 50;
-  --z-skip: 60;
 
   color-scheme: dark;
 }
@@ -66,22 +100,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Keeps focused and scrolled-to elements clear of the fixed nav. */
-  scroll-padding-top: 6rem;
+  /* Keeps focused and scrolled-to elements clear of the menu button. */
+  scroll-padding-top: 5rem;
 }
 
-/* Lenis drives smooth scrolling; keep native smooth-scroll off underneath it. */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
+/* An open panel stills the page underneath (the build page scrolls). */
+html:has(dialog[open]) {
   overflow: hidden;
 }
 
@@ -116,6 +140,10 @@ html[dir='rtl'] .tracking-tighter {
 html[dir='rtl'] :is(.font-mono, .eyebrow):not([dir='ltr']) {
   font-family: 'Alexandria Variable', system-ui, sans-serif;
 }
+/* Even line lengths on every heading, in both languages. */
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
 /* Arabic letterforms stack taller ascenders and dots than Latin, so display
    headings need more leading than the tight Latin setting. */
 html[dir='rtl'] :is(h1, h2, h3) {
@@ -146,6 +174,23 @@ html.pre-ar #root {
   }
 }
 
+/* One entrance for the whole site: fade and a short rise. Pure CSS, so it
+   starts on the first paint of the prerendered HTML, before any JavaScript. */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-rise {
+  animation: fade-rise 700ms var(--ease-out) both;
+}
+
 /* ============================================================
    Components
    ============================================================ */
@@ -160,19 +205,6 @@ html.pre-ar #root {
     .shell {
       padding-inline: 2.5rem;
     }
-  }
-
-  /* Lifted surface used by the nav sheet and the build studio summary. Opaque
-     on purpose: a live backdrop-filter over the page costs more per frame
-     than the whole rest of the site. */
-  .glass {
-    background:
-      linear-gradient(180deg, oklch(1 0 0 / 0.045) 0%, oklch(1 0 0 / 0.015) 100%),
-      var(--surface);
-    border: 1px solid var(--border);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.07),
-      0 24px 60px -32px var(--shadow-deep);
   }
 
   /* Small label above a headline: mono, sentence case, no wide tracking. */
@@ -224,492 +256,980 @@ html.pre-ar #root {
       border-color: var(--gold);
     }
   }
-}
 
-/* ============================================================
-   Static page backdrop (SiteBackdrop.jsx): one fixed layer painted once.
-   A champagne glow sits behind the hero headline and a faint film grain
-   breaks the flat digital black. No animation, no blur filter, no blend
-   mode, and a real fixed element rather than background-attachment: fixed
-   (which would repaint on every scroll).
-   ============================================================ */
-.site-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-backdrop);
-  pointer-events: none;
-  contain: strict;
-  background:
-    radial-gradient(
-      ellipse 60% 50% at 28% 32%,
-      color-mix(in oklch, var(--gold) 15%, transparent) 0%,
-      color-mix(in oklch, var(--gold) 5%, transparent) 45%,
-      transparent 72%
-    ),
-    var(--bg);
-}
-html[dir='rtl'] .site-backdrop {
-  background:
-    radial-gradient(
-      ellipse 60% 50% at 72% 32%,
-      color-mix(in oklch, var(--gold) 15%, transparent) 0%,
-      color-mix(in oklch, var(--gold) 5%, transparent) 45%,
-      transparent 72%
-    ),
-    var(--bg);
-}
-.site-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+  /* Frosted glass: translucent surface, blurred backdrop, a thin light edge
+     and a soft shadow. */
+  .glass-panel {
+    /* Glass sits over a lit scene (the laptop screen, the lanterns), so its
+       secondary text runs a step lighter than on the solid page: AA holds
+       even over the brightest part of the picture. */
+    --text-muted: oklch(0.8 0.01 255);
+    --text-faint: oklch(0.74 0.012 255);
+    background: linear-gradient(165deg, var(--glass-hi), var(--glass-lo));
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-sheen);
+  }
 
-/* ============================================================
-   Hero entrance. Pure CSS so it starts on the very first paint of the
-   prerendered HTML, before any JavaScript arrives (CSS animations also run
-   off the main thread, so hydration cannot make them stutter).
-   ============================================================ */
-@keyframes word-rise {
-  from {
-    transform: translate3d(0, 105%, 0);
+  /* Round icon buttons and pills that sit on glass. */
+  .glass-button,
+  .glass-pill {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill);
+    color: var(--text);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform 160ms var(--ease-out);
   }
-  to {
-    transform: translate3d(0, 0, 0);
+  .glass-button:active,
+  .glass-pill:active {
+    transform: scale(0.96);
   }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
+  .glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 9999px;
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  @media (hover: hover) and (pointer: fine) {
+    .glass-button:hover,
+    .glass-pill:hover {
+      background: var(--glass-fill-hover);
+      border-color: var(--glass-border-strong);
+    }
   }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
-.word-mask {
-  display: inline-block;
-  overflow: clip;
-  overflow-clip-margin: 0.12em;
-  vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-html[dir='rtl'] .word-mask {
-  padding-bottom: 0.22em;
-  margin-bottom: -0.22em;
-}
-.word {
-  display: inline-block;
-  animation: word-rise 900ms var(--ease-out) both;
-  animation-delay: calc(120ms + var(--i, 0) * 45ms);
-}
-.enter {
-  animation: rise 900ms var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .word {
-    animation: fade 300ms ease both;
+  /* Two or three options in one pill: the language switch, the About tabs. */
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill);
   }
-  .enter {
-    animation: fade 300ms ease both;
+  .segmented > button {
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
   }
-}
-
-/* ============================================================
-   Scroll reveal. Elements carry data-reveal; useReveal() sets data-in once
-   they enter the viewport. Hidden only when JavaScript is present (the
-   `js` class comes from an inline script), so content is never lost if the
-   bundle fails. Transform + opacity only.
-   ============================================================ */
-[data-reveal] {
-  transition:
-    opacity 850ms var(--ease-out),
-    transform 850ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 80ms);
-}
-.js [data-reveal]:not([data-in]) {
-  opacity: 0;
-  transform: translate3d(0, 32px, 0);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    transition: opacity 300ms ease;
-    transition-delay: 0ms;
+  .segmented > button:is([aria-pressed='true'], [aria-selected='true']) {
+    background: var(--glass-fill-hover);
+    color: var(--gold);
   }
-  .js [data-reveal]:not([data-in]) {
-    transform: none;
-  }
-}
-
-/* ============================================================
-   Scroll-linked details (CSS scroll-driven animations). Progressive
-   enhancement: browsers without view timelines simply show the final state.
-   These run on the compositor in Chromium, with zero JavaScript per frame.
-   ============================================================ */
-/* Starts at 0.38: the lowest opacity at which the large About text still
-   meets WCAG's 3:1 contrast for large type before it lights up. */
-@keyframes word-light {
-  from {
-    opacity: 0.38;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scrub-word {
-      animation: word-light linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 40%;
+  @media (hover: hover) and (pointer: fine) {
+    .segmented > button:not([aria-pressed='true'], [aria-selected='true']):hover {
+      color: var(--text);
     }
   }
 }
 
 /* ============================================================
-   Process journey (components/Process.jsx). A gold rail draws from node to
-   node; each step's state comes from data-state, set by useTimelineStep()
-   (IntersectionObserver, no scroll listener). Everything is a CSS transition,
-   so every browser runs the same path and scrolling back reverses smoothly.
-   Narrow screens: vertical rail on the reading side. Wide screens: horizontal
-   rail, and the stage pins while sentinels behind it advance the steps.
+   Rooftop scene (components/scene).
+   ONE container (the stage) holds the scene image, the star canvas and the
+   three glow layers, and only the stage is ever transformed, so nothing can
+   drift out of line. Geometry is physical (left/right), not logical: the
+   artwork is never mirrored, so its layout must not flip under RTL. Only the
+   text follows the language. Percent values come from SceneGeometry.js
+   (inline custom properties on .scene).
    ============================================================ */
-.journey {
-  --dir: 1;
-  padding-block: 7rem;
+.scene {
+  /* Section size in container units, with viewport units as the fallback. */
+  --vw: 100vw;
+  --vh: 100vh;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--sky);
+  container-type: size;
+  isolation: isolate;
+
+  /* Landscape: the scene covers the screen, anchored low so the group
+     (me, laptop, tea, phone) is never cut. */
+  --stage-w: max(var(--vw), var(--vh) * var(--scene-ratio));
+  --stage-h: calc(var(--stage-w) / var(--scene-ratio));
+  --stage-x: calc((var(--vw) - var(--stage-w)) / 2);
+  --stage-y: calc((var(--vh) - var(--stage-h)) * 0.65);
 }
-html[dir='rtl'] .journey {
-  --dir: -1;
+@supports (height: 100dvh) {
+  .scene {
+    --vh: 100dvh;
+  }
 }
-@media (min-width: 768px) {
-  .journey {
-    padding-block: 9rem;
+@supports (width: 1cqw) {
+  .scene {
+    --vw: 100cqw;
+    --vh: 100cqh;
+  }
+}
+/* Portrait (narrower than 4:3): never shrink the whole picture. The stage is
+   cropped to the group at 4:3, full width, at the bottom of the screen; the
+   sky continues above it in solid --sky. */
+@media (max-aspect-ratio: 4/3) {
+  .scene {
+    --stage-w: calc(var(--vw) / var(--crop-w));
+    --stage-x: calc(var(--stage-w) * var(--crop-x) * -1);
+    --stage-y: calc(var(--vh) - var(--stage-h));
   }
 }
 
-.journey-sentinels {
+.scene-stage {
+  position: absolute;
+  z-index: 0;
+  left: var(--stage-x);
+  top: var(--stage-y);
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform-origin: var(--zoom-x) var(--zoom-y);
+}
+.scene-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Portrait: the picture's top edge melts into the extended sky. */
+.scene-join {
   display: none;
 }
-
-.journey-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.journey-step {
-  position: relative;
-  padding-inline-start: 3.25rem;
-  padding-bottom: 3.25rem;
-}
-.journey-step:last-child {
-  padding-bottom: 0;
+@media (max-aspect-ratio: 4/3) {
+  .scene-join {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    top: 0;
+    display: block;
+    height: var(--sky-join);
+    background: linear-gradient(to bottom, var(--sky), transparent);
+  }
 }
 
-/* Node: an empty ring until reached, lit gold while active, a calm dim
-   dot once done. */
-.journey-node {
+/* The star canvas covers the sky down to the star floor; on portrait it
+   also covers the extended sky above the picture. */
+.scene-stars {
   position: absolute;
-  inset-inline-start: 0;
-  top: 0.2rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg);
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--star-floor);
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 4/3) {
+  .scene-stars {
+    left: calc(var(--crop-x) * 100%);
+    width: calc(var(--crop-w) * 100%);
+    top: calc(var(--stage-h) - var(--vh));
+    height: calc(var(--vh) - var(--stage-h) + var(--star-floor));
+  }
+}
+
+/* Glow-only layers. The drop-shadows follow the cutout's real outline; the
+   mask (everything minus the cutout) leaves only the halo. The filter is
+   painted once; the pulse animates opacity only, on the compositor. */
+.scene-glow {
+  --glow: var(--glow-cool);
+  --glow-r1: max(3px, calc(var(--stage-w) * 0.0042));
+  --glow-r2: max(9px, calc(var(--stage-w) * 0.012));
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 240ms var(--ease-out);
+}
+.scene-glow[data-obj='me'] {
+  --glow: var(--glow-warm);
+}
+.scene-glow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 var(--glow-r1) color-mix(in oklch, var(--glow) 75%, transparent))
+    drop-shadow(0 0 var(--glow-r2) color-mix(in oklch, var(--glow) 45%, transparent));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  /* The legs run off the bottom of the picture. On portrait screens that edge
+     is on screen, and the mask rasterises a hair short of it, which would
+     leave a 1px dark line under the legs; the halo has nothing to light
+     there, so the last pixel row is clipped. */
+  clip-path: inset(0 0 1px 0);
+}
+
+/* A slow breath, staggered me -> laptop -> phone so the eye travels across
+   the scene. The resting level (and its lift on hover and focus) sits on the
+   layer; the breath runs on the image inside it. The two opacities multiply:
+   0.5 x (0.6 to 1) at rest, 1 x (0.6 to 1) when hot. Reduced motion keeps a
+   still, soft glow. */
+@keyframes glow-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-glow {
+    opacity: 0.5;
+  }
+  .scene-glow img {
+    animation: glow-pulse 2.1s ease-in-out infinite alternate;
+  }
+  .scene-glow[data-obj='laptop'] img {
+    animation-delay: 1.4s;
+  }
+  .scene-glow[data-obj='phone'] img {
+    animation-delay: 2.8s;
+  }
+}
+.scene[data-panel] .scene-glow img {
+  animation-play-state: paused;
+}
+.scene:not([data-zoom]) .scene-hit[data-obj='me']:focus-visible ~ .scene-glow[data-obj='me'],
+.scene:not([data-zoom]) .scene-hit[data-obj='laptop']:focus-visible ~ .scene-glow[data-obj='laptop'],
+.scene:not([data-zoom]) .scene-hit[data-obj='phone']:focus-visible ~ .scene-glow[data-obj='phone'] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene:not([data-zoom]) .scene-hit[data-obj='me']:hover ~ .scene-glow[data-obj='me'],
+  .scene:not([data-zoom]) .scene-hit[data-obj='laptop']:hover ~ .scene-glow[data-obj='laptop'],
+  .scene:not([data-zoom]) .scene-hit[data-obj='phone']:hover ~ .scene-glow[data-obj='phone'] {
+    opacity: 1;
+  }
+}
+/* While the camera is inside the laptop the halos would only swell into soft
+   blobs, and each one is a full-stage filter that would re-render at the
+   zoomed scale. They fade out, then stop rendering until the camera is home. */
+.scene[data-zoom] .scene-glow {
+  opacity: 0;
+  visibility: hidden;
   transition:
-    background-color 400ms var(--ease-out),
-    border-color 400ms var(--ease-out),
-    box-shadow 700ms var(--ease-out),
-    transform 400ms var(--ease-out);
-}
-.journey-step[data-state='active'] .journey-node {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  box-shadow:
-    0 0 0 6px color-mix(in oklch, var(--gold) 16%, transparent),
-    0 0 28px color-mix(in oklch, var(--gold) 38%, transparent);
-  transition-delay: var(--enter);
-}
-.journey-step[data-state='done'] .journey-node {
-  background-color: var(--gold-dim);
-  border-color: var(--gold-dim);
-  transform: scale(0.64);
+    opacity 200ms var(--ease-out),
+    visibility 0s linear 200ms;
 }
 
-/* Segment: from this node to the next. The fill wipes in with clip-path and
-   a small comet runs ahead of it, so the rail reads as a trip. */
-.journey-segment {
+/* Invisible hit areas, centred on each object, never under 44px. */
+.scene-hit {
   position: absolute;
-  inset-inline-start: calc(0.625rem - 0.5px);
-  top: 1.75rem;
-  bottom: -0.05rem;
-  width: 1px;
-  background-color: var(--border-strong);
+  z-index: 4;
+  translate: -50% -50%;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
 }
-.journey-fill {
+.scene-hit:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--glow-cool) 80%, transparent);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.scene-hit[data-obj='me']:focus-visible {
+  outline-color: color-mix(in oklch, var(--glow-warm) 80%, transparent);
+}
+
+/* The object's name, shown on hover and keyboard focus. */
+.scene-label {
   position: absolute;
+  left: calc(50% + var(--stage-w) * var(--label-dx));
+  top: calc(50% + var(--stage-h) * var(--label-dy));
+  translate: -50% -100%;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-lo);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.scene-label[data-side='below'] {
+  translate: -50% 0;
+  transform: translate3d(0, -4px, 0);
+}
+.scene-hit:focus-visible .scene-label {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene-hit:hover .scene-label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dims the scene while the camera flies into the laptop. */
+.scene-scrim {
+  position: absolute;
+  z-index: 3;
   inset: 0;
-  background-color: var(--gold);
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 520ms var(--ease-in-out);
-}
-.journey-segment[data-filled] .journey-fill {
-  clip-path: inset(0 0 0 0);
-}
-.journey-comet {
-  position: absolute;
-  inset: 0;
+  background: var(--scrim-zoom);
   opacity: 0;
   pointer-events: none;
 }
-.journey-comet-dot {
+
+/* Title in the sky: the upper right on landscape (physical right, since the
+   artwork never mirrors), low in the extended sky on portrait. */
+.scene-title {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 9999px;
-  background-color: var(--gold-soft);
-  box-shadow: 0 0 14px 3px color-mix(in oklch, var(--gold) 55%, transparent);
+  z-index: 2;
+  right: max(1.5rem, calc(var(--vw) - var(--stage-x) - var(--stage-w) * 0.93));
+  top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.11));
+  max-width: min(calc(var(--stage-w) * 0.36), calc(var(--vw) - 3rem));
+  color: var(--sky-text);
+  text-align: start;
+  pointer-events: none;
+  animation: fade-rise 800ms var(--ease-out) 150ms backwards;
+  transition: opacity 320ms var(--ease-out);
 }
-.journey-segment[data-filled] .journey-comet {
-  animation: comet-y 520ms var(--ease-in-out);
+@media (max-aspect-ratio: 4/3) {
+  .scene-title {
+    right: auto;
+    top: auto;
+    inset-inline: 1.5rem;
+    bottom: calc(var(--stage-h) - 0.25rem);
+    max-width: none;
+  }
 }
-@keyframes comet-y {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
+.scene[data-zoom] .scene-title {
+  opacity: 0;
+}
+.scene-name {
+  font-size: clamp(2rem, min(calc(var(--vw) * 0.044), calc(var(--vh) * 0.076)), 3.9rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--sky-text);
+  text-shadow: 0 2px 28px oklch(0.16 0.04 262 / 0.7);
+}
+html[dir='rtl'] .scene-name {
+  line-height: 1.05;
+}
+@media (max-aspect-ratio: 4/3) {
+  .scene-name {
+    font-size: clamp(2.25rem, calc(var(--vw) * 0.1), 3.5rem);
   }
-  15%,
-  85% {
-    opacity: 1;
+}
+.scene-role {
+  margin-top: 0.75rem;
+  font-size: clamp(0.95rem, calc(var(--vw) * 0.006 + 0.7rem), 1.15rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--sky-text-muted);
+  text-shadow: 0 1px 18px oklch(0.16 0.04 262 / 0.8);
+}
+
+/* Landscape phones: a tighter title keeps clear of the pyramid tips. */
+@media (min-aspect-ratio: 4/3) and (max-height: 500px) {
+  .scene-title {
+    max-width: min(calc(var(--stage-w) * 0.46), calc(var(--vw) - 3rem));
   }
-  100% {
+  .scene-name {
+    font-size: 1.65rem;
+  }
+  .scene-role {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .scene-hint {
+    margin-top: 0.6rem;
+  }
+}
+
+/* First-visit hint. Hidden before the first paint for returning visitors
+   (index.html), faded out after the first interaction (utils/Hint.js). */
+.scene-hint {
+  margin-top: 1.1rem;
+  animation: fade-in 700ms ease 1100ms backwards;
+}
+.scene-hint-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: theme('fontFamily.mono');
+  font-size: 0.8rem;
+  color: var(--sky-text-muted);
+  transition:
+    opacity 500ms var(--ease-out),
+    visibility 500ms;
+}
+html[dir='rtl'] .scene-hint-inner {
+  font-family: 'Alexandria Variable', system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+.hint-seen .scene-hint-inner {
+  opacity: 0;
+  visibility: hidden;
+}
+.scene-hint-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--glow-warm);
+  box-shadow: 0 0 10px var(--glow-warm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-hint-dot {
+    animation: glow-pulse 2.1s ease-in-out infinite alternate;
+  }
+}
+
+/* ============================================================
+   Panels (components/panels): native modal <dialog>s that cover the
+   viewport, transparent, with the glass card inside. Opening: opacity and a
+   small scale from the opener (240ms). Closing is quicker (180ms). Phones get
+   bottom sheets. @starting-style + allow-discrete give the entry and exit;
+   browsers without them simply show and hide.
+   ============================================================ */
+.panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    opacity 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.panel[open] {
+  display: grid;
+  place-items: center;
+  transition-duration: 240ms;
+}
+.panel:not([open]) {
+  opacity: 0;
+}
+@starting-style {
+  .panel[open] {
     opacity: 0;
+  }
+}
+/* Older engines do not pass custom properties to ::backdrop, so the scrim
+   token carries a copy of its value as the fallback. */
+.panel::backdrop {
+  background: var(--scrim, oklch(0.12 0.03 262 / 0.42));
+  transition:
+    opacity 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.panel[open]::backdrop {
+  transition-duration: 240ms;
+}
+.panel:not([open])::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  .panel[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+:where(.panel) .panel-card {
+  position: relative;
+  width: min(100%, 30rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px;
+  padding: 2rem;
+  transform-origin: var(--origin, 50% 50%);
+  transition: transform 180ms var(--ease-out);
+}
+:where(.panel[open]) .panel-card {
+  transition-duration: 240ms;
+}
+:where(.panel:not([open])) .panel-card {
+  transform: scale(0.96);
+}
+@starting-style {
+  :where(.panel[open]) .panel-card {
+    transform: scale(0.96);
+  }
+}
+
+/* Phones: cards become bottom sheets that slide up. */
+@media (max-width: 639px) {
+  .panel[data-variant='card'] {
+    padding: 0;
+    place-items: end stretch;
+  }
+  :where(.panel[data-variant='card']) .panel-card {
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 28px 28px 0 0;
+    border-block-end: 0;
+    padding: 1.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
+    transition-duration: 220ms;
+  }
+  :where(.panel[data-variant='card'][open]) .panel-card {
+    transition-duration: 320ms;
+  }
+  :where(.panel[data-variant='card']:not([open])) .panel-card {
     transform: translate3d(0, 100%, 0);
   }
-}
-@keyframes comet-x {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(calc(100% * var(--dir)), 0, 0);
+  @starting-style {
+    :where(.panel[data-variant='card'][open]) .panel-card {
+      transform: translate3d(0, 100%, 0);
+    }
   }
 }
 
-/* Body: the active step sits on a lit panel; done steps settle quieter.
-   Colors only (no opacity dimming), so every state keeps AA contrast. */
-.journey-body {
-  position: relative;
-  isolation: isolate;
+/* The menu drops from the menu button, top left in both languages. */
+.panel[data-variant='menu'] {
+  align-items: start;
+  justify-items: left;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem 1rem;
 }
-.journey-body::before {
-  content: '';
-  position: absolute;
-  inset-block: -1rem -1.15rem;
-  inset-inline: -1rem -0.5rem;
-  z-index: -1;
+:where(.panel[data-variant='menu']) .panel-card {
+  width: min(100%, 22rem);
   border-radius: 18px;
-  border: 1px solid var(--border);
-  background-color: var(--surface);
-  opacity: 0;
-  transition: opacity 500ms var(--ease-out);
-}
-.journey-step[data-state='active'] .journey-body::before {
-  opacity: 1;
-  transition-delay: var(--enter);
+  padding-block: 1.1rem 1.25rem;
+  padding-inline: 1.4rem 1.1rem;
+  --origin: 1.25rem 1.25rem;
 }
 
-.journey-num {
-  display: block;
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
+/* Work: the full-screen layer. It fades in (the camera move is the motion)
+   and, after the laptop zoom, waits for the camera to reach the screen. */
+.panel[data-variant='full'] {
+  padding: 0;
 }
-.journey-title {
-  margin-top: 0.75rem;
-  font-family: 'AB Sans', 'Reem Kufi Variable', system-ui, sans-serif;
+.panel[data-variant='full']::backdrop {
+  background: transparent;
+}
+.panel[data-variant='full'][data-zoom][open],
+.panel[data-variant='full'][data-zoom][open]::backdrop {
+  transition-delay: 260ms;
+  transition-duration: 380ms;
+}
+:where(.panel[data-variant='full']) .panel-card {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--glass-work);
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.panel) .panel-card {
+    transform: none !important;
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  :where(.panel[data-variant='full']) .panel-card,
+  .scene-label,
+  .menu-button {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Floating menu button, top left over the sky. Physical, like the scene: the
+   corners are picked against the artwork (the title owns the upper right on
+   landscape), and the artwork never mirrors, so they stay put under RTL. */
+.site-header {
+  position: fixed;
+  z-index: var(--z-nav);
+  top: 0;
+  left: 0;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem;
+  pointer-events: none;
+}
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding-inline: 0.7rem 0.95rem;
+  border-radius: 9999px;
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  pointer-events: auto;
+}
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  font-family: theme('fontFamily.display');
   font-stretch: var(--display-stretch);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--text-muted);
+  letter-spacing: -0.02em;
+  transition: color 200ms ease;
 }
-html[dir='rtl'] .journey-title {
+html[dir='rtl'] .menu-link {
   letter-spacing: 0;
-  line-height: 1.4;
+  font-size: 1.45rem;
 }
-.journey-text {
-  margin-top: 0.75rem;
-  max-width: 36ch;
-  text-wrap: pretty;
-  line-height: 1.65;
-  color: var(--text-faint);
+.menu-link[aria-current='page']::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold);
 }
-html[dir='rtl'] .journey-text {
-  line-height: 1.8;
+@media (hover: hover) and (pointer: fine) {
+  .menu-link:hover {
+    color: var(--gold-soft);
+  }
 }
-.journey-step[data-state='active'] .journey-num {
+
+/* Contact card. */
+@media (min-width: 640px) {
+  :where(.panel) .contact-card {
+    width: min(100%, 27rem);
+    padding: 2.25rem 2rem 2rem;
+  }
+}
+.contact-avatar {
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--sky);
+  box-shadow:
+    0 0 0 1px var(--glass-border-strong),
+    0 0 0 6px var(--glass-fill);
+}
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--live) 22%, transparent);
+}
+
+/* About: a personal note. Header row stays put, the note scrolls. */
+/* The head and body carry their own padding, on phones too. */
+:where(.panel) .note-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  :where(.panel) .note-card {
+    width: min(100%, 40rem);
+    max-height: min(86dvh, 52rem);
+  }
+}
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  padding-inline: 1.1rem 0.9rem;
+  border-block-end: 1px solid var(--glass-border);
+}
+.note-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.75rem 2rem 2.25rem;
+}
+@media (max-width: 639px) {
+  .note-body {
+    padding: 1.5rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  }
+  .note-head .segmented > button {
+    padding-inline: 0.8rem;
+  }
+}
+.note-panel:focus-visible {
+  outline-offset: 6px;
+}
+.process-step {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.75rem;
+  padding-block: 1.1rem;
+  border-block-start: 1px solid var(--glass-border);
+}
+.process-step:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+.project-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  font-size: 0.875rem;
+  color: var(--text);
+  transition:
+    border-color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.project-chip:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-chip:hover {
+    border-color: var(--gold-dim);
+  }
+}
+
+/* Work layer. */
+.work-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
+  background: linear-gradient(to bottom, var(--glass-work) 55%, transparent);
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.filter-chip:active {
+  transform: scale(0.97);
+}
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: color-mix(in oklch, var(--gold) 14%, transparent);
   color: var(--gold);
 }
-.journey-step[data-state='active'] .journey-title {
+@media (hover: hover) and (pointer: fine) {
+  .filter-chip:not([aria-pressed='true']):hover {
+    border-color: var(--glass-border-strong);
+    color: var(--text);
+  }
+}
+.work-grid {
+  display: grid;
+  gap: 3.5rem 2rem;
+  animation: fade-in 260ms var(--ease-out);
+}
+@media (min-width: 768px) {
+  .work-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 4.5rem 2.5rem;
+    padding-block-end: 4rem;
+  }
+  /* The second column sits lower, for an editorial rhythm. Transform only,
+     so rows keep their layout. */
+  .work-grid > li:nth-child(even) {
+    translate: 0 4rem;
+  }
+}
+.work-item {
+  display: block;
+  border-radius: 18px;
+}
+.work-cover {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--glass-border);
+}
+.work-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 700ms var(--ease-out);
+}
+.work-arrow {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
   color: var(--text);
-}
-.journey-step[data-state='active'] .journey-text {
-  color: var(--text-muted);
-}
-
-/* Reveal in sequence: numeral, title, then body, each after the rail
-   reaches the node (--enter). Hidden only when JavaScript runs. */
-.journey-reveal {
-  --k: 0ms;
   transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out),
-    color 500ms var(--ease-out);
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
-.journey-title {
-  --k: 90ms;
-}
-.journey-text {
-  --k: 200ms;
-}
-.journey-step[data-state='active'] .journey-reveal {
-  transition-delay: calc(var(--enter) + var(--k));
-}
-.js .journey-step[data-state='upcoming'] .journey-reveal {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .work-item:hover .work-cover img {
+    transform: scale(1.03);
+  }
+  .work-item:hover .work-arrow {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--bg);
+  }
 }
 
-@media (min-width: 1024px) {
-  .journey-list {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .journey-step {
-    padding: 3.75rem 2.5rem 0 0;
-    padding-inline: 0 2.5rem;
-  }
-  .journey-node {
-    top: 0;
-  }
-  .journey-segment {
-    top: calc(0.625rem - 0.5px);
-    bottom: auto;
-    inset-inline: 1.75rem 0.5rem;
-    width: auto;
-    height: 1px;
-  }
-  .journey-fill {
-    clip-path: inset(0 100% 0 0);
-  }
-  html[dir='rtl'] .journey-fill {
-    clip-path: inset(0 0 0 100%);
-  }
-  .journey-comet-dot {
-    top: 50%;
-    left: 0;
-  }
-  html[dir='rtl'] .journey-comet-dot {
+/* Music player: bottom left on landscape, top right on portrait (the sky).
+   Physical for the same reason as the menu button above. */
+.music {
+  position: fixed;
+  z-index: var(--z-nav);
+  left: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.3rem 1rem;
+  border-radius: 9999px;
+}
+@media (max-aspect-ratio: 4/3) {
+  .music {
     left: auto;
-    right: 0;
-    margin: -3.5px -3.5px 0 0;
-  }
-  .journey-segment[data-filled] .journey-comet {
-    animation-name: comet-x;
-  }
-  .journey-title {
-    font-size: clamp(1.5rem, 2vw, 1.9rem);
-  }
-  .journey-body::before {
-    inset-block: -1.25rem -1.4rem;
-    inset-inline: -1.25rem;
+    right: 1rem;
+    bottom: auto;
+    top: max(1rem, env(safe-area-inset-top));
   }
 }
-
-/* The pin: the stage holds still for 1.6 extra screens while the sentinels
-   scroll past the middle of the viewport. Sentinel 0 starts early so step 1
-   is lit as the stage settles; the last one runs to the end. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .journey {
-    padding-block: 0;
+.music-toggle {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg);
+  transition: transform 160ms var(--ease-out);
+}
+.music-toggle:active {
+  transform: scale(0.94);
+}
+.music-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.music-bars i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--gold);
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+}
+@keyframes music-bar {
+  to {
+    transform: scaleY(1);
   }
-  .journey-pin {
-    height: 260vh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .music-bars[data-on] i {
+    animation: music-bar 900ms ease-in-out infinite alternate;
   }
-  .journey-stage {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    height: 100vh;
-    padding-top: 4rem;
+  .music-bars[data-on] i:nth-child(2) {
+    animation-delay: -300ms;
   }
-  .journey-sentinels {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+  .music-bars[data-on] i:nth-child(3) {
+    animation-delay: -600ms;
   }
-  .journey-sentinel {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(50vh + var(--i) * 40vh);
-    height: 40vh;
+}
+.music-volume {
+  width: 4.5rem;
+  accent-color: var(--gold);
+}
+/* Phones: the player shares the top edge with the menu button, so it drops
+   the slider (phones have volume keys; iOS ignores audio.volume anyway). */
+@media (max-width: 520px) {
+  .music-volume {
+    display: none;
   }
-  .journey-sentinel:first-child {
-    top: 20vh;
-    height: 70vh;
-  }
-  .journey-sentinel:last-child {
-    height: 90vh;
+}
+@media (max-width: 359px) {
+  .music {
+    gap: 0.45rem;
+    padding-inline-end: 0.8rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-node,
-  .journey-body::before,
-  .journey-fill {
-    transition: opacity 300ms ease;
+  .fade-rise,
+  .scene-title {
+    animation-name: fade-in;
   }
-  .journey-reveal {
-    transition: opacity 300ms ease;
-  }
-  .journey-step[data-state='done'] .journey-node {
-    transform: none;
-  }
-  .journey-segment[data-filled] .journey-comet {
-    animation: none;
-  }
-  .js .journey-step[data-state='upcoming'] .journey-reveal {
+  .scene-label {
     transform: none;
   }
 }
+
 
 /* ============================================================
    Build Your Design: step transitions, phone dock and preview sheet.
@@ -1104,21 +1624,5 @@ html[dir='rtl'] .pv-h {
   .builder-sheet,
   .builder-sheet::backdrop {
     transition: none;
-  }
-}
-
-/* ============================================================
-   Project index filter: View Transitions morph the rows when the filter
-   changes.
-   ============================================================ */
-::view-transition-group(*) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-in-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }

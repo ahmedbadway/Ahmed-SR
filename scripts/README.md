@@ -29,3 +29,25 @@ that phones load through `srcset`.
 | `nefeera.webp`     | Nefeera                 | https://ahmedbadway.github.io/Nefeera/ |
 | `mirva.webp`       | Mirva Jewels            | https://ahmedbadway.github.io/Mirva-jewels/ |
 | `hosni-arc.webp`   | Hosni Arc Studio        | https://www.hosniarcstudio.com/ |
+
+# Hero scene
+
+The home page is one illustration in `public/hero/`: the full scene plus three
+cutouts (me, laptop, phone) on the same canvas, in the exact same position.
+
+To replace it (for example with a 4K export of the same composition), drop four
+PNGs of the same size into `public/hero/`: `hero-scene.png`, `hero-me.png`,
+`hero-laptop.png`, `hero-phone.png`. Keep the 16:9 frame and keep every cutout
+on the full canvas (never crop or move one). Then run:
+
+```bash
+npm run images:hero
+```
+
+The script writes `hero-scene.webp` (plus a 1360px copy when the source is
+bigger), turns each cutout into a small alpha mask that drives the glow and the
+star cut-out (see-through patches in the matte are filled automatically),
+cuts the Contact avatar, rebuilds `public/og.jpg` (1200x630), records the
+available widths in `src/data/HeroImages.json`, and deletes the PNGs.
+Every position in the code is a percentage of the 1360x768 reference, so no
+code changes are needed.

@@ -43,7 +43,6 @@ export default {
       },
       zIndex: {
         nav: 'var(--z-nav)',
-        skip: 'var(--z-skip)',
       },
       transitionTimingFunction: {
         out: 'var(--ease-out)',

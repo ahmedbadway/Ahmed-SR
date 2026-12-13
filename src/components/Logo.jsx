@@ -1,6 +1,11 @@
 // Custom AB monogram — an interlocking geometric ligature: the "A" (ink) and
 // "B" (gold) share the lower-right vertex, so they read as one designed mark
 // rather than two letters. Vector paths (no font dependency), crisp at any size.
+// The "Ahmed Badway" wordmark is part of the brand mark, not UI copy, so it
+// stays English in both languages (LOCAL-CLAUDE.md). The scene title sets the
+// same wordmark large.
+export const WORDMARK = 'Ahmed Badway';
+
 export default function Logo({ withWordmark = true, className = '' }) {
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
@@ -22,8 +27,8 @@ export default function Logo({ withWordmark = true, className = '' }) {
         <path d="M30 24 H39 a6.5 6.5 0 0 1 0 12 H30" className="stroke-gold" />
       </svg>
       {withWordmark ? (
-        <span className="hidden font-display text-[0.975rem] font-semibold tracking-tight text-ink sm:inline md:max-lg:hidden">
-          Ahmed Badway
+        <span lang="en" dir="ltr" className="font-display text-[0.975rem] font-semibold tracking-tight text-ink">
+          {WORDMARK}
         </span>
       ) : null}
     </span>
