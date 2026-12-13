@@ -738,8 +738,10 @@ html.pre-ar #root {
   }
 }
 
-/* Intro tour (HeroScene): the object in turn lights to full with its name
-   showing, then hands over to the next. */
+/* Intro tour (HeroScene): the objects light to full one after another, each
+   with its name, and the names stay until the last has shown; then they all
+   fade together. Touch screens have no hover, so this is where phones learn
+   the names. */
 .scene:not([data-zoom]) .scene-glow[data-lit] {
   opacity: 1;
 }
@@ -747,27 +749,15 @@ html.pre-ar #root {
   opacity: 1;
   transform: none;
 }
-
-/* Touch screens have no hover, so the names of the four doors stay on the
-   scene as small quiet tags until the visitor first uses it (the radio
-   speaks when tapped). They arrive one by one after the title; the tour
-   then lifts each to full in turn. */
+.scene-label {
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
 @media (hover: none) {
   .scene-hit:not([data-music]) .scene-label {
     padding: 0.3rem 0.65rem;
     font-size: 0.75rem;
-    transition:
-      opacity 500ms var(--ease-out),
-      transform 200ms var(--ease-out);
-  }
-  /* Until the first interaction of the visit (utils/Hint.js), like the hint. */
-  html:not(.hint-seen) .scene-hit:not([data-music]) .scene-label {
-    opacity: 0.88;
-    transform: none;
-  }
-  html .scene-hit[data-lit]:not([data-music]) .scene-label {
-    opacity: 1;
-    border-color: color-mix(in oklch, var(--glow-warm) 85%, transparent);
   }
   /* The laptop and the phone sit near the screen's edge on a phone, so their
      tags hang toward the middle instead of centring on the point. */
@@ -776,24 +766,6 @@ html.pre-ar #root {
   }
   .scene-hit[data-obj='phone'] .scene-label {
     translate: -82% 0;
-  }
-  .scene[data-zoom] .scene-label {
-    opacity: 0;
-  }
-}
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
-  .scene-hit:not([data-music]) .scene-label {
-    animation: fade-in 600ms var(--ease-out) backwards;
-    animation-delay: 1.2s;
-  }
-  .scene-hit[data-obj='laptop'] .scene-label {
-    animation-delay: 1.35s;
-  }
-  .scene-hit[data-obj='tea'] .scene-label {
-    animation-delay: 1.5s;
-  }
-  .scene-hit[data-obj='phone'] .scene-label {
-    animation-delay: 1.65s;
   }
 }
 

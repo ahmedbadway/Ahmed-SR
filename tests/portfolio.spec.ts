@@ -295,29 +295,25 @@ test.describe('rooftop scene', () => {
     await expect(next.locator('.scene-hint-inner')).toBeVisible();
   });
 
-  test('a new visit tours the objects in glow order, and phones keep their names on the scene', async ({
-    page,
-    isMobile,
-  }) => {
+  test('a new visit names the objects one after another, then all the names go together', async ({ page }) => {
     await page.goto('/');
-    // Each door lights up with its name in turn: me, laptop, tea, phone.
-    for (const id of ['me', 'laptop', 'tea', 'phone']) {
+    // The names arrive in glow order and stay: me, then laptop, tea, phone.
+    const ids = ['me', 'laptop', 'tea', 'phone'];
+    for (const [i, id] of ids.entries()) {
       await expect(object(page, id)).toHaveAttribute('data-lit', '');
-      await expect(object(page, id).locator('.scene-label')).toHaveCSS('opacity', '1');
+      for (const earlier of ids.slice(0, i)) {
+        await expect(object(page, earlier)).toHaveAttribute('data-lit', '');
+      }
     }
+    await expect(object(page, 'phone').locator('.scene-label')).toHaveCSS('opacity', '1');
+
+    // A beat after the last one, they all leave at once, on phones too.
     await expect(page.locator('[data-lit]')).toHaveCount(0, { timeout: 3000 });
+    await expect(object(page, 'laptop').locator('.scene-label')).toHaveCSS('opacity', '0');
 
-    // After the tour, touch screens keep the four names showing; desktops
-    // show them on hover and focus only.
-    const label = object(page, 'laptop').locator('.scene-label');
-    if (isMobile) await expect(label).not.toHaveCSS('opacity', '0');
-    else await expect(label).toHaveCSS('opacity', '0');
-
-    // Once the scene has been used the names go, and a reload in the same
-    // visit skips the tour.
+    // Once the scene has been used, a reload in the same visit skips the tour.
     await object(page, 'phone').click();
     await page.keyboard.press('Escape');
-    await expect(label).toHaveCSS('opacity', '0');
     await page.reload();
     await page.waitForTimeout(2500);
     await expect(page.locator('[data-lit]')).toHaveCount(0);
