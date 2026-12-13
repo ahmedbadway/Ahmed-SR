@@ -841,9 +841,9 @@ html.pre-ar #root {
   opacity: 0;
 }
 /* The name: a gold signature in the widened display face. It stays the h1,
-   but small, so the line under it can lead. */
+   a clear signature but a step below the line under it, which leads. */
 .scene-name {
-  font-size: clamp(1rem, calc(var(--vw) * 0.0045 + 0.8rem), 1.3rem);
+  font-size: clamp(1.25rem, calc(var(--vw) * 0.0056 + 1rem), 1.625rem);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.01em;
@@ -891,7 +891,7 @@ html[dir='rtl'] .scene-line {
     max-width: min(calc(var(--stage-w) * 0.46), calc(var(--vw) - 3rem));
   }
   .scene-name {
-    font-size: 0.875rem;
+    font-size: 1.1rem;
   }
   .scene-line {
     margin-top: 0.3rem;
