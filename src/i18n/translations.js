@@ -14,7 +14,6 @@ export const translations = {
     'nav.work': 'Work',
     'nav.about': 'About',
     'nav.contact': 'Contact',
-    'nav.cta': 'Start a project',
     'nav.build': 'Build your design',
 
     'lang.switch': 'Switch language',
@@ -61,18 +60,25 @@ export const translations = {
     'services.lead':
       'Four kinds of projects, one standard: clear on a phone, fluent in Arabic and English, and quick to load.',
     'services.builtFor': 'Built for',
+    // Each service card: a title, three lines of what it covers, the live
+    // projects that prove it, and a button into the brief builder.
+    'services.cta': 'Build your design: {service}',
     'services.clinics.title': 'Clinic and medical sites',
-    'services.clinics.body':
-      'Treatment pages that explain clearly, doctor profiles that build trust, and booking that is one WhatsApp tap away.',
+    'services.clinics.f1': 'Treatment pages that explain clearly',
+    'services.clinics.f2': 'Doctor profiles that build trust',
+    'services.clinics.f3': 'Booking one WhatsApp tap away',
     'services.commerce.title': 'Stores and product brands',
-    'services.commerce.body':
-      'Collections, product pages, and carts that feel as considered as the product itself, in both languages.',
+    'services.commerce.f1': 'Collections and product pages',
+    'services.commerce.f2': 'A cart made with the same care as the product',
+    'services.commerce.f3': 'Arabic and English on every page',
     'services.studios.title': 'Studios and creative services',
-    'services.studios.body':
-      'Portfolios for architects, designers, and planners, where large imagery and quiet type let the work lead.',
+    'services.studios.f1': 'Portfolios for architects, designers and planners',
+    'services.studios.f2': 'Large imagery that leads the page',
+    'services.studios.f3': 'Quiet type that lets the work speak',
     'services.personal.title': 'Personal brands and coaching',
-    'services.personal.body':
-      'Multi-page sites for coaches and experts: programs, results, and a clear path to sign up.',
+    'services.personal.f1': 'Multi-page sites for coaches and experts',
+    'services.personal.f2': 'Programs and results, laid out clearly',
+    'services.personal.f3': 'A clear path to sign up',
 
     'process.title': 'How a project runs',
     'process.brief.title': 'Brief',
@@ -250,7 +256,6 @@ export const translations = {
     'nav.work': 'أعمالي',
     'nav.about': 'عنّي',
     'nav.contact': 'تواصل',
-    'nav.cta': 'ابدأ مشروعك',
     'nav.build': 'اعمل تصميمك',
 
     'lang.switch': 'تغيير اللغة',
@@ -293,18 +298,23 @@ export const translations = {
     'services.lead':
       'أربع أنواع مشاريع ومعيار واحد: واضح على الموبايل، بيتكلم عربي وإنجليزي بطلاقة، وسريع في التحميل.',
     'services.builtFor': 'اتعمل لـ',
+    'services.cta': 'اعمل تصميمك: {service}',
     'services.clinics.title': 'مواقع عيادات وطب',
-    'services.clinics.body':
-      'صفحات علاج بتشرح بوضوح، بروفايل دكتور بيبني ثقة، وحجز على بُعد ضغطة واتساب.',
+    'services.clinics.f1': 'صفحات علاج بتشرح بوضوح',
+    'services.clinics.f2': 'بروفايل دكتور بيبني ثقة',
+    'services.clinics.f3': 'حجز على بُعد ضغطة واتساب',
     'services.commerce.title': 'متاجر وبراندات منتجات',
-    'services.commerce.body':
-      'مجموعات وصفحات منتجات وعربة شراء متعوب عليها زي المنتج نفسه، باللغتين.',
+    'services.commerce.f1': 'مجموعات وصفحات منتجات',
+    'services.commerce.f2': 'عربة شراء متعوب عليها زي المنتج نفسه',
+    'services.commerce.f3': 'عربي وإنجليزي في كل صفحة',
     'services.studios.title': 'استوديوهات وخدمات إبداعية',
-    'services.studios.body':
-      'بورتفوليو لمعماريين ومصممين ومنظمين، الصور الكبيرة والتايبوجرافي الهادي بيخلّوا الشغل هو اللي يتكلم.',
+    'services.studios.f1': 'بورتفوليو لمعماريين ومصممين ومنظمين',
+    'services.studios.f2': 'صور كبيرة هي اللي بتقود الصفحة',
+    'services.studios.f3': 'تايبوجرافي هادي بيخلّي الشغل يتكلم',
     'services.personal.title': 'براندات شخصية وتدريب',
-    'services.personal.body':
-      'مواقع متعددة الصفحات للمدربين والخبراء: برامج ونتائج وطريق واضح للاشتراك.',
+    'services.personal.f1': 'مواقع متعددة الصفحات للمدربين والخبراء',
+    'services.personal.f2': 'برامج ونتائج معروضة بوضوح',
+    'services.personal.f3': 'طريق واضح للاشتراك',
 
     'process.title': 'المشروع بيمشي إزاي',
     'process.brief.title': 'الطلب',
