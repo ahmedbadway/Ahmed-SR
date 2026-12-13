@@ -11,6 +11,13 @@ import { test, expect } from '@playwright/test';
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
+const SERVICES = [
+  'Clinic and medical sites',
+  'Stores and product brands',
+  'Studios and creative services',
+  'Personal brands and coaching',
+];
+const TYPES = ['Portfolio', 'Clinic / Medical', 'E-commerce', 'Landing Page', 'Restaurant / Café', 'SaaS Dashboard'];
 
 const object = (page, id) => page.locator(`.scene-hit[data-obj="${id}"]`);
 const aboutPanel = (page) => page.getByRole('dialog', { name: 'About' });
@@ -51,6 +58,7 @@ test.describe('page shell', () => {
     expect(html).toContain('Selected work');
     expect(html.match(/class="work-item/g)?.length).toBe(PROJECT_COUNT);
     expect(html).toContain('How a project runs');
+    expect(html.match(/class="svc-card/g)?.length).toBe(SERVICES.length);
     expect(html).toContain('Available for new work');
     expect(html).toMatch(/rel="preload" as="image" href="[^"]*hero-scene\.webp"[^>]*fetchpriority="high"/);
     expect(html).toMatch(/rel="preload"[^>]+AbSansLatin/);
@@ -391,6 +399,58 @@ test.describe('panels', () => {
     await expect(panel.getByRole('heading', { name: 'How a project runs' })).toBeVisible();
   });
 
+  test('Services shows a glass card per service, each opening the studio with its type picked', async ({ page }) => {
+    await page.goto('/#/about');
+    const panel = aboutPanel(page);
+    await panel.getByRole('tab', { name: 'Services' }).click();
+    await expect(panel.getByRole('article')).toHaveCount(SERVICES.length);
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText(SERVICES);
+    // Three points per card, and at least one live project linked as proof.
+    for (const card of await panel.getByRole('article').all()) {
+      await expect(card.getByRole('listitem').filter({ has: page.locator('.svc-check') })).toHaveCount(3);
+      await expect(card.locator('a.project-chip').first()).toHaveAttribute('href', /^https:\/\//);
+    }
+    // The button's name starts with its visible label and adds the service.
+    const cta = panel.getByRole('link', { name: `Build your design: ${SERVICES[0]}` });
+    await expect(cta).toHaveAttribute('href', '#/build?type=clinic');
+    await cta.click();
+    await expect(page).toHaveURL(/#\/build\?type=clinic$/);
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Clinic / Medical', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    // Back returns to the services, not to the first tab.
+    await page.goBack();
+    await expect(panel.getByRole('tab', { name: 'Services' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.getByRole('article')).toHaveCount(SERVICES.length);
+  });
+
+  test('on phones the service cards swipe sideways inside their row, in both languages', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The swipe row is phone-only.');
+    for (const [lang, tab] of [
+      ['en', 'Services'],
+      ['ar', 'خدماتي'],
+    ]) {
+      await page.goto('/');
+      await page.evaluate((l) => window.localStorage.setItem('ab-lang', l), lang);
+      await page.goto('/#/about');
+      await page.reload();
+      const panel = page.locator('dialog[open]');
+      await panel.getByRole('tab', { name: tab }).click();
+      const row = panel.locator('.svc-grid');
+      await expect(row).toHaveCSS('scroll-snap-type', 'x mandatory');
+      const { scroll, client } = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(scroll).toBeGreaterThan(client);
+      await noOverflow(page);
+      // The last card's button can be reached and lands inside the screen.
+      const last = panel.locator('.svc-cta').last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport();
+      await noOverflow(page);
+    }
+  });
+
   test('About states plain facts, with the live-site count taken from the data', async ({ page }) => {
     await page.goto('/#/about');
     const facts = aboutPanel(page).locator('dl');
@@ -642,6 +702,27 @@ test.describe('build your design studio', () => {
       expect(url).toContain(part);
     }
     expect(url).not.toContain('Clinic / Medical');
+  });
+
+  test('a shared link can pick the project type, and an unknown type picks nothing', async ({ page }) => {
+    await page.goto('/#/build?type=ecommerce');
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    for (const name of TYPES) {
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+        'aria-pressed',
+        String(name === 'E-commerce')
+      );
+    }
+    // The pick can still change, and a click moves on as usual.
+    await page.getByRole('button', { name: 'Portfolio', exact: true }).click();
+    await expect(page.getByText('Step 2 of 5')).toBeVisible();
+
+    await page.goto('/#/build?type=spaceship');
+    await page.reload();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    for (const name of TYPES) {
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'false');
+    }
   });
 
   test('the Arabic brief carries the choices in Arabic', async ({ page }) => {

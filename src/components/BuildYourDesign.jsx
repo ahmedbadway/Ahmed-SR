@@ -26,6 +26,17 @@ import { TypeStep, LookStep, SizeStep, ExtrasStep, ReviewStep } from './BuildSte
 const LAST = STEPS.length - 1;
 const AUTO_ADVANCE_MS = 350;
 
+// A link can arrive with the project type already picked: the service cards
+// in About open #/build?type=clinic, and Ahmed can send the same link to a
+// client. Read once when the studio opens; the visitor can still change it.
+function typeFromLink() {
+  if (typeof window === 'undefined') return null;
+  const query = window.location.hash.split('?')[1];
+  if (!query) return null;
+  const id = new URLSearchParams(query).get('type');
+  return PROJECT_TYPES.some((option) => option.id === id) ? id : null;
+}
+
 export default function BuildYourDesign() {
   const { t, lang } = useLang();
 
@@ -36,7 +47,7 @@ export default function BuildYourDesign() {
   // True while a step is opened from the review summary.
   const [editing, setEditing] = useState(false);
 
-  const [type, setType] = useState(null);
+  const [type, setType] = useState(typeFromLink);
   const [vibe, setVibe] = useState(null);
   const [paletteId, setPaletteId] = useState(DEFAULT_PALETTE);
   const [size, setSize] = useState(null);

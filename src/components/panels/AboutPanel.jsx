@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { ArrowUpRight } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
 import { closePanel, takeOpener } from '../../hooks/useHashRoute.js';
-import { projects, coverSmall } from '../../data/projects.js';
+import { projects } from '../../data/projects.js';
 import GlassPanel, { CloseButton } from './GlassPanel.jsx';
+import ServiceCards from './ServiceCards.jsx';
 import Logo from '../Logo.jsx';
 
 const TABS = ['about', 'services', 'process'];
@@ -12,25 +12,25 @@ const TABS = ['about', 'services', 'process'];
 // industries" than from a count of them.
 const FACTS = ['sites', 'industries', 'languages', 'stack'];
 
-// Each service links to the real projects that prove it.
-const SERVICES = [
-  { key: 'clinics', projectIds: ['dr-galal', 'moghazy'] },
-  { key: 'commerce', projectIds: ['elo', 'apothy', 'dasani', 'lufara'] },
-  { key: 'studios', projectIds: ['amr-ziada', 'hosni-arc', 'nefeera'] },
-  { key: 'personal', projectIds: ['amr-samir'] },
-];
-
 const STEPS = ['brief', 'direction', 'build', 'launch'];
 
 const meObject = () => takeOpener() ?? document.querySelector('.scene-hit[data-obj="me"]');
+
+// The panel unmounts while /build is open, so the open tab is kept here too:
+// Back from a service card's studio link lands on the services again.
+let lastTab = 'about';
 
 // Me -> About: a personal note on glass, with three tabs. All three tab
 // panels are in the HTML (the inactive ones `hidden`), so search engines and
 // the prerender see every word.
 export default function AboutPanel({ open }) {
   const { t, lang, dir } = useLang();
-  const [tab, setTab] = useState('about');
+  const [tab, setTabState] = useState(lastTab);
   const tabRefs = useRef({});
+  const setTab = (key) => {
+    lastTab = key;
+    setTabState(key);
+  };
 
   // WAI-ARIA tabs: arrows move and select (mirrored under RTL), Home/End jump.
   const onKeyDown = (event) => {
@@ -123,43 +123,7 @@ export default function AboutPanel({ open }) {
           className="note-panel"
         >
           <p className="text-pretty text-lg leading-relaxed text-muted">{t('services.lead')}</p>
-          <ul className="mt-4">
-            {SERVICES.map((service) => {
-              const built = service.projectIds.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
-              return (
-                <li key={service.key} className="border-t border-[var(--glass-border)] py-6 first:border-t-0">
-                  <h3 className="font-display text-[1.3rem] font-semibold leading-tight tracking-tight text-ink">
-                    {t(`services.${service.key}.title`)}
-                  </h3>
-                  <p className="mt-2 text-pretty leading-relaxed text-muted">{t(`services.${service.key}.body`)}</p>
-                  <p className="mt-4 font-mono text-xs text-faint">{t('services.builtFor')}</p>
-                  <ul className="mt-2.5 flex flex-wrap gap-2">
-                    {built.map((p) => (
-                      <li key={p.id}>
-                        <a href={p.url} target="_blank" rel="noopener noreferrer" className="project-chip group">
-                          <img
-                            src={coverSmall(p.image)}
-                            width="800"
-                            height="500"
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="h-7 w-10 rounded-full object-cover object-top"
-                          />
-                          {p.name}
-                          <ArrowUpRight size={13} weight="bold" aria-hidden="true" className="text-faint rtl:-scale-x-100" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-          <a href="#/build" className="btn btn-ghost mt-2">
-            {t('nav.cta')}
-            <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
-          </a>
+          <ServiceCards />
         </section>
 
         <section
