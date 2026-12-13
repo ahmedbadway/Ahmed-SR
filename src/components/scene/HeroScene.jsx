@@ -26,10 +26,14 @@ import StarSky from './StarSky.jsx';
 const SCENE = sceneLayer('hero-scene');
 
 // The intro tour's order (the radio waits until its track exists) and timing:
-// it starts once the title has settled, and each object holds for a beat.
+// it starts once the title has settled, the names arrive one after another
+// and stay, and once the last has had a beat they all go together (about
+// 3.3s from the first name to the last, with room between them so each
+// arrival reads on its own; Ahmed, 2026-12-13).
 const TOUR = OBJECTS.filter((obj) => !obj.music || HAS_MUSIC).map((obj) => obj.id);
 const TOUR_START_MS = 1600;
 const TOUR_STEP_MS = 1100;
+const TOUR_HOLD_MS = 1600;
 
 // Camera move into the laptop when Work opens: the screen's centre travels to
 // the middle of the viewport while the stage scales up. Exit is faster than
@@ -73,20 +77,21 @@ export default function HeroScene({ route }) {
   const sayTimer = useRef(0);
   // Intro tour: on a new visit (the hint not yet seen) the objects light up
   // one after another with their names, so the visitor learns what each one
-  // is before touching anything. Index into TOUR, or -1 when idle.
-  const [tour, setTour] = useState(-1);
+  // is before touching anything. How many of TOUR are showing (0 when idle).
+  const [tour, setTour] = useState(0);
 
   useEffect(() => {
     if (panelOpen || prefersReducedMotion()) return undefined;
     if (document.documentElement.classList.contains('hint-seen')) return undefined;
-    const timers = TOUR.map((_, i) => setTimeout(() => setTour(i), TOUR_START_MS + i * TOUR_STEP_MS));
-    timers.push(setTimeout(() => setTour(-1), TOUR_START_MS + TOUR.length * TOUR_STEP_MS));
+    const timers = TOUR.map((_, i) => setTimeout(() => setTour(i + 1), TOUR_START_MS + i * TOUR_STEP_MS));
+    const end = TOUR_START_MS + (TOUR.length - 1) * TOUR_STEP_MS + TOUR_HOLD_MS;
+    timers.push(setTimeout(() => setTour(0), end));
     return () => {
       timers.forEach(clearTimeout);
-      setTour(-1);
+      setTour(0);
     };
   }, [panelOpen]);
-  const lit = (id) => (tour >= 0 && TOUR[tour] === id ? '' : undefined);
+  const lit = (id) => (TOUR.indexOf(id) > -1 && TOUR.indexOf(id) < tour ? '' : undefined);
 
   // Any panel opening counts as the first interaction with the scene.
   useEffect(() => {
