@@ -66,7 +66,10 @@
      a panel sits over the lit laptop screen or a lantern. */
   --glass-hi: oklch(0.28 0.03 258 / 0.78);
   --glass-lo: oklch(0.2 0.03 260 / 0.8);
-  --glass-work: oklch(0.17 0.025 260 / 0.88);
+  --rt-shade-top: oklch(0.15 0.03 262 / 0.9);  /* rooftop behind Work: under the title */
+  --rt-shade-mid: oklch(0.15 0.03 262 / 0.6);  /* where the cards start */
+  --rt-shade-low: oklch(0.13 0.03 262 / 0.5);
+  --rt-shade-build: oklch(0.14 0.03 262 / 0.8); /* rooftop behind Build */
   --glass-solid: oklch(0.23 0.03 259);   /* prefers-reduced-transparency */
   --glass-border: oklch(0.92 0.02 250 / 0.15);
   --glass-border-strong: oklch(0.92 0.02 250 / 0.28);
@@ -79,31 +82,31 @@
      rooftop picture, after the Vitra pricing cards Ahmed picked. The base
      tint and the stage shade keep text AA over the brightest part of the
      picture behind them (the lantern, the lit laptop screen). */
-  --svc-fill: oklch(0.18 0.03 262 / 0.52);
-  --svc-tint-hi: oklch(1 0 0 / 0.1);
-  --svc-tint-mid: oklch(1 0 0 / 0.05);
-  --svc-tint-end: oklch(1 0 0 / 0.09);
-  --svc-edge: oklch(1 0 0 / 0.2);
-  --svc-hi: oklch(1 0 0 / 0.5);           /* bright inner edge, upper left */
-  --svc-hi-soft: oklch(1 0 0 / 0.12);     /* dim inner edge, lower right */
-  --svc-glow: oklch(1 0 0 / 0.18);        /* soft light inside the top edge */
-  --svc-sheen-hi: oklch(1 0 0 / 0.14);
-  --svc-sheen-lo: oklch(1 0 0 / 0.1);
-  --svc-streak: oklch(1 0 0 / 0.06);
-  --svc-glare: oklch(1 0 0 / 0.13);
-  --svc-glare-soft: oklch(1 0 0 / 0.04);
-  --svc-rim-light: oklch(0.98 0.01 250 / 0.9);
-  --svc-rule: oklch(1 0 0 / 0.3);
-  --svc-rule-soft: oklch(1 0 0 / 0.08);
-  --svc-check-fill: oklch(1 0 0 / 0.07);
-  --svc-check-edge: oklch(1 0 0 / 0.12);
-  --svc-cta-fill: oklch(0.13 0.025 262 / 0.6);
-  --svc-cta-hi: oklch(1 0 0 / 0.12);
-  --svc-cta-edge: oklch(1 0 0 / 0.16);
-  --svc-cta-edge-hover: oklch(1 0 0 / 0.3);
-  --svc-text-shadow: oklch(0.1 0.02 262 / 0.4);
-  --svc-shade: oklch(0.13 0.03 262 / 0.55);
-  --svc-shade-deep: oklch(0.12 0.03 262 / 0.6);
+  --gc-fill: oklch(0.18 0.03 262 / 0.52);
+  --gc-tint-hi: oklch(1 0 0 / 0.1);
+  --gc-tint-mid: oklch(1 0 0 / 0.05);
+  --gc-tint-end: oklch(1 0 0 / 0.09);
+  --gc-edge: oklch(1 0 0 / 0.2);
+  --gc-hi: oklch(1 0 0 / 0.5);           /* bright inner edge, upper left */
+  --gc-hi-soft: oklch(1 0 0 / 0.12);     /* dim inner edge, lower right */
+  --gc-glow: oklch(1 0 0 / 0.18);        /* soft light inside the top edge */
+  --gc-sheen-hi: oklch(1 0 0 / 0.14);
+  --gc-sheen-lo: oklch(1 0 0 / 0.1);
+  --gc-streak: oklch(1 0 0 / 0.06);
+  --gc-glare: oklch(1 0 0 / 0.13);
+  --gc-glare-soft: oklch(1 0 0 / 0.04);
+  --gc-rim-light: oklch(0.98 0.01 250 / 0.9);
+  --gc-rule: oklch(1 0 0 / 0.3);
+  --gc-rule-soft: oklch(1 0 0 / 0.08);
+  --gc-check-fill: oklch(1 0 0 / 0.07);
+  --gc-check-edge: oklch(1 0 0 / 0.12);
+  --gc-cta-fill: oklch(0.13 0.025 262 / 0.6);
+  --gc-cta-hi: oklch(1 0 0 / 0.12);
+  --gc-cta-edge: oklch(1 0 0 / 0.16);
+  --gc-cta-edge-hover: oklch(1 0 0 / 0.3);
+  --gc-text-shadow: oklch(0.1 0.02 262 / 0.4);
+  --gc-shade: oklch(0.13 0.03 262 / 0.55);
+  --gc-shade-deep: oklch(0.12 0.03 262 / 0.6);
 
   /* Dims the scene behind an open panel, and during the laptop zoom. */
   --scrim: oklch(0.12 0.03 262 / 0.42);
@@ -1014,7 +1017,13 @@ html[dir='rtl'] .scene-hint-inner {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--glass-work);
+  /* The rooftop (the dialog's backdrop layer) shows through: the cards do
+     the frosting. A blur here would make the panel the cards' backdrop root,
+     and they would frost a flat colour instead of the picture. */
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
   transform: none;
   transition: none;
 }
@@ -1029,7 +1038,12 @@ html[dir='rtl'] .scene-hint-inner {
   .glass-panel,
   :where(.panel[data-variant='full']) .panel-card,
   .scene-label,
-  .menu-button {
+  .menu-button,
+  .filter-chip:not([aria-pressed='true']),
+  .glass-swatch,
+  .glass-field,
+  .builder-dock,
+  .builder-sheet {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1200,7 +1214,7 @@ html[dir='rtl'] .menu-link {
    A web approximation of frosted glass (backdrop-filter, layered edges, a
    still sheen), after the Vitra pricing cards. The picture is the scene the
    page already loaded; the glass blurs it. */
-@property --svc-rim-angle {
+@property --gc-rim-angle {
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
@@ -1235,8 +1249,8 @@ html[dir='rtl'] .menu-link {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(120% 90% at 50% 40%, transparent 30%, var(--svc-shade)),
-    linear-gradient(to bottom, transparent 40%, var(--svc-shade-deep));
+    radial-gradient(120% 90% at 50% 40%, transparent 30%, var(--gc-shade)),
+    linear-gradient(to bottom, transparent 40%, var(--gc-shade-deep));
   -webkit-mask-image: linear-gradient(to bottom, transparent, oklch(0 0 0) 3rem);
   mask-image: linear-gradient(to bottom, transparent, oklch(0 0 0) 3rem);
 }
@@ -1250,30 +1264,41 @@ html[dir='rtl'] .menu-link {
   display: flex;
 }
 
-.svc-card {
+/* The glass itself, shared by every card on the site (Services, Work,
+   Build): a translucent fill, a blurred backdrop, light from the upper left
+   like the lanterns (a bright inner edge there, a dim one opposite, a soft
+   glow under the top edge). No drop shadow: the edge and the blur already
+   lift the pane off the picture. The layers inside (rim, sheen, glare) come
+   from GlassLayers.jsx; the lean toward the mouse from useGlassTilt.js. */
+.glass-card {
   position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--gc-edge);
+  background:
+    linear-gradient(150deg, var(--gc-tint-hi), var(--gc-tint-mid) 34%, transparent 62%, var(--gc-tint-end)),
+    var(--gc-fill);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--gc-hi),
+    inset -1px -1px 0 var(--gc-hi-soft),
+    inset 0 18px 40px -18px var(--gc-glow);
+  text-shadow: 0 1px 12px var(--gc-text-shadow);
+  /* The tilt writes transform; this smooths each new target. */
+  transition: transform 500ms var(--ease-out);
+}
+/* Everything the card holds sits above the sheen and the glare. */
+.glass-card > :not(.glass-rim, .glass-sheen, .glass-glare) {
+  position: relative;
+  z-index: 2;
+}
+
+.svc-card {
   display: flex;
   flex: 1;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid var(--svc-edge);
   padding: 1.6rem 1.5rem 0;
-  background:
-    linear-gradient(150deg, var(--svc-tint-hi), var(--svc-tint-mid) 34%, transparent 62%, var(--svc-tint-end)),
-    var(--svc-fill);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  /* Light from the upper left, like the lanterns: a bright inner edge there,
-     a dim one opposite, and a soft glow under the top edge. No drop shadow:
-     the edge and the blur already lift the pane off the picture. */
-  box-shadow:
-    inset 1.5px 1.5px 0 var(--svc-hi),
-    inset -1px -1px 0 var(--svc-hi-soft),
-    inset 0 18px 40px -18px var(--svc-glow);
-  text-shadow: 0 1px 12px var(--svc-text-shadow);
-  /* The tilt (ServiceCards.jsx) writes transform; this smooths each target. */
-  transition: transform 500ms var(--ease-out);
   /* Entry when the Services tab opens. It moves `translate`, not
      `transform`, so it never fights the tilt. */
   animation: svc-in 420ms var(--ease-out) calc(var(--i, 0) * 60ms) backwards;
@@ -1315,31 +1340,31 @@ html[dir='rtl'] .menu-link {
   }
 }
 
-.svc-rim,
-.svc-sheen,
-.svc-glare {
+.glass-rim,
+.glass-sheen,
+.glass-glare {
   position: absolute;
   pointer-events: none;
 }
 /* Iridescent edge: a conic gradient (lantern amber, screen blue, white)
    masked to the 1px border. Still by default; it turns while the mouse is
    on the card. Each card starts at its own angle. */
-.svc-rim {
-  --svc-rim-angle: var(--svc-rim-start, 0deg);
+.glass-rim {
+  --gc-rim-angle: var(--gc-rim-start, 0deg);
   inset: 0;
   z-index: 3;
   padding: 1px;
   border-radius: inherit;
   background: conic-gradient(
-    from var(--svc-rim-angle),
+    from var(--gc-rim-angle),
     transparent 0 6%,
     var(--glow-warm) 11%,
     transparent 17% 30%,
-    var(--svc-rim-light) 36%,
+    var(--gc-rim-light) 36%,
     transparent 42% 55%,
     var(--glow-cool) 61%,
     transparent 67% 80%,
-    var(--svc-rim-light) 86%,
+    var(--gc-rim-light) 86%,
     transparent 92%
   );
   -webkit-mask:
@@ -1352,59 +1377,47 @@ html[dir='rtl'] .menu-link {
   opacity: 0.55;
   transition: opacity 500ms var(--ease-out);
 }
-.svc-slot:nth-child(2) .svc-rim {
-  --svc-rim-start: 100deg;
+/* Each card's rim starts at its own angle, from the --i its slot sets. */
+.glass-rim {
+  --gc-rim-start: calc(var(--i, 0) * 105deg);
 }
-.svc-slot:nth-child(3) .svc-rim {
-  --svc-rim-start: 210deg;
-}
-.svc-slot:nth-child(4) .svc-rim {
-  --svc-rim-start: 300deg;
-}
-.svc-card:focus-within .svc-rim {
+.glass-card:focus-within .glass-rim,
+.glass-card:focus-visible .glass-rim {
   opacity: 1;
 }
-@keyframes svc-rim {
+@keyframes glass-rim {
   to {
-    --svc-rim-angle: calc(var(--svc-rim-start, 0deg) + 360deg);
+    --gc-rim-angle: calc(var(--gc-rim-start, 0deg) + 360deg);
   }
 }
-.svc-sheen {
+.glass-sheen {
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(70% 34% at 18% 0%, var(--svc-sheen-hi), transparent 70%),
-    radial-gradient(60% 22% at 90% 100%, var(--svc-sheen-lo), transparent 70%),
-    linear-gradient(115deg, transparent 38%, var(--svc-streak) 46%, transparent 54%);
+    radial-gradient(70% 34% at 18% 0%, var(--gc-sheen-hi), transparent 70%),
+    radial-gradient(60% 22% at 90% 100%, var(--gc-sheen-lo), transparent 70%),
+    linear-gradient(115deg, transparent 38%, var(--gc-streak) 46%, transparent 54%);
 }
 /* A soft light under the mouse. Physical on purpose: it follows the pointer,
    which does not mirror under RTL. */
-.svc-glare {
+.glass-glare {
   top: 0;
   left: 0;
   width: 26rem;
   height: 26rem;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--svc-glare), var(--svc-glare-soft) 35%, transparent 62%);
+  background: radial-gradient(circle, var(--gc-glare), var(--gc-glare-soft) 35%, transparent 62%);
   opacity: 0;
   transition:
     opacity 600ms var(--ease-out),
     transform 200ms var(--ease-out);
 }
-.svc-card[data-lit] .svc-glare {
+.glass-card[data-lit] .glass-glare {
   opacity: 1;
   transition-duration: 400ms, 200ms;
 }
 
-.svc-title,
-.svc-rule,
-.svc-feats,
-.svc-proof,
-.svc-cta {
-  position: relative;
-  z-index: 2;
-}
 .svc-title {
   font-size: 1.45rem;
   font-weight: 600;
@@ -1421,10 +1434,10 @@ html[dir='rtl'] .svc-title {
   display: block;
   height: 1px;
   margin-block: 1.1rem 1.25rem;
-  background: linear-gradient(to right, var(--svc-rule), var(--svc-rule-soft));
+  background: linear-gradient(to right, var(--gc-rule), var(--gc-rule-soft));
 }
 html[dir='rtl'] .svc-rule {
-  background: linear-gradient(to left, var(--svc-rule), var(--svc-rule-soft));
+  background: linear-gradient(to left, var(--gc-rule), var(--gc-rule-soft));
 }
 .svc-feats {
   display: grid;
@@ -1455,15 +1468,15 @@ html[dir='rtl'] .svc-feat > span + span {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  border: 1px solid var(--svc-check-edge);
-  background: var(--svc-check-fill);
+  border: 1px solid var(--gc-check-edge);
+  background: var(--gc-check-fill);
   color: var(--gold);
 }
 .svc-proof {
   margin-block: 1.5rem 1.25rem;
 }
 .svc-card .project-chip {
-  background: var(--svc-cta-fill);
+  background: var(--gc-cta-fill);
   text-shadow: none;
 }
 
@@ -1477,11 +1490,11 @@ html[dir='rtl'] .svc-feat > span + span {
   margin-block: auto 0.625rem;
   margin-inline: -0.875rem;
   border-radius: 9999px;
-  border: 1px solid var(--svc-cta-edge);
+  border: 1px solid var(--gc-cta-edge);
   background:
-    linear-gradient(to bottom, var(--svc-cta-hi), transparent 60%),
-    var(--svc-cta-fill);
-  box-shadow: inset 0 1px 0 var(--svc-cta-hi);
+    linear-gradient(to bottom, var(--gc-cta-hi), transparent 60%),
+    var(--gc-cta-fill);
+  box-shadow: inset 0 1px 0 var(--gc-cta-hi);
   font-size: 0.925rem;
   font-weight: 600;
   color: var(--text);
@@ -1524,7 +1537,7 @@ html[dir='rtl'] .svc-cta {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  border: 1px solid var(--svc-cta-edge);
+  border: 1px solid var(--gc-cta-edge);
   background: var(--glass-fill);
   color: var(--text);
   transition:
@@ -1545,11 +1558,11 @@ html[dir='rtl'] .svc-cta {
   color: var(--bg);
 }
 @media (hover: hover) and (pointer: fine) {
-  .svc-slot:hover .svc-rim {
+  .glass-card:hover .glass-rim {
     opacity: 1;
   }
   .svc-cta:hover {
-    border-color: var(--svc-cta-edge-hover);
+    border-color: var(--gc-cta-edge-hover);
   }
   .svc-cta:hover .svc-cta-chip {
     border-color: var(--gold);
@@ -1558,8 +1571,8 @@ html[dir='rtl'] .svc-cta {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .svc-slot:hover .svc-rim {
-    animation: svc-rim 7s linear infinite;
+  .glass-card:hover .glass-rim {
+    animation: glass-rim 7s linear infinite;
   }
   .svc-cta:hover .svc-cta-label > span:first-child {
     translate: 0 -110%;
@@ -1607,6 +1620,8 @@ html[dir='rtl'] .svc-cta {
 @media (prefers-reduced-motion: reduce) {
   .svc-card {
     animation-name: svc-fade;
+  }
+  .glass-card {
     transition: none;
   }
 }
@@ -1616,19 +1631,19 @@ html[dir='rtl'] .svc-cta {
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .svc-card {
+  .glass-card {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 @media (forced-colors: active) {
-  .svc-card {
+  .glass-card {
     border-color: CanvasText;
   }
-  .svc-rim,
-  .svc-sheen,
-  .svc-glare {
+  .glass-rim,
+  .glass-sheen,
+  .glass-glare {
     display: none;
   }
   .svc-cta,
@@ -1643,7 +1658,7 @@ html[dir='rtl'] .svc-cta {
   z-index: 1;
   top: 0;
   padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
-  background: linear-gradient(to bottom, var(--glass-work) 55%, transparent);
+  background: linear-gradient(to bottom, var(--rt-shade-top) 55%, transparent);
 }
 .filter-chip {
   display: inline-flex;
@@ -1653,6 +1668,9 @@ html[dir='rtl'] .svc-cta {
   padding-inline: 1.1rem;
   border-radius: 9999px;
   border: 1px solid var(--glass-border);
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 500;
@@ -1676,32 +1694,73 @@ html[dir='rtl'] .svc-cta {
     color: var(--text);
   }
 }
-.work-grid {
-  display: grid;
-  gap: 3.5rem 2rem;
-  animation: fade-in 260ms var(--ease-out);
+.work-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: 1.5rem 0;
 }
 @media (min-width: 768px) {
-  .work-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 4.5rem 2.5rem;
-    padding-block-end: 4rem;
-  }
-  /* The second column sits lower, for an editorial rhythm. Transform only,
-     so rows keep their layout. */
-  .work-grid > li:nth-child(even) {
-    translate: 0 4rem;
+  .work-head {
+    padding-block-start: 2.5rem;
   }
 }
+@media (min-width: 1024px) {
+  .work-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+/* The projects: one row of glass cards that slides sideways, edge to edge,
+   snapping each card to the row's start. The row's padding lines the first
+   card up with the title above it (the .shell gutter). */
+.work-rail {
+  padding-block: 2.5rem max(2rem, env(safe-area-inset-bottom));
+}
+.work-track {
+  --work-card-w: min(82vw, 21rem);
+  --work-gutter: max(1.25rem, (100% - 1400px) / 2 + 1.25rem);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--work-card-w);
+  column-gap: 1rem;
+  padding-block: 0.5rem 1.25rem;
+  padding-inline: var(--work-gutter);
+  scroll-padding-inline: var(--work-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  animation: fade-in 260ms var(--ease-out);
+}
+.work-track::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .work-track {
+    --work-card-w: 24rem;
+    --work-gutter: max(2.5rem, (100% - 1400px) / 2 + 2.5rem);
+    column-gap: 1.25rem;
+  }
+}
+.work-slot {
+  display: flex;
+  scroll-snap-align: start;
+  animation: svc-in 420ms var(--ease-out) calc(min(var(--i, 0), 5) * 60ms) backwards;
+}
 .work-item {
-  display: block;
-  border-radius: 18px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.75rem;
 }
 .work-cover {
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--glass-border);
 }
@@ -1712,6 +1771,10 @@ html[dir='rtl'] .svc-cta {
   object-position: top;
   transition: transform 700ms var(--ease-out);
 }
+.work-body {
+  display: block;
+  padding: 1.1rem 0.5rem 0.6rem;
+}
 .work-arrow {
   display: grid;
   width: 2.75rem;
@@ -1719,12 +1782,38 @@ html[dir='rtl'] .svc-cta {
   flex-shrink: 0;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--gc-cta-edge);
+  background: var(--glass-fill);
   color: var(--text);
+  text-shadow: none;
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
     color 200ms ease;
+}
+.work-item:focus-visible .work-arrow {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--bg);
+}
+.work-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+.work-step {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+}
+.work-step:disabled {
+  cursor: default;
+  opacity: 0.4;
+  transform: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .work-item:hover .work-cover img {
@@ -1735,6 +1824,66 @@ html[dir='rtl'] .svc-cta {
     background: var(--gold);
     color: var(--bg);
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-slot {
+    animation-name: svc-fade;
+  }
+}
+
+/* The rooftop behind a page of glass cards (RooftopBackdrop.jsx). A shade
+   keeps the page's own text (title, lead, questions) at AA over the
+   brightest part of the picture, and thins out where the cards sit so the
+   lanterns and the pyramids reach the glass. */
+.rooftop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.rooftop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The pyramids and the right lantern on a phone; the whole rooftop on a
+     wide screen. */
+  object-position: 80% 70%;
+}
+/* Wide screens would show the whole rooftop, Ahmed included, and a face
+   smeared behind glass reads as a mistake. Closing in on the pyramids, the
+   right lantern and the laptop keeps him out of frame; the slight blur hides
+   the enlargement. */
+@media (min-aspect-ratio: 1/1) {
+  .rooftop img {
+    filter: blur(2px);
+    transform: scale(1.7);
+    transform-origin: 88% 72%;
+  }
+}
+.rooftop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--rt-shade-top) 0%,
+    var(--rt-shade-top) 18%,
+    var(--rt-shade-mid) 48%,
+    var(--rt-shade-low) 100%
+  );
+}
+/* Build: a page of text and controls, so the picture stays further back,
+   pinned to the screen while the page scrolls over it. */
+.rooftop[data-variant='build'] {
+  position: fixed;
+  z-index: -1;
+}
+.rooftop[data-variant='build'] img {
+  filter: blur(3px);
+}
+.rooftop[data-variant='build']::after {
+  background: var(--rt-shade-build);
 }
 
 /* Music player on the Build Your Design page (on the rooftop the radio is the
@@ -1839,6 +1988,10 @@ html[dir='rtl'] .svc-cta {
    Next and -1 for Back, --dir flips it under RTL. */
 .builder {
   --dir: 1;
+  /* The page sits over the rooftop, so its secondary text runs a step
+     lighter, as it does on the glass panels: AA holds over the laptop glow. */
+  --text-muted: oklch(0.8 0.01 255);
+  --text-faint: oklch(0.74 0.012 255);
 }
 html[dir='rtl'] .builder {
   --dir: -1;
@@ -1859,10 +2012,93 @@ html[dir='rtl'] .builder {
   inset-block-end: 0;
   z-index: var(--z-nav);
   padding: 0.875rem 1.25rem calc(0.875rem + env(safe-area-inset-bottom));
-  background: color-mix(in oklch, var(--bg) 88%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-block-start: 1px solid var(--border);
+  background: linear-gradient(165deg, var(--glass-hi), var(--glass-lo));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-block-start: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-sheen);
+}
+
+/* Build Your Design: glass. The page sits over the rooftop
+   (RooftopBackdrop), so its controls frost it like the cards elsewhere. */
+.glass-choice {
+  border-radius: 18px;
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.glass-choice:active {
+  transform: scale(0.98);
+}
+.glass-choice[aria-pressed='true'] {
+  border-color: var(--gold);
+  background:
+    linear-gradient(150deg, var(--gc-tint-hi), transparent 60%),
+    color-mix(in oklch, var(--gold) 16%, var(--gc-fill));
+}
+.glass-choice[aria-pressed='true'] .glass-rim {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-choice:not([aria-pressed='true']):hover {
+    border-color: var(--gold-line);
+  }
+}
+.glass-swatch {
+  padding: 0.375rem;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    border-color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.glass-swatch:active {
+  transform: scale(0.95);
+}
+.glass-swatch[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-swatch:not([aria-pressed='true']):hover {
+    border-color: var(--gold-line);
+  }
+}
+.glass-field {
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 var(--glass-sheen);
+  font-size: 1rem;
+  color: var(--text);
+  transition: border-color 200ms ease;
+}
+.glass-field::placeholder {
+  color: var(--text-faint);
+}
+.glass-field:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+.glass-list {
+  border-radius: 18px;
+}
+.glass-list > li + li {
+  border-block-start: 1px solid var(--glass-border);
+}
+/* The live preview mock, held in a pane of glass. */
+.glass-frame {
+  padding: 0.625rem;
+}
+.glass-frame .pv {
+  box-shadow: none;
 }
 
 /* Native modal dialog, docked to the bottom as a sheet. */
@@ -1877,9 +2113,12 @@ html[dir='rtl'] .builder {
   overscroll-behavior: contain;
   padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
   border: 0;
-  border-block-start: 1px solid var(--border-strong);
-  border-radius: 18px 18px 0 0;
-  background: var(--surface);
+  border-block-start: 1px solid var(--glass-border-strong);
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(165deg, var(--glass-hi), var(--glass-lo));
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: inset 0 1px 0 var(--glass-sheen);
   color: var(--text);
   transform: translateY(0);
   transition:

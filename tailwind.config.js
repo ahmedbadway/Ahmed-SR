@@ -19,8 +19,8 @@ export default {
         'line-strong': 'var(--border-strong)',
         // Translucent gold mixes. Tailwind 3 opacity modifiers (bg-gold/10)
         // cannot act on var() colors, so the tints are explicit tokens.
-        'gold-wash': 'color-mix(in oklch, var(--gold) 12%, transparent)',
         'gold-line': 'color-mix(in oklch, var(--gold) 50%, transparent)',
+        'glass-fill': 'var(--glass-fill)',
       },
       fontFamily: {
         // AB Sans (index.css) covers Latin only, so Arabic glyphs fall through
@@ -34,12 +34,6 @@ export default {
       },
       letterSpacing: {
         display: '-0.025em',
-      },
-      borderRadius: {
-        // Shape system: buttons are full pills, media and panels use `card`,
-        // inputs use `field`.
-        card: '18px',
-        field: '12px',
       },
       zIndex: {
         nav: 'var(--z-nav)',

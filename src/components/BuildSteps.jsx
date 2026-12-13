@@ -1,8 +1,12 @@
 import { Check, PencilSimple } from '@phosphor-icons/react';
+import GlassLayers from './GlassLayers.jsx';
 import { PROJECT_TYPES, VIBES, PALETTES, SIZES, TIMELINES, EXTRAS } from '../data/BuildOptions.js';
 
 // The five step bodies of Build Your Design. Each is a plain set of controls;
-// state, headings and navigation live in BuildYourDesign.jsx.
+// state, headings and navigation live in BuildYourDesign.jsx. Every control
+// is glass over the rooftop: the choices are small .glass-card tiles, the
+// chips and swatches glass pills (see "Build Your Design: glass" in
+// index.css).
 
 function Chip({ active, onClick, children }) {
   return (
@@ -10,11 +14,7 @@ function Chip({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-95 ${
-        active
-          ? 'border-gold bg-gold-wash text-gold'
-          : 'border-line text-muted can-hover:hover:border-gold-line can-hover:hover:text-ink'
-      }`}
+      className="filter-chip"
     >
       {children}
     </button>
@@ -27,10 +27,9 @@ function ChoiceCard({ active, onClick, Icon, title, meta, hint, check = false })
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`group relative flex w-full items-start gap-3.5 rounded-card border p-4 text-start transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.98] ${
-        active ? 'border-gold bg-gold-wash' : 'border-line bg-surface can-hover:hover:border-gold-line'
-      }`}
+      className="glass-card glass-choice flex w-full items-start gap-3.5 p-4 text-start"
     >
+      <GlassLayers />
       {Icon ? (
         <Icon size={22} weight={active ? 'fill' : 'regular'} className={`mt-0.5 shrink-0 ${active ? 'text-gold' : 'text-muted'}`} />
       ) : null}
@@ -103,9 +102,7 @@ export function LookStep({ t, vibe, setVibe, paletteId, setPaletteId }) {
                 onClick={() => setPaletteId(p.id)}
                 aria-pressed={active}
                 aria-label={t(p.key)}
-                className={`rounded-field border p-1.5 transition-[border-color,transform] duration-200 ease-out active:scale-95 ${
-                  active ? 'border-gold' : 'border-line can-hover:hover:border-gold-line'
-                }`}
+                className="glass-swatch"
               >
                 <span className="flex h-10 overflow-hidden rounded-lg">
                   {p.swatches.map((c, i) => (
@@ -175,8 +172,7 @@ export function ExtrasStep({ t, extras, toggleExtra }) {
 }
 
 export function ReviewStep({ t, name, setName, note, setNote, rows, onEdit, children }) {
-  const field =
-    'rounded-field border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-faint transition-colors focus:border-gold focus:outline-none';
+  const field = 'glass-field';
   return (
     <div className="flex flex-col gap-8">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -200,13 +196,13 @@ export function ReviewStep({ t, name, setName, note, setNote, rows, onEdit, chil
 
       <div className="flex flex-col gap-3">
         <p className="text-sm text-faint">{t('build.reviewHint')}</p>
-        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line">
+        <ul className="glass-card glass-list">
           {rows.map(({ label, value, step }) => (
             <li key={label}>
               <button
                 type="button"
                 onClick={() => onEdit(step)}
-                className="group flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors duration-200 can-hover:hover:bg-surface"
+                className="group flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors duration-200 can-hover:hover:bg-glass-fill"
               >
                 <span className="w-24 shrink-0 text-sm text-faint">{label}</span>
                 <span className="min-w-0 flex-1 text-sm font-medium text-ink">{value}</span>

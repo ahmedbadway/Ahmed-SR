@@ -1,9 +1,9 @@
-import { useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Check } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
 import { projects, coverSmall } from '../../data/projects.js';
 import { SCENE_HEIGHT, SCENE_WIDTH, maskLayer } from '../../data/SceneGeometry.js';
-import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
+import { useGlassTilt } from '../../hooks/useGlassTilt.js';
+import GlassLayers from '../GlassLayers.jsx';
 
 // Each service lists what it covers, links the live projects that prove it,
 // and opens the brief builder with its project type already picked.
@@ -20,59 +20,19 @@ const FEATURES = ['f1', 'f2', 'f3'];
 // blurs it, so the smallest export is plenty.
 const PHOTO = maskLayer('hero-scene');
 
-// Desktop only: how far a card leans toward the cursor, in degrees at its edge.
-const TILT = 6;
-const FINE_POINTER = '(hover: hover) and (pointer: fine)';
-
 function ServiceCard({ service, index }) {
   const { t } = useLang();
-  const cardRef = useRef(null);
-  const glareRef = useRef(null);
-  const tilting = useRef(false);
+  const { cardRef, glareRef, handlers } = useGlassTilt();
 
   const title = t(`services.${service.key}.title`);
   const titleId = `service-${service.key}`;
   const label = t('nav.build');
   const built = service.projectIds.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
 
-  // The pane leans toward a mouse and a soft light follows it. Styles go
-  // straight onto the two elements, outside React's render; a CSS transition
-  // smooths each new target. Touch, pen and reduced motion get a still card.
-  const onPointerEnter = (event) => {
-    tilting.current =
-      event.pointerType === 'mouse' && window.matchMedia(FINE_POINTER).matches && !prefersReducedMotion();
-  };
-  const onPointerMove = (event) => {
-    const card = cardRef.current;
-    if (!tilting.current || !card) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - box.left;
-    const y = event.clientY - box.top;
-    const px = x / box.width - 0.5;
-    const py = y / box.height - 0.5;
-    card.style.transform = `perspective(1100px) rotateX(${(-py * TILT * 0.8).toFixed(2)}deg) rotateY(${(px * TILT).toFixed(2)}deg)`;
-    glareRef.current.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
-    card.dataset.lit = '';
-  };
-  const onPointerLeave = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform = '';
-    delete card.dataset.lit;
-  };
-
   return (
-    <li
-      className="svc-slot"
-      style={{ '--i': index }}
-      onPointerEnter={onPointerEnter}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-    >
-      <article ref={cardRef} className="svc-card" aria-labelledby={titleId}>
-        <span className="svc-rim" aria-hidden="true" />
-        <span className="svc-sheen" aria-hidden="true" />
-        <span ref={glareRef} className="svc-glare" aria-hidden="true" />
+    <li className="svc-slot" style={{ '--i': index }} {...handlers}>
+      <article ref={cardRef} className="svc-card glass-card" aria-labelledby={titleId}>
+        <GlassLayers glareRef={glareRef} />
 
         <h3 id={titleId} className="svc-title font-display">
           {title}

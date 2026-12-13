@@ -411,9 +411,12 @@ test.describe('panels', () => {
     await page.goto('/#/work');
     const card = page.locator('.work-card');
     await expect(card).toBeVisible();
-    // Covers are lazy: scroll the layer to the end so every one is requested.
+    // Covers are lazy: bring the row into view, then slide it to the end so
+    // every one is requested.
+    const row = page.locator('.work-track');
+    await row.scrollIntoViewIfNeeded();
     for (let i = 0; i < 12; i++) {
-      await card.evaluate((el) => el.scrollBy(0, el.clientHeight));
+      await row.evaluate((el) => el.scrollBy(el.clientWidth, 0));
       await page.waitForTimeout(150);
     }
     await expect
@@ -423,6 +426,28 @@ test.describe('panels', () => {
         )
       )
       .toBe(true);
+  });
+
+  test('Work slides sideways as glass cards, and the arrows follow the reading direction', async ({ page }) => {
+    for (const [lang, next, prev] of [
+      ['en', 'Next project', 'Previous project'],
+      ['ar', 'المشروع اللي بعده', 'المشروع اللي قبله'],
+    ]) {
+      await page.goto('/');
+      await page.evaluate((l) => window.localStorage.setItem('ab-lang', l), lang);
+      await page.goto('/#/work');
+      await page.reload();
+      const panel = page.locator('dialog[open]');
+      const row = panel.locator('.work-track');
+      await expect(row).toHaveCSS('scroll-snap-type', 'x mandatory');
+      await expect(panel.locator('a.work-item.glass-card')).toHaveCount(PROJECT_COUNT);
+      await expect(panel.getByRole('button', { name: prev })).toBeDisabled();
+      await panel.getByRole('button', { name: next }).click();
+      // scrollLeft runs negative under RTL: either way the row moved forward.
+      await expect.poll(() => row.evaluate((el) => Math.abs(el.scrollLeft))).toBeGreaterThan(50);
+      await expect(panel.getByRole('button', { name: prev })).toBeEnabled();
+      await noOverflow(page);
+    }
   });
 
   test('a missing cover hides the broken image instead of showing an icon', async ({ page }) => {
