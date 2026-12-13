@@ -1,9 +1,9 @@
 import { ArrowRight, ArrowUpRight, Check } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
 import { projects, coverSmall } from '../../data/projects.js';
-import { SCENE_HEIGHT, SCENE_WIDTH, maskLayer } from '../../data/SceneGeometry.js';
 import { useGlassTilt } from '../../hooks/useGlassTilt.js';
 import GlassLayers from '../GlassLayers.jsx';
+import GlassStage from './GlassStage.jsx';
 
 // Each service lists what it covers, links the live projects that prove it,
 // and opens the brief builder with its project type already picked.
@@ -14,11 +14,6 @@ const SERVICES = [
   { key: 'personal', type: 'portfolio', projectIds: ['amr-samir'] },
 ];
 const FEATURES = ['f1', 'f2', 'f3'];
-
-// The picture behind the glass is the rooftop the page has already loaded
-// (pyramids, lantern, Milky Way), so the cards cost no extra request. The glass
-// blurs it, so the smallest export is plenty.
-const PHOTO = maskLayer('hero-scene');
 
 function ServiceCard({ service, index }) {
   const { t } = useLang();
@@ -99,21 +94,12 @@ function ServiceCard({ service, index }) {
 // with the next pane peeking in.
 export default function ServiceCards() {
   return (
-    <div className="svc-stage">
-      <img
-        className="svc-photo"
-        src={PHOTO}
-        width={SCENE_WIDTH}
-        height={SCENE_HEIGHT}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+    <GlassStage>
       <ul className="svc-grid">
         {SERVICES.map((service, index) => (
           <ServiceCard key={service.key} service={service} index={index} />
         ))}
       </ul>
-    </div>
+    </GlassStage>
   );
 }

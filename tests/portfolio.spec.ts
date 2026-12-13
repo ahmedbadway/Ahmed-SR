@@ -271,7 +271,7 @@ test.describe('rooftop scene', () => {
     expect(await order()).toEqual(['افتح القائمة', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني', radio.ar]);
   });
 
-  test('the title is the name as one h1, then the invitation, and the hint shows once ever', async ({ page }) => {
+  test('the title is the name as one h1, then the invitation, and the hint shows once per visit', async ({ page, context }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
@@ -284,10 +284,15 @@ test.describe('rooftop scene', () => {
     await expect(page.locator('html')).toHaveClass(/hint-seen/);
     await page.keyboard.press('Escape');
 
-    // index.html hides it before the first paint on the next visit.
+    // index.html hides it before the first paint for the rest of the visit.
     await page.reload();
     await expect(page.locator('html')).toHaveClass(/hint-seen/);
     await expect(hint).toBeHidden();
+
+    // A new visit (a new tab) shows it again.
+    const next = await context.newPage();
+    await next.goto('/');
+    await expect(next.locator('.scene-hint-inner')).toBeVisible();
   });
 
   test('the sky is drawn on a canvas that stays out of the accessibility tree', async ({ page }) => {
@@ -525,8 +530,8 @@ test.describe('panels', () => {
 
   test('About states plain facts, with the live-site count taken from the data', async ({ page }) => {
     await page.goto('/#/about');
-    const facts = aboutPanel(page).locator('dl');
-    await expect(facts.locator('dt')).toHaveCount(4);
+    const facts = aboutPanel(page).locator('.fact-list');
+    await expect(facts.locator('.fact-card.glass-card')).toHaveCount(4);
     await expect(facts).toContainText(`${PROJECT_COUNT} sites, and every one is open to visit`);
   });
 
@@ -535,7 +540,7 @@ test.describe('panels', () => {
     await page.goto('/#/about');
     // 3-10 take مواقع, 11 and up take موقع.
     const noun = PROJECT_COUNT >= 3 && PROJECT_COUNT <= 10 ? 'مواقع' : 'موقع';
-    await expect(page.locator('dialog dl').first()).toContainText(`${PROJECT_COUNT} ${noun}،`);
+    await expect(page.locator('dialog .fact-list').first()).toContainText(`${PROJECT_COUNT} ${noun}،`);
   });
 
   test('Contact offers every channel from Config, the email as text, and the Cairo time', async ({ page }) => {

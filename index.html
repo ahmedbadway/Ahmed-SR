@@ -66,7 +66,7 @@
 
     <!-- Runs before first paint: applies a stored Arabic preference so
          returning visitors never see a left-to-right flash, and hides the
-         scene hint for visitors who have already used the scene. -->
+         scene hint once the visitor has used the scene in this visit. -->
     <script>
       (function () {
         var d = document.documentElement;
@@ -76,7 +76,7 @@
             d.dir = 'rtl';
             d.classList.add('pre-ar');
           }
-          if (localStorage.getItem('ab-hint-seen')) d.classList.add('hint-seen');
+          if (sessionStorage.getItem('ab-hint-seen')) d.classList.add('hint-seen');
         } catch (e) {}
       })();
     </script>
