@@ -2,11 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from '@phosphor-icons/react';
 import { useLang } from '../i18n/LanguageProvider.jsx';
 
-// Ambient music, off by default. The player only exists when
-// public/audio/ambient.mp3 existed at build time (__HAS_AMBIENT__, set in
-// vite.config.js), so a missing file costs no request and shows nothing.
-export default function MusicPlayer() {
-  return __HAS_AMBIENT__ ? <Player /> : null;
+// Ambient music, off by default. The track is public/audio/ambient.mp3, and
+// __HAS_AMBIENT__ (vite.config.js) says whether it existed at build time.
+// Until it does, the player still shows, waiting: the button is disabled,
+// the label says the music is on its way, and there is no <audio>, so the
+// missing file costs no request and no console error.
+// atTop docks it in the top corner (the Build Your Design page keeps its
+// bottom edge for its own controls). It stays mounted across routes, so the
+// music does not stop when the visitor moves between the scene and /build.
+export default function MusicPlayer({ atTop = false }) {
+  return __HAS_AMBIENT__ ? <Player atTop={atTop} /> : <Waiting atTop={atTop} />;
+}
+
+function Waiting({ atTop }) {
+  const { t } = useLang();
+  return (
+    <div
+      className="music glass-panel"
+      role="group"
+      aria-labelledby="music-label"
+      data-waiting=""
+      data-top={atTop ? '' : undefined}
+    >
+      <button type="button" className="music-toggle" disabled aria-label={t('music.play')}>
+        <Play size={16} weight="fill" aria-hidden="true" />
+      </button>
+      <span id="music-label" className="music-label">
+        {t('music.soon')}
+      </span>
+      <span className="music-bars" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
 }
 
 const KEY = 'ab-music';
@@ -36,7 +66,7 @@ function store(playing, volume) {
   }
 }
 
-function Player() {
+function Player({ atTop }) {
   const { t } = useLang();
   const audioRef = useRef(null);
   const rootRef = useRef(null);
@@ -123,7 +153,13 @@ function Player() {
   };
 
   return (
-    <div ref={rootRef} className="music glass-panel" role="group" aria-labelledby="music-label">
+    <div
+      ref={rootRef}
+      className="music glass-panel"
+      role="group"
+      aria-labelledby="music-label"
+      data-top={atTop ? '' : undefined}
+    >
       <button
         type="button"
         onClick={() => (playing ? pause() : play())}

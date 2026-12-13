@@ -1217,6 +1217,14 @@ html[dir='rtl'] .menu-link {
     top: max(1rem, env(safe-area-inset-top));
   }
 }
+/* On the Build Your Design page the bottom edge belongs to the page's own
+   controls, so the player docks in the top corner there, as on portrait. */
+.music[data-top] {
+  left: auto;
+  right: 1rem;
+  bottom: auto;
+  top: max(1rem, env(safe-area-inset-top));
+}
 .music-toggle {
   display: grid;
   width: 2.75rem;
@@ -1269,6 +1277,24 @@ html[dir='rtl'] .menu-link {
   width: 4.5rem;
   accent-color: var(--gold);
 }
+/* Waiting for the track (MusicPlayer.jsx): an outlined button and a muted
+   label, so the player reads as "not yet" rather than broken. */
+.music[data-waiting] .music-toggle {
+  background: transparent;
+  color: var(--sky-text-muted);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  cursor: not-allowed;
+}
+.music[data-waiting] .music-toggle:active {
+  transform: none;
+}
+.music[data-waiting] .music-label {
+  font-weight: 500;
+  color: var(--sky-text-muted);
+}
+.music[data-waiting] .music-bars {
+  display: none;
+}
 /* Phones: the player shares the top edge with the menu button, so it drops
    the slider (phones have volume keys; iOS ignores audio.volume anyway). */
 @media (max-width: 520px) {
@@ -1280,6 +1306,9 @@ html[dir='rtl'] .menu-link {
   .music {
     gap: 0.45rem;
     padding-inline-end: 0.8rem;
+  }
+  .music-label {
+    font-size: 0.8rem;
   }
 }
 

@@ -41,6 +41,7 @@ export const translations = {
     'menu.home': 'Home',
 
     'music.label': 'Stay with me',
+    'music.soon': 'Music coming soon',
     'music.play': 'Play music',
     'music.pause': 'Pause music',
     'music.volume': 'Volume',
@@ -273,6 +274,7 @@ export const translations = {
     'menu.home': 'الرئيسية',
 
     'music.label': 'عيش الجو معايا',
+    'music.soon': 'المزيكا جاية قريب',
     'music.play': 'شغّل المزيكا',
     'music.pause': 'وقّف المزيكا',
     'music.volume': 'الصوت',
