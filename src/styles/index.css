@@ -815,7 +815,10 @@ html.pre-ar #root {
     justify-content: center;
   }
 }
-.scene[data-zoom] .scene-title {
+/* A panel covers part of the sky, and a headline cut in half at its edge
+   reads as a mistake, so the title steps back while any panel is open. */
+.scene[data-zoom] .scene-title,
+.scene[data-panel] .scene-title {
   opacity: 0;
 }
 /* The name: a gold signature in the widened display face. It stays the h1,

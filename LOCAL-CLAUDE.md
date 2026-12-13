@@ -67,9 +67,10 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 ## 📄 Pages & Content
 - **Pages (hash routes, `src/hooks/useHashRoute.js`):**
   - `/` the rooftop scene (one illustration, no scrolling). Four objects are the navigation: me opens About (`#/about`, tabs About / Services / Process), the laptop opens Work (`#/work`, filters + every project as a sideways row of glass cards), the tea glass opens `/build`, the phone opens Contact (`#/contact`). A fifth object, the old radio on the wall corner between Ahmed's shoulder and the pyramids, turns the music on and off. A glass menu button sits on every route. Geometry lives in `src/data/SceneGeometry.js`, images in `public/hero/` (see `scripts/README.md`)
-  - Scene headline: the name as the h1, set small in gold, over an invitation in the rooftop's voice: "Come up for tea. Let's build your website." / "اطلعلي نشرب شاي، ونعمل موقعك سوا." (`scene.invite`, `scene.offer` in `src/i18n/translations.js`). Agreed 2026-12-13, replacing the job-title line
+  - Scene headline: the name as the h1, a gold signature a step below the invitation (Ahmed asked about making the name the big line on 2026-12-13; we kept the invitation leading and made the name 25% larger), over an invitation in the rooftop's voice: "Come up for tea. Let's build your website." / "اطلعلي نشرب شاي، ونعمل موقعك سوا." (`scene.invite`, `scene.offer` in `src/i18n/translations.js`). Agreed 2026-12-13, replacing the job-title line. Placement (2026-12-13): on landscape screens it hangs in the open sky just right of Ahmed's head, where he is looking; landscape phones keep the upper right; on portrait it is centred in the sky between the menu and the scene. It fades out while a panel is open
+  - **Intro tour (every new visit, Ahmed 2026-12-13):** 1.6s after load the names appear one after another, About me, See my work, Build your design, Contact me, 1.1s apart, each with its object lit; they stay until the last has had 1.6s, then all fade together. Nothing stays on the scene afterwards (desktop shows names on hover and focus). Skipped with reduced motion and on a reload once the scene has been used. The first shooting star comes 3s after load. Ahmed turned down more glow (neon) and shaking for discoverability
   - `/build` "Build your design" brief builder (type, vibe, palette, pages, add-ons, timeline, notes) that sends a formatted brief to WhatsApp or copies it
-  - **Glass everywhere (Ahmed, 2026-12-13):** every card on the site is the same glass as the service cards: one `.glass-card` class in `index.css`, `GlassLayers.jsx` for the rim, sheen and glare, `useGlassTilt.js` for the lean toward the mouse (desktop only). Glass needs a picture behind it, so Work and `/build` sit over the rooftop (`RooftopBackdrop.jsx`): Work closes in on the pyramids, lantern and laptop so Ahmed's face never sits behind the glass; `/build` blurs and darkens it further because the page is mostly text. Work's projects slide sideways (swipe on phones, arrows on desktop, a "3 of 11" counter), the arrows follow the reading direction in Arabic. About, Process and Contact were left as they are: they are already glass panels, and glass cards inside a glass panel only frost the panel's own flat colour
+  - **Glass everywhere (Ahmed, 2026-12-13):** every card on the site is the same glass as the service cards: one `.glass-card` class in `index.css`, `GlassLayers.jsx` for the rim, sheen and glare, `useGlassTilt.js` for the lean toward the mouse (desktop only). Glass needs a picture behind it, so Work and `/build` sit over the rooftop (`RooftopBackdrop.jsx`): Work closes in on the pyramids, lantern and laptop so Ahmed's face never sits behind the glass; `/build` blurs and darkens it further because the page is mostly text. Work's projects slide sideways (swipe on phones, arrows on desktop, a "3 of 11" counter), the arrows follow the reading direction in Arabic. About (facts) and Process are glass tiles over a strip of the rooftop picture (`GlassStage.jsx`), like Services; Contact stays a plain glass panel
   - Contrast over the picture was measured against the brightest pixel behind each text (lanterns, laptop glow): `/build` lifts `--text-muted` and `--text-faint` like the glass panels do. Keep the `--rt-shade-*` values at least as dark as they are
 - **Main CTA:** Message on WhatsApp (Contact panel) and Build your design (the tea glass, the menu, and each service card, opens `/build`)
 - **Contact method:** WhatsApp (primary) + phone, email, Instagram, GitHub links. No form, no EmailJS
@@ -89,21 +90,22 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 
   | id | Name | Category | Type | Live URL |
   |---|---|---|---|---|
+  | dasani | Dasani | brands | Product landing | https://ahmedbadway.github.io/Dasani/ |
+  | nefeera | Nefeera | studios | Wedding planning | https://ahmedbadway.github.io/Nefeera/ |
   | elo | ELO Perfumes | brands | Luxury e-commerce | https://ahmedbadway.github.io/omar-berfun/ |
   | amr-ziada | Amr Ziada Interiors | studios | Interior design | https://ahmedbadway.github.io/amr-zida/ |
   | dr-galal | Dr. Ahmed Galal Clinic | clinics | Aesthetic medicine | https://ahmedbadway.github.io/dr-ahmed-gala/ |
   | moghazy | DR. Moghazy | clinics | Hair restoration | https://ahmedbadway.github.io/DR-Moghzy-/ |
   | apothy | Apothy Beauty | brands | Skincare | https://ahmedbadway.github.io/Apothy-Beauty/ |
-  | dasani | Dasani | brands | Product landing | https://ahmedbadway.github.io/Dasani/ |
   | lufara | Lufara | brands | Natural products | https://ahmedbadway.github.io/Lufara/ |
   | amr-samir | Amr Samir | studios | Sports coaching | https://ahmedbadway.github.io/AMR-SMAIER/ |
-  | nefeera | Nefeera | studios | Wedding planning | https://ahmedbadway.github.io/Nefeera/ |
+  | mirva | Mirva Jewels | brands | Jewelry e-commerce | https://ahmedbadway.github.io/Mirva-jewels/ |
   | hosni-arc | Hosni Arc Studio | studios | Architecture & interiors | https://www.hosniarcstudio.com/ |
 
-  Featured on top of Work: nefeera, dasani, amr-ziada, elo
+  Dasani, Nefeera and ELO Perfumes lead Work (Ahmed, 2026-12-13). There is no separate "featured" list: the order above is the order on the site
 - **Copy (text):** written by Ahmed/Claude; Arabic is Egyptian colloquial, English is plain and direct. All UI copy lives in `src/i18n/translations.js`; project copy (`type_ar`, `description_ar`) lives in `src/data/projects.js`
 - **Testimonials:** none yet
-- **Gallery / portfolio items:** 10 project covers (see Images)
+- **Gallery / portfolio items:** 11 project covers (see Images)
 
 ---
 
