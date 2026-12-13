@@ -28,11 +28,12 @@ const SCENE = sceneLayer('hero-scene');
 // The intro tour's order (the radio waits until its track exists) and timing:
 // it starts once the title has settled, the names arrive one after another
 // and stay, and once the last has had a beat they all go together (about
-// 3s from the first name to the last; Ahmed, 2026-12-13).
+// 3.3s from the first name to the last, with room between them so each
+// arrival reads on its own; Ahmed, 2026-12-13).
 const TOUR = OBJECTS.filter((obj) => !obj.music || HAS_MUSIC).map((obj) => obj.id);
 const TOUR_START_MS = 1600;
-const TOUR_STEP_MS = 750;
-const TOUR_HOLD_MS = 1300;
+const TOUR_STEP_MS = 1100;
+const TOUR_HOLD_MS = 1600;
 
 // Camera move into the laptop when Work opens: the screen's centre travels to
 // the middle of the viewport while the stage scales up. Exit is faster than
