@@ -4,7 +4,7 @@
 // replaces the files in public/hero: run `npm run images:hero` and nothing in
 // this file changes.
 //
-// Rule: the scene image and the four cutouts share ONE container (the stage)
+// Rule: the scene image and the five cutouts share ONE container (the stage)
 // and ONE transform. Nothing here positions a cutout on its own; the boxes
 // below are only the invisible hit areas and the label anchors.
 import heroImages from './HeroImages.json';
@@ -17,7 +17,8 @@ export const SCENE_WIDTH = heroImages.width;
 export const SCENE_HEIGHT = heroImages.height;
 export const SCENE_RATIO = heroImages.width / heroImages.height;
 
-// Portrait screens show a 4:3 crop around the group (me, laptop, tea, phone):
+// Portrait screens show a 4:3 crop around the group (me, laptop, tea, phone,
+// radio):
 // x from 11.03% to 86.32% of the scene, full height. Fraction values.
 export const CROP = { x: 0.1103, w: 0.7529 };
 
@@ -39,31 +40,38 @@ export const SKY_JOIN = 18;
 // Only this part of the "me" mask is cut out of the star canvas each frame.
 export const SKY_CUTOUT = { x: 13, y: 24, w: 36, h: 14 };
 
-// The four objects, in the order the glow travels and Tab moves. Each one
-// opens a route; `label` is where its name appears on hover and focus
-// (percent of the scene) and whether it hangs above or below that point.
+// The five objects, in the order the glow travels and Tab moves. Four open a
+// route; the radio (`music`) plays and stops the ambient track instead.
+// `label` is where the object's name appears on hover and focus (percent of
+// the scene) and whether it hangs above or below that point.
 //
 // `hit` is the invisible hit area, in percent of the scene. The areas never
 // overlap, at any screen size: they only touch, and where they touch the
-// higher one wins (phone over tea over laptop over me). The tea glass and the
-// phone are small (about 26x23px and 35x11px on a 375px screen), so their
-// areas are `small`: centred across the object, starting at its top edge, and
-// never under 44px either way. Their neighbours give way instead of
-// overlapping them: me ends where the tea starts, the laptop starts where the
-// tea ends and stops where the phone starts. An edge is a number, { of: id,
-// edge } to share another area's edge, or { max: [a, b] } for the lower or
-// further right of two edges.
+// higher one wins (phone over tea over laptop and radio over me). The tea
+// glass, the phone and the radio are small (about 26x23px, 35x11px and 51x30px
+// on a 375px screen), so their areas are `small`: centred across the object,
+// starting at its top edge, and never under 44px either way. Their neighbours
+// give way instead of overlapping them: me stops at the radio and the tea,
+// the laptop starts where the tea ends and stops where the phone starts. An
+// edge is a number, { of: id, edge } to share another area's edge, or
+// { max: [a, b] } for the lower or further right of two edges.
 //
 // One rectangle cannot always cover an object without overlapping a
-// neighbour, so `extra` adds a second one to the same hit area: the front of
-// the laptop base, left of the phone, and the knee under the tea glass.
+// neighbour, so `extras` adds more to the same hit area: for me, the raised
+// arm above the radio, the chair arm and the wall below it, and the knee
+// under the tea glass; for the laptop, the front of its base, left of the
+// phone.
 export const OBJECTS = [
   {
     id: 'me',
     route: '/about',
     labelKey: 'scene.me',
-    hit: { x0: 14, x1: { of: 'tea', edge: 'x0' }, y0: 25.6, y1: 100 },
-    extra: { x0: { of: 'tea', edge: 'x0' }, x1: 63.6, y0: { max: [{ of: 'tea', edge: 'y1' }, 82.9] }, y1: 100 },
+    hit: { x0: 14, x1: { of: 'radio', edge: 'x0' }, y0: 25.6, y1: 100 },
+    extras: [
+      { x0: { of: 'radio', edge: 'x0' }, x1: { of: 'tea', edge: 'x0' }, y0: 25.6, y1: { of: 'radio', edge: 'y0' } },
+      { x0: { of: 'radio', edge: 'x0' }, x1: { of: 'tea', edge: 'x0' }, y0: { of: 'radio', edge: 'y1' }, y1: 100 },
+      { x0: { of: 'tea', edge: 'x0' }, x1: 63.6, y0: { max: [{ of: 'tea', edge: 'y1' }, 82.9] }, y1: 100 },
+    ],
     label: { x: 32, y: 22, side: 'above' },
   },
   {
@@ -71,7 +79,9 @@ export const OBJECTS = [
     route: '/work',
     labelKey: 'scene.laptop',
     hit: { x0: { of: 'tea', edge: 'x1' }, x1: 81.7, y0: 58.2, y1: { of: 'phone', edge: 'y0' } },
-    extra: { x0: { of: 'tea', edge: 'x1' }, x1: { of: 'phone', edge: 'x0' }, y0: { of: 'phone', edge: 'y0' }, y1: 82.9 },
+    extras: [
+      { x0: { of: 'tea', edge: 'x1' }, x1: { of: 'phone', edge: 'x0' }, y0: { of: 'phone', edge: 'y0' }, y1: 82.9 },
+    ],
     label: { x: 75, y: 56.5, side: 'above' },
   },
   {
@@ -88,7 +98,19 @@ export const OBJECTS = [
     hit: { small: true, cx: 78.35, w: 7.6, y0: 79.6, h: 4.2 },
     label: { x: 78.3, y: 85, side: 'below' },
   },
+  {
+    // The old radio on the wall corner, between the raised arm and the first
+    // pyramid (painted into the scene, see scripts/BuildHeroImages.mjs).
+    id: 'radio',
+    music: true,
+    hit: { small: true, cx: 51.88, w: 10.6, y0: 48.6, h: 12.4 },
+    label: { x: 51.88, y: 47.6, side: 'above' },
+  },
 ];
+
+// The radio's tuning window (centre and size, percent of the scene). A warm
+// bloom lights it up while the music plays.
+export const RADIO_DIAL = { x: 52.9, y: 53.9, w: 1.9, h: 2.4 };
 
 // Smallest hit area, in CSS px (WCAG 2.5.5 and the platform guidelines).
 export const MIN_HIT = 44;
@@ -112,25 +134,27 @@ function resolve(value, axis) {
   return edgeOf(OBJECTS.find((o) => o.id === value.of).hit, value.edge);
 }
 
-// Inline custom properties for one hit link: its four edges (--x0 ... --y1),
-// its extra rectangle if any (--ex0 ... --ey1) and its label point (--lx,
-// --ly, fractions of the stage).
+// Inline custom properties for one hit area: its four edges (--x0 ... --y1)
+// and its label point (--lx, --ly, fractions of the stage).
 export function hitStyle(obj) {
-  const style = {
+  return {
     '--x0': edgeOf(obj.hit, 'x0'),
     '--x1': edgeOf(obj.hit, 'x1'),
     '--y0': edgeOf(obj.hit, 'y0'),
     '--y1': edgeOf(obj.hit, 'y1'),
-    '--lx': obj.label.x / 100,
-    '--ly': obj.label.y / 100,
+    '--lx': Number((obj.label.x / 100).toFixed(4)),
+    '--ly': Number((obj.label.y / 100).toFixed(4)),
   };
-  if (obj.extra) {
-    style['--ex0'] = edgeOf(obj.extra, 'x0');
-    style['--ex1'] = edgeOf(obj.extra, 'x1');
-    style['--ey0'] = edgeOf(obj.extra, 'y0');
-    style['--ey1'] = edgeOf(obj.extra, 'y1');
-  }
-  return style;
+}
+
+// The same for one of its extra rectangles (--ex0 ... --ey1).
+export function extraStyle(rect) {
+  return {
+    '--ex0': edgeOf(rect, 'x0'),
+    '--ex1': edgeOf(rect, 'x1'),
+    '--ey0': edgeOf(rect, 'y0'),
+    '--ey1': edgeOf(rect, 'y1'),
+  };
 }
 
 // srcset for one layer: every exported width, the full size without a suffix.

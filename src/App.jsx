@@ -6,6 +6,7 @@ import ContactPanel from './components/panels/ContactPanel.jsx';
 import MenuPanel from './components/panels/MenuPanel.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
 import { useHashRoute } from './hooks/useHashRoute.js';
+import { resumeMusicLater } from './hooks/useMusic.js';
 
 // The Build Your Design studio only renders on /build, so keep it out of the
 // initial bundle and load it on demand.
@@ -21,6 +22,10 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [isBuild]);
+
+  // The radio on the rooftop and the player on /build share one track, which
+  // lives outside both, so the music never stops on a route change.
+  useEffect(() => resumeMusicLater(), []);
 
   return (
     <>
@@ -46,7 +51,8 @@ export default function App() {
         </>
       )}
 
-      <MusicPlayer atTop={isBuild} />
+      {/* On the rooftop the radio is the music control. */}
+      {isBuild ? <MusicPlayer /> : null}
     </>
   );
 }

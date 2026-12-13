@@ -6,6 +6,11 @@
 //   hero-laptop.png  canvas (never cropped or moved on their own)
 //   hero-tea.png
 //   hero-phone.png
+//   hero-radio.png
+// The radio is not in the original export: it was painted in with an image
+// edit and only its own pixels were pasted onto the scene. A new export of
+// the scene (a 4K one, say) needs the radio painted in at the same spot, on
+// the wall corner, and a new hero-radio.png with it.
 // Only the files that are there get converted, so one new or re-exported
 // cutout can be dropped in on its own; it is checked against the frame size
 // recorded in src/data/HeroImages.json. A scene in a new frame size needs all
@@ -22,12 +27,12 @@
 // reach from the open edges of the canvas is part of the object.
 //
 // Output:
-//   public/hero/hero-scene.webp                    (+ -1360 copy if the source is wider)
-//   public/hero/hero-{me,laptop,tea,phone}.webp    cleaned masks, 1360px only (named -1360
-//                                                  when the source is wider)
-//   public/hero/hero-avatar.webp                   192px face crop for the Contact card
-//   public/og.jpg                                  1200x630 link preview, under 200KB
-//   src/data/HeroImages.json                       which widths exist (read for srcset)
+//   public/hero/hero-scene.webp      (+ -1360 copy if the source is wider)
+//   public/hero/hero-<cutout>.webp   cleaned masks (me, laptop, tea, phone, radio),
+//                                    1360px only (named -1360 when the source is wider)
+//   public/hero/hero-avatar.webp     192px face crop for the Contact card
+//   public/og.jpg                    1200x630 link preview, under 200KB
+//   src/data/HeroImages.json         which widths exist (read for srcset)
 // The PNG sources are deleted afterwards, like scripts/optimizeImages.mjs does.
 //
 // A bigger scene (for example 3840x2160) drops in the same way: every
@@ -43,7 +48,7 @@ const MANIFEST_PATH = path.resolve('src/data/HeroImages.json');
 
 const REF_WIDTH = 1360; // the reference every position in SceneGeometry.js uses
 const SCENE = 'hero-scene';
-const CUTOUTS = ['hero-me', 'hero-laptop', 'hero-tea', 'hero-phone'];
+const CUTOUTS = ['hero-me', 'hero-laptop', 'hero-tea', 'hero-phone', 'hero-radio'];
 
 // Avatar crop around the face, as fractions of the scene (a square box).
 const AVATAR_BOX = { x: 322 / 1360, y: 186 / 768, size: 216 / 1360 };

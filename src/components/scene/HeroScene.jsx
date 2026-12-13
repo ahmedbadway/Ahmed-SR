@@ -1,20 +1,23 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
 import {
   CROP,
   LAPTOP_SCREEN,
   OBJECTS,
+  RADIO_DIAL,
   SCENE_HEIGHT,
   SCENE_RATIO,
   SCENE_SIZES,
   SCENE_WIDTH,
   SKY_JOIN,
   STAR_FADE,
+  extraStyle,
   hitStyle,
   maskLayer,
   sceneLayer,
 } from '../../data/SceneGeometry.js';
 import { cameFrom, hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
+import { HAS_MUSIC, toggleMusic, useMusic } from '../../hooks/useMusic.js';
 import { prefersReducedMotion, useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { dismissHint } from '../../utils/Hint.js';
 import { WORDMARK } from '../Logo.jsx';
@@ -57,6 +60,11 @@ export default function HeroScene({ route }) {
   const sectionRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const panelOpen = route !== '/';
+  const { playing } = useMusic();
+  // Touch screens have no hover, so a tap on the radio shows its label for a
+  // moment: what the tap did, or that the music is still on its way.
+  const [radioSays, setRadioSays] = useState(false);
+  const sayTimer = useRef(0);
 
   // Any panel opening counts as the first interaction with the scene.
   useEffect(() => {
@@ -113,6 +121,21 @@ export default function HeroScene({ route }) {
     dismissHint();
   };
 
+  const onRadio = () => {
+    dismissHint();
+    if (HAS_MUSIC) toggleMusic();
+    if (!HAS_MUSIC || window.matchMedia('(hover: none)').matches) {
+      setRadioSays(true);
+      clearTimeout(sayTimer.current);
+      sayTimer.current = setTimeout(() => setRadioSays(false), 2200);
+    }
+  };
+
+  useEffect(() => () => clearTimeout(sayTimer.current), []);
+
+  let radioLabel = t('music.soon');
+  if (HAS_MUSIC) radioLabel = playing ? t('scene.radio.pause') : t('scene.radio.play');
+
   return (
     <section
       ref={sectionRef}
@@ -129,7 +152,7 @@ export default function HeroScene({ route }) {
         '--sky-join': `${SKY_JOIN}%`,
       }}
     >
-      {/* ONE container, ONE transform: the scene, the stars and the four
+      {/* ONE container, ONE transform: the scene, the stars and the five
           glow layers all live in the stage and move together. */}
       <div ref={stageRef} className="scene-stage">
         <img
@@ -148,21 +171,44 @@ export default function HeroScene({ route }) {
         <span className="scene-join" aria-hidden="true" />
         <StarSky paused={panelOpen} reduceMotion={reduceMotion} titleRef={titleRef} stageRef={stageRef} />
 
-        {OBJECTS.map((obj) => (
-          <a
-            key={obj.id}
-            href={`#${obj.route}`}
-            className="scene-hit"
-            data-obj={obj.id}
-            onClick={onObject}
-            style={hitStyle(obj)}
-          >
-            {obj.extra ? <span className="scene-hit-extra" aria-hidden="true" /> : null}
-            <span className="scene-label" data-side={obj.label.side}>
-              {t(obj.labelKey)}
-            </span>
-          </a>
-        ))}
+        {OBJECTS.map((obj) =>
+          obj.music ? (
+            // The radio plays and stops the music (useMusic.js) instead of
+            // opening a route. Before the track exists it stays reachable and
+            // says so, but does nothing.
+            <button
+              key={obj.id}
+              type="button"
+              className="scene-hit"
+              data-obj={obj.id}
+              data-music=""
+              data-says={radioSays ? '' : undefined}
+              aria-disabled={HAS_MUSIC ? undefined : 'true'}
+              onClick={onRadio}
+              style={hitStyle(obj)}
+            >
+              <span className="scene-label" data-side={obj.label.side}>
+                {radioLabel}
+              </span>
+            </button>
+          ) : (
+            <a
+              key={obj.id}
+              href={`#${obj.route}`}
+              className="scene-hit"
+              data-obj={obj.id}
+              onClick={onObject}
+              style={hitStyle(obj)}
+            >
+              {obj.extras?.map((rect, i) => (
+                <span key={i} className="scene-hit-extra" aria-hidden="true" style={extraStyle(rect)} />
+              ))}
+              <span className="scene-label" data-side={obj.label.side}>
+                {t(obj.labelKey)}
+              </span>
+            </a>
+          )
+        )}
 
         {/* Glow-only layers: each cutout's outline, lit with a drop-shadow,
             with the cutout itself masked away so only the halo shows. The
@@ -170,7 +216,14 @@ export default function HeroScene({ route }) {
         {OBJECTS.map((obj) => {
           const mask = maskLayer(`hero-${obj.id}`);
           return (
-            <span key={obj.id} className="scene-glow" data-obj={obj.id} aria-hidden="true">
+            <span
+              key={obj.id}
+              className="scene-glow"
+              data-obj={obj.id}
+              data-on={obj.music && playing ? '' : undefined}
+              data-waiting={obj.music && !HAS_MUSIC ? '' : undefined}
+              aria-hidden="true"
+            >
               <img
                 src={mask}
                 width={SCENE_WIDTH}
@@ -185,6 +238,23 @@ export default function HeroScene({ route }) {
             </span>
           );
         })}
+
+        {/* The radio's tuning window warms up while the music plays. */}
+        {HAS_MUSIC ? (
+          <span
+            className="scene-dial"
+            data-on={playing ? '' : undefined}
+            aria-hidden="true"
+            style={{
+              left: `${RADIO_DIAL.x - RADIO_DIAL.w}%`,
+              top: `${RADIO_DIAL.y - RADIO_DIAL.h}%`,
+              width: `${RADIO_DIAL.w * 2}%`,
+              height: `${RADIO_DIAL.h * 2}%`,
+            }}
+          >
+            <span />
+          </span>
+        ) : null}
       </div>
 
       <div ref={scrimRef} className="scene-scrim" aria-hidden="true" />
