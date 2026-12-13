@@ -11,7 +11,9 @@ import { SKY_CUTOUT, SKY_JOIN, STAR_FADE, maskLayer } from '../../data/SceneGeom
 //
 // Cost control: devicePixelRatio is capped, frames are drawn at 30fps, and the
 // loop stops while the tab is hidden, while the scene is off screen and while
-// a panel covers it. Reduced motion draws one still frame.
+// a panel covers it. Reduced motion keeps what is only light (the stars fade
+// in and twinkle) and drops what travels: the turn of the sky and the
+// shooting stars.
 
 const DPR_CAP = 1.5;
 const FRAME_MS = 1000 / 30;
@@ -131,7 +133,7 @@ export default function StarSky({ paused, reduceMotion, titleRef, stageRef }) {
       last: 0,
       elapsed: 0,
       ready: false,
-      still: false,
+      calm: false,
       running: false,
       visible: true,
       shoot: null,
@@ -193,7 +195,7 @@ export default function StarSky({ paused, reduceMotion, titleRef, stageRef }) {
       // the anchor, so the stars stay put on the scene.
       const f = s.field;
       if (!f || f.width !== width || height > f.height) s.field = buildField(width, Math.max(height, width * 0.25) * 1.2);
-      if (!s.running) draw(s, s.elapsed, s.still);
+      if (!s.running) draw(s, s.elapsed);
     };
 
     const ro = new ResizeObserver(measure);
@@ -253,13 +255,9 @@ export default function StarSky({ paused, reduceMotion, titleRef, stageRef }) {
       s.raf = 0;
       s.running = false;
     };
-    s.still = reduceMotion;
+    s.calm = reduceMotion;
     const start = () => {
       if (s.running || !s.ready) return;
-      if (reduceMotion) {
-        draw(s, s.elapsed, true);
-        return;
-      }
       s.running = true;
       s.last = 0;
       s.raf = requestAnimationFrame(loop);
@@ -289,16 +287,17 @@ export default function StarSky({ paused, reduceMotion, titleRef, stageRef }) {
   return <canvas ref={canvasRef} className="scene-stars" aria-hidden="true" />;
 }
 
-function draw(s, elapsed, still = false) {
+function draw(s, elapsed) {
+  const calm = s.calm;
   const { ctx, field, geo, colors } = s;
   if (!field || !geo || !s.ready) return;
   const { width, height, fadeFrom, keepOut, paintTop, joinEnd } = geo;
   ctx.clearRect(0, 0, width, height);
 
   // Soft start, then full strength.
-  const intro = still ? 1 : Math.min(1, elapsed / FADE_IN_MS);
+  const intro = Math.min(1, elapsed / FADE_IN_MS);
   const t = elapsed / 1000;
-  const turn = still ? 0 : field.omega * elapsed;
+  const turn = calm ? 0 : field.omega * elapsed;
   const fadeSpan = height - fadeFrom;
   let color = -1;
 
@@ -331,7 +330,7 @@ function draw(s, elapsed, still = false) {
       const d = Math.hypot(dx, dy);
       if (d < KEEP_OUT) alpha *= d / KEEP_OUT;
     }
-    if (!still) alpha *= 1 - star.depth + star.depth * (0.5 + 0.5 * Math.sin(t * star.speed + star.phase));
+    alpha *= 1 - star.depth + star.depth * (0.5 + 0.5 * Math.sin(t * star.speed + star.phase));
     if (alpha <= 0.01) continue;
 
     if (star.color !== color) {
@@ -354,7 +353,7 @@ function draw(s, elapsed, still = false) {
     }
   }
 
-  if (!still) shootingStar(s, elapsed);
+  if (!calm) shootingStar(s, elapsed);
 
   // Cut the head and arms out of everything drawn this frame.
   if (s.mask) {

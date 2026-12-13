@@ -642,16 +642,17 @@ test.describe('language', () => {
 });
 
 test.describe('reduced motion', () => {
-  test('the glow holds still, the camera does not move, and panels still open', async ({ page }) => {
+  test('light still changes (glow, names) but nothing travels, and panels still open', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    // Reduce, never remove: the glow still breathes (opacity only) and the
+    // intro tour still names the objects (Ahmed, 2026-12-13).
     const names = await page.evaluate(() =>
       [...document.querySelectorAll('.scene-glow img')].map((img) => getComputedStyle(img).animationName)
     );
-    expect(names).toEqual(['none', 'none', 'none', 'none', 'none']);
-    // A soft glow stays visible.
-    const opacity = await page.locator('.scene-glow').first().evaluate((el) => Number(getComputedStyle(el).opacity));
-    expect(opacity).toBeGreaterThan(0.3);
+    expect(names.slice(0, 4)).toEqual(['glow-pulse', 'glow-pulse', 'glow-pulse', 'glow-pulse']);
+    await expect(object(page, 'me')).toHaveAttribute('data-lit', '');
+    await expect(object(page, 'me').locator('.scene-label')).toHaveCSS('transform', 'none');
 
     await object(page, 'laptop').click();
     await expect(workPanel(page)).toBeVisible();

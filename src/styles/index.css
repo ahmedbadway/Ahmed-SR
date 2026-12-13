@@ -534,7 +534,8 @@ html.pre-ar #root {
    the 5.2s cycle apart) so the eye travels across the scene. The resting level
    (and its lift on hover and focus) sits on the layer; the breath runs on the
    image inside it. The two opacities multiply: 0.7 x (0.65 to 1) at rest,
-   1 x (0.65 to 1) when hot. Reduced motion keeps a still, soft glow. */
+   1 x (0.65 to 1) when hot. It is a change of light, not of place, so it
+   runs under reduced motion too (Ahmed, 2026-12-13: reduce, never remove). */
 @keyframes glow-pulse {
   from {
     opacity: 0.65;
@@ -543,7 +544,7 @@ html.pre-ar #root {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .scene-glow {
     opacity: 0.7;
   }
@@ -815,7 +816,10 @@ html.pre-ar #root {
     justify-content: center;
   }
 }
-.scene[data-zoom] .scene-title {
+/* A panel covers part of the sky, and a headline cut in half at its edge
+   reads as a mistake, so the title steps back while any panel is open. */
+.scene[data-zoom] .scene-title,
+.scene[data-panel] .scene-title {
   opacity: 0;
 }
 /* The name: a gold signature in the widened display face. It stays the h1,
@@ -916,7 +920,7 @@ html[dir='rtl'] .scene-hint-inner {
   background: var(--glow-warm);
   box-shadow: 0 0 10px var(--glow-warm);
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .scene-hint-dot {
     animation: glow-pulse 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
   }

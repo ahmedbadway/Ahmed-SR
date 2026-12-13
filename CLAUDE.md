@@ -86,6 +86,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 - **GSAP:** GSAP pinning/scrubbing only when the Awwwards direction is chosen or the brief needs scroll-telling. Never mix GSAP and Motion in the same component. Skip the mock "Python RNG" block; just choose with variety
 - **New libraries:** the "ask first" rule below wins over any skill that says "install X"
 - **Emil skill:** ignore its "Initial Response" line; it is for chat use
+- **Reduced motion:** reduce, never remove (see Coding Rules). This wins over Taste's "collapse infinite loops to static": opacity-only loops (glow, twinkle) keep running; only movement stops
 
 ---
 
@@ -107,7 +108,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 - Meta title, description, and `og:` tags on every page, in both languages
 - Loading state on any button that submits a form
 - No UI text hardcoded in components — it lives in translation files (see bilingual-rtl)
-- Respect `prefers-reduced-motion` on every animation
+- Respect `prefers-reduced-motion` on every animation, as **reduce, never remove**: under `reduce`, anything that travels (slides, zooms, parallax, tilt, scroll-telling, shooting stars, shaking) becomes still or a fade; anything that is only light (opacity fades, glow breathing, color changes, twinkle) stays, slower if needed. Never hide content, labels, hints or onboarding behind reduced motion: the visitor still gets the information, only without the movement. Many iPhone users have Reduce Motion on
 
 ---
 
