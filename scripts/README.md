@@ -32,12 +32,13 @@ that phones load through `srcset`.
 
 # Hero scene
 
-The home page is one illustration in `public/hero/`: the full scene plus four
-cutouts (me, laptop, tea, phone) on the same canvas, in the exact same position.
+The home page is one illustration in `public/hero/`: the full scene plus five
+cutouts (me, laptop, tea, phone, radio) on the same canvas, in the exact same
+position.
 
-To replace it (for example with a 4K export of the same composition), drop five
+To replace it (for example with a 4K export of the same composition), drop six
 PNGs of the same size into `public/hero/`: `hero-scene.png`, `hero-me.png`,
-`hero-laptop.png`, `hero-tea.png`, `hero-phone.png`. Keep the 16:9 frame and
+`hero-laptop.png`, `hero-tea.png`, `hero-phone.png`, `hero-radio.png`. Keep the 16:9 frame and
 keep every cutout on the full canvas (never crop or move one). To fix a single
 layer, drop only that PNG: just the files that are there get converted (a
 scene in a new size still needs every cutout with it). Then run:
@@ -53,3 +54,8 @@ cuts the Contact avatar, rebuilds `public/og.jpg` (1200x630), records the
 available widths in `src/data/HeroImages.json`, and deletes the PNGs.
 Every position in the code is a percentage of the 1360x768 reference, so no
 code changes are needed.
+
+The radio on the wall corner is not in the original artwork: it was painted
+into `hero-scene` with an AI image edit (Higgsfield, Seedream 5.5) on
+2026-12-13. A fresh export of the original scene will not have it, so paint it
+in again on the new export and cut `hero-radio.png` from that same canvas.

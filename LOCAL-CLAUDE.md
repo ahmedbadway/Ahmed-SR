@@ -39,7 +39,7 @@
   - Text `oklch(0.98 0.003 260)`, muted `0.78`, faint `0.64` (all pass WCAG AA on bg and surfaces)
 - **Vibe:** dark luxury, editorial, confident, quiet
 - **Design direction:** Taste alone with a soft-premium lean (no single direction skill was applied). Corner radius: cards 18px, contact panel 28px, glass service cards 24px (the large radius is part of the Vitra glass look Ahmed picked on 2026-12-13, so it is a deliberate exception to impeccable's 16px cap), pills for buttons
-- **Motion level:** medium, all of it on the rooftop scene: a slow staggered glow on the four objects, a star sky that twinkles and drifts with an occasional shooting star, a camera zoom into the laptop for Work, and glass panels that fade and scale in. CSS, one canvas and one WAAPI zoom: no motion library and no smooth-scroll library (Lenis was removed on 2026-12-13). All of it respects `prefers-reduced-motion`
+- **Motion level:** medium, all of it on the rooftop scene: a slow staggered glow on the five objects (the radio's dial lights up while the music plays), a star sky that twinkles and drifts with an occasional shooting star, a camera zoom into the laptop for Work, and glass panels that fade and scale in. CSS, one canvas and one WAAPI zoom: no motion library and no smooth-scroll library (Lenis was removed on 2026-12-13). All of it respects `prefers-reduced-motion`
 - **Default language on first visit:** en (prerendered English; Arabic restored from `localStorage` key `ab-lang`)
 - **Default theme on first visit:** dark only (see Project exceptions below)
 - **Fonts (self-hosted):**
@@ -66,12 +66,13 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 
 ## 📄 Pages & Content
 - **Pages (hash routes, `src/hooks/useHashRoute.js`):**
-  - `/` the rooftop scene (one illustration, no scrolling). Four objects are the navigation: me opens About (`#/about`, tabs About / Services / Process), the laptop opens Work (`#/work`, filters + every project), the tea glass opens `/build`, the phone opens Contact (`#/contact`). A glass menu button sits on every route. Geometry lives in `src/data/SceneGeometry.js`, images in `public/hero/` (see `scripts/README.md`)
+  - `/` the rooftop scene (one illustration, no scrolling). Four objects are the navigation: me opens About (`#/about`, tabs About / Services / Process), the laptop opens Work (`#/work`, filters + every project), the tea glass opens `/build`, the phone opens Contact (`#/contact`). A fifth object, the old radio on the wall corner between Ahmed's shoulder and the pyramids, turns the music on and off. A glass menu button sits on every route. Geometry lives in `src/data/SceneGeometry.js`, images in `public/hero/` (see `scripts/README.md`)
   - Scene headline: the name as the h1, set small in gold, over an invitation in the rooftop's voice: "Come up for tea. Let's build your website." / "اطلعلي نشرب شاي، ونعمل موقعك سوا." (`scene.invite`, `scene.offer` in `src/i18n/translations.js`). Agreed 2026-12-13, replacing the job-title line
   - `/build` "Build your design" brief builder (type, vibe, palette, pages, add-ons, timeline, notes) that sends a formatted brief to WhatsApp or copies it
 - **Main CTA:** Message on WhatsApp (Contact panel) and Build your design (the tea glass, the menu, and each service card, opens `/build`)
 - **Contact method:** WhatsApp (primary) + phone, email, Instagram, GitHub links. No form, no EmailJS
-- **Music:** a glass player, bottom left on landscape, top corner on portrait and on `/build`. Ahmed supplies the track as `public/audio/ambient.mp3` (an old Egyptian style piece he has the rights to use). Until that file exists the player shows a "Music coming soon" waiting state and requests nothing
+- **Music:** on the rooftop the radio is the control: a tap plays or stops the track, its dial glows while it plays, and the choice carries over to `/build`, where a small glass player sits in the top corner (shown only once the track exists). The state lives in one shared store, `src/hooks/useMusic.js`. Ahmed supplies the track as `public/audio/ambient.mp3`: a licensed oriental instrumental (oud or qanun in the spirit of the Umm Kulthum era), agreed 2026-12-13 instead of Spotify (30-second previews for most visitors) or an Umm Kulthum recording (rights in dispute). Until that file exists the radio says "Music coming soon" on hover or tap, its glow stays dim, the `/build` player is hidden, and nothing is requested
+- **The radio is painted into the scene:** it was added to `hero-scene` with an AI image edit (Higgsfield, Seedream 5.5, 2026-12-13), only its own pixels changed. A new export of the original artwork will not have it: paint it in again and cut a matching `hero-radio.png` before running `npm run images:hero` (see `scripts/README.md`)
 - **Services:**
   1. Clinic and medical sites (treatment pages, doctor profile, WhatsApp booking)
   2. Stores and product brands (collections, product pages, cart, bilingual)
