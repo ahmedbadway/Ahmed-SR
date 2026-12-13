@@ -155,10 +155,6 @@ export const projects = [
   },
 ];
 
-// Shown large at the top of Work, in this order; the full list sits in the
-// project index below them.
-export const FEATURED_IDS = ['nefeera', 'dasani', 'amr-ziada', 'elo'];
-
 // Optional chaining keeps this module importable from plain Node scripts
 // (screenshot tooling), where Vite's import.meta.env does not exist.
 const base = import.meta.env?.BASE_URL ?? '/';
