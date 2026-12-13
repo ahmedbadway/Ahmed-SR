@@ -81,7 +81,8 @@ export default function HeroScene({ route }) {
   const [tour, setTour] = useState(0);
 
   useEffect(() => {
-    if (panelOpen || prefersReducedMotion()) return undefined;
+    // Names fading in and out move nothing, so reduced motion keeps the tour.
+    if (panelOpen) return undefined;
     if (document.documentElement.classList.contains('hint-seen')) return undefined;
     const timers = TOUR.map((_, i) => setTimeout(() => setTour(i + 1), TOUR_START_MS + i * TOUR_STEP_MS));
     const end = TOUR_START_MS + (TOUR.length - 1) * TOUR_STEP_MS + TOUR_HOLD_MS;
