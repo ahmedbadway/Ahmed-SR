@@ -23,6 +23,7 @@ const KEEP_OUT = 28; // soft margin (px) around the title, kept free of stars
 const FADE_IN_MS = 1400;
 const SHOOT_EVERY = [9000, 18000]; // ms between shooting stars
 const SHOOT_MS = 760;
+const FIRST_SHOOT_MS = 3000; // the first one comes early, so the sky reads as alive
 
 // The sky is the same on every visit and every resize.
 function seeded(seed) {
@@ -134,7 +135,7 @@ export default function StarSky({ paused, reduceMotion, titleRef, stageRef }) {
       running: false,
       visible: true,
       shoot: null,
-      nextShoot: SHOOT_EVERY[0],
+      nextShoot: FIRST_SHOOT_MS,
     };
     state.current = s;
 

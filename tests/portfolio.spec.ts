@@ -313,8 +313,11 @@ test.describe('rooftop scene', () => {
     if (isMobile) await expect(label).not.toHaveCSS('opacity', '0');
     else await expect(label).toHaveCSS('opacity', '0');
 
-    // Once the scene has been used, a reload in the same visit skips the tour.
-    await page.evaluate(() => sessionStorage.setItem('ab-hint-seen', '1'));
+    // Once the scene has been used the names go, and a reload in the same
+    // visit skips the tour.
+    await object(page, 'phone').click();
+    await page.keyboard.press('Escape');
+    await expect(label).toHaveCSS('opacity', '0');
     await page.reload();
     await page.waitForTimeout(2500);
     await expect(page.locator('[data-lit]')).toHaveCount(0);

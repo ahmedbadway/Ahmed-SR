@@ -749,16 +749,23 @@ html.pre-ar #root {
 }
 
 /* Touch screens have no hover, so the names of the four doors stay on the
-   scene as small quiet tags (the radio speaks when tapped). They arrive one
-   by one after the title; the tour then lifts each to full in turn. */
+   scene as small quiet tags until the visitor first uses it (the radio
+   speaks when tapped). They arrive one by one after the title; the tour
+   then lifts each to full in turn. */
 @media (hover: none) {
   .scene-hit:not([data-music]) .scene-label {
     padding: 0.3rem 0.65rem;
     font-size: 0.75rem;
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  /* Until the first interaction of the visit (utils/Hint.js), like the hint. */
+  html:not(.hint-seen) .scene-hit:not([data-music]) .scene-label {
     opacity: 0.88;
     transform: none;
   }
-  .scene-hit[data-lit]:not([data-music]) .scene-label {
+  html .scene-hit[data-lit]:not([data-music]) .scene-label {
     opacity: 1;
     border-color: color-mix(in oklch, var(--glow-warm) 85%, transparent);
   }
@@ -800,14 +807,17 @@ html.pre-ar #root {
   pointer-events: none;
 }
 
-/* Title in the sky: the upper right on landscape (physical right, since the
-   artwork never mirrors), low in the extended sky on portrait. */
+/* Title in the sky. On landscape it hangs in the open sky Ahmed is looking
+   into, just right of his head and above the pyramid tips (physical left,
+   since the artwork never mirrors). On portrait it is centred in the
+   extended sky between the menu and the scene. */
 .scene-title {
   position: absolute;
   z-index: 2;
-  right: max(1.5rem, calc(var(--vw) - var(--stage-x) - var(--stage-w) * 0.93));
+  left: max(1.5rem, calc(var(--stage-x) + var(--stage-w) * 0.4));
   top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.11));
-  max-width: min(calc(var(--stage-w) * 0.4), calc(var(--vw) - 3rem));
+  width: max-content;
+  max-width: min(calc(var(--stage-w) * 0.42), calc(var(--vw) - 3rem));
   color: var(--sky-text);
   text-align: start;
   pointer-events: none;
@@ -816,11 +826,15 @@ html.pre-ar #root {
 }
 @media (max-aspect-ratio: 4/3) {
   .scene-title {
-    right: auto;
-    top: auto;
-    inset-inline: 1.5rem;
-    bottom: calc(var(--stage-h) - 0.25rem);
+    left: 1.5rem;
+    right: 1.5rem;
+    top: calc(4.5rem + env(safe-area-inset-top));
+    bottom: calc(var(--stage-h) * 0.84);
+    width: auto;
     max-width: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 }
 .scene[data-zoom] .scene-title {
@@ -866,9 +880,13 @@ html[dir='rtl'] .scene-line {
   }
 }
 
-/* Landscape phones: a tighter title keeps clear of the pyramid tips. */
+/* Landscape phones: the scene fills the height, so there is no sky beside
+   the head. A tighter title goes back to the upper right, clear of the head
+   and the pyramid tips. */
 @media (min-aspect-ratio: 4/3) and (max-height: 500px) {
   .scene-title {
+    left: auto;
+    right: max(1.5rem, calc(var(--vw) - var(--stage-x) - var(--stage-w) * 0.93));
     top: max(1rem, env(safe-area-inset-top));
     max-width: min(calc(var(--stage-w) * 0.46), calc(var(--vw) - 3rem));
   }
