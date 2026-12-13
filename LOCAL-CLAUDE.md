@@ -38,7 +38,7 @@
   - Accent champagne gold `oklch(0.81 0.125 88)` (hover `0.89 0.105 92`, dim `0.67 0.115 84`)
   - Text `oklch(0.98 0.003 260)`, muted `0.78`, faint `0.64` (all pass WCAG AA on bg and surfaces)
 - **Vibe:** dark luxury, editorial, confident, quiet
-- **Design direction:** Taste alone with a soft-premium lean (no single direction skill was applied). Corner radius: cards 18px, contact panel 28px, pills for buttons
+- **Design direction:** Taste alone with a soft-premium lean (no single direction skill was applied). Corner radius: cards 18px, contact panel 28px, glass service cards 24px (the large radius is part of the Vitra glass look Ahmed picked on 2026-12-13, so it is a deliberate exception to impeccable's 16px cap), pills for buttons
 - **Motion level:** medium, all of it on the rooftop scene: a slow staggered glow on the four objects, a star sky that twinkles and drifts with an occasional shooting star, a camera zoom into the laptop for Work, and glass panels that fade and scale in. CSS, one canvas and one WAAPI zoom: no motion library and no smooth-scroll library (Lenis was removed on 2026-12-13). All of it respects `prefers-reduced-motion`
 - **Default language on first visit:** en (prerendered English; Arabic restored from `localStorage` key `ab-lang`)
 - **Default theme on first visit:** dark only (see Project exceptions below)
@@ -69,7 +69,7 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
   - `/` the rooftop scene (one illustration, no scrolling). Four objects are the navigation: me opens About (`#/about`, tabs About / Services / Process), the laptop opens Work (`#/work`, filters + every project), the tea glass opens `/build`, the phone opens Contact (`#/contact`). A glass menu button sits on every route. Geometry lives in `src/data/SceneGeometry.js`, images in `public/hero/` (see `scripts/README.md`)
   - Scene headline: the name as the h1, set small in gold, over an invitation in the rooftop's voice: "Come up for tea. Let's build your website." / "اطلعلي نشرب شاي، ونعمل موقعك سوا." (`scene.invite`, `scene.offer` in `src/i18n/translations.js`). Agreed 2026-12-13, replacing the job-title line
   - `/build` "Build your design" brief builder (type, vibe, palette, pages, add-ons, timeline, notes) that sends a formatted brief to WhatsApp or copies it
-- **Main CTA:** Message on WhatsApp (Contact panel) and Build your design (the tea glass and the menu, opens `/build`)
+- **Main CTA:** Message on WhatsApp (Contact panel) and Build your design (the tea glass, the menu, and each service card, opens `/build`)
 - **Contact method:** WhatsApp (primary) + phone, email, Instagram, GitHub links. No form, no EmailJS
 - **Music:** a glass player, bottom left on landscape, top corner on portrait and on `/build`. Ahmed supplies the track as `public/audio/ambient.mp3` (an old Egyptian style piece he has the rights to use). Until that file exists the player shows a "Music coming soon" waiting state and requests nothing
 - **Services:**
@@ -77,6 +77,8 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
   2. Stores and product brands (collections, product pages, cart, bilingual)
   3. Studios and creative services (portfolios for architects, designers, planners)
   4. Personal brands and coaching (programs, results, sign-up path)
+  - Shown in About > Services as four glass cards over a strip of the rooftop picture (pyramids, lantern, Milky Way), after the 21st.dev "Vitra glass pricing" cards Ahmed picked on 2026-12-13, rebuilt in the site's own stack (`src/components/panels/ServiceCards.jsx`, `.svc-*` in `index.css`). Two by two from 640px, with rows lined up by subgrid; one card at a time on phones, swiped sideways. Each card: the title, three points (`services.<key>.f1`-`f3`), the live projects that prove it, and a "Build your design" button that opens `#/build?type=<id>` with that project type picked. The same link works when Ahmed sends it to a client. The About panel is 46rem wide to fit two cards
+  - Desktop mouse only: the card leans toward the pointer, a soft light follows it, and the rim turns. Touch and reduced motion get a still card. Text contrast was measured against the brightest part of the picture behind the glass (the lantern), so keep `--svc-fill` at 0.52 alpha or darker
   - No prices shown; price is quoted after the brief
 - **Process:** Brief, Direction, Build, Launch
 - **Stack shown:** React, Tailwind CSS, Motion, GSAP
