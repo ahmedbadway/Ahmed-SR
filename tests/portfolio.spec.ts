@@ -275,7 +275,7 @@ test.describe('rooftop scene', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
-    await expect(page.locator('.scene-line')).toHaveText("Come up for tea. Let's build your website.");
+    await expect(page.locator('.scene-line')).toHaveText("F*ck matcha, let's have a cup of tea & build your website together");
     const hint = page.locator('.scene-hint-inner');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText('Tap the glowing things');
@@ -655,11 +655,11 @@ test.describe('language', () => {
     await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
+    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('.scene-line')).toHaveText('اطلعلي نشرب شاي، ونعمل موقعك سوا.');
+    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
     await expect(page.locator('html')).not.toHaveClass(/pre-ar/);
     // The wordmark stays English in both languages.
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
