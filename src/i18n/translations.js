@@ -26,11 +26,15 @@ export const translations = {
     'scene.offer': "Let's build your website.",
     'scene.hint': 'Tap the glowing things',
     'scene.alt':
-      'Illustration of Ahmed relaxing on a Cairo rooftop at night, the Giza pyramids under a starry sky behind him',
+      'Illustration of Ahmed relaxing on a Cairo rooftop at night, an old radio on the wall beside him and the Giza pyramids under a starry sky behind him',
     'scene.me': 'About me',
     'scene.laptop': 'See my work',
     'scene.tea': 'Build your design',
     'scene.phone': 'Contact me',
+    // The radio on the wall plays the music; before the track exists it says
+    // music.soon instead.
+    'scene.radio.play': 'Turn on the radio',
+    'scene.radio.pause': 'Turn off the radio',
 
     'panel.close': 'Close',
 
@@ -265,11 +269,14 @@ export const translations = {
     'scene.invite': 'اطلعلي نشرب شاي،',
     'scene.offer': 'ونعمل موقعك سوا.',
     'scene.hint': 'دوس على الحاجات اللي بتنوّر',
-    'scene.alt': 'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
+    'scene.alt':
+      'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، جنبه راديو قديم على السور، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
     'scene.me': 'عنّي',
     'scene.laptop': 'شوف شغلي',
     'scene.tea': 'اعمل تصميمك',
     'scene.phone': 'كلّمني',
+    'scene.radio.play': 'شغّل الراديو',
+    'scene.radio.pause': 'اقفل الراديو',
 
     'panel.close': 'اقفل',
 

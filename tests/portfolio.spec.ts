@@ -6,8 +6,9 @@ import { test, expect } from '@playwright/test';
 //
 // The home is one interactive scene: Ahmed on a Cairo rooftop at night. Four
 // objects lead on: me -> About, laptop -> Work and phone -> Contact open glass
-// panels, and the tea glass opens the Build Your Design page. The glass menu
-// in the top corner reaches everything else.
+// panels, and the tea glass opens the Build Your Design page. A fifth, the old
+// radio on the wall, plays the music. The glass menu in the top corner reaches
+// everything else.
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
@@ -20,6 +21,21 @@ const SERVICES = [
 const TYPES = ['Portfolio', 'Clinic / Medical', 'E-commerce', 'Landing Page', 'Restaurant / Café', 'SaaS Dashboard'];
 
 const object = (page, id) => page.locator(`.scene-hit[data-obj="${id}"]`);
+
+// The radio's name says what a tap does, or, until public/audio/ambient.mp3
+// exists, that the music is on its way.
+const RADIO = {
+  waiting: { en: 'Music coming soon', ar: 'المزيكا جاية قريب' },
+  off: { en: 'Turn on the radio', ar: 'شغّل الراديو' },
+  on: { en: 'Turn off the radio', ar: 'اقفل الراديو' },
+};
+
+// Whether the track was there at build time (vite preview answers a missing
+// file with the app's HTML, so the content type decides).
+async function hasTrack(request) {
+  const res = await request.get('audio/ambient.mp3');
+  return res.ok() && /audio/.test(res.headers()['content-type'] ?? '');
+}
 const aboutPanel = (page) => page.getByRole('dialog', { name: 'About' });
 const workPanel = (page) => page.getByRole('dialog', { name: 'Selected work' });
 const contactPanel = (page) => page.getByRole('dialog', { name: "Let's talk" });
@@ -30,6 +46,19 @@ function collectErrors(page) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   return errors;
+}
+
+// Waits for every finite animation on the page to end (the studio's first
+// step slides in, and overflows by a few pixels while it does).
+async function settle(page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {}))
+    )
+  );
 }
 
 async function noOverflow(page) {
@@ -67,6 +96,7 @@ test.describe('page shell', () => {
   test('logs no errors while every panel opens and closes', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
+    await object(page, 'radio').click({ force: true });
     for (const [id, panel] of [
       ['me', aboutPanel],
       ['laptop', workPanel],
@@ -86,7 +116,7 @@ test.describe('page shell', () => {
 });
 
 test.describe('rooftop scene', () => {
-  test('the picture, the stars and the four glow layers share one stage at every size', async ({ page }) => {
+  test('the picture, the stars and the five glow layers share one stage at every size', async ({ page }) => {
     await page.goto('/');
     for (const size of [
       { width: 375, height: 812 },
@@ -102,7 +132,7 @@ test.describe('rooftop scene', () => {
           return [r.left - stage.left, r.top - stage.top, r.width - stage.width, r.height - stage.height];
         });
       });
-      expect(offsets).toHaveLength(5);
+      expect(offsets).toHaveLength(6);
       for (const values of offsets) for (const v of values) expect(Math.abs(v)).toBeLessThan(0.5);
       await noOverflow(page);
     }
@@ -139,7 +169,21 @@ test.describe('rooftop scene', () => {
     }
   });
 
-  test('object targets never overlap, stay 44px and inside the frame, and stack phone > tea > laptop > me', async ({
+  test('the radio is a button of at least 44px each way, named for what a tap does', async ({ page, request }) => {
+    const track = await hasTrack(request);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const radio = object(page, 'radio');
+    await expect(radio).toHaveJSProperty('tagName', 'BUTTON');
+    await expect(radio).toHaveAccessibleName(track ? RADIO.off.en : RADIO.waiting.en);
+    if (track) await expect(radio).not.toHaveAttribute('aria-disabled', 'true');
+    else await expect(radio).toHaveAttribute('aria-disabled', 'true');
+    const box = await radio.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('object targets never overlap, stay 44px and inside the frame, and stack phone > tea > laptop and radio > me', async ({
     page,
   }) => {
     await page.goto('/');
@@ -165,7 +209,7 @@ test.describe('rooftop scene', () => {
         }))
       );
       const by = Object.fromEntries(hits.map((hit) => [hit.id, hit]));
-      expect(Object.keys(by).sort()).toEqual(['laptop', 'me', 'phone', 'tea']);
+      expect(Object.keys(by).sort()).toEqual(['laptop', 'me', 'phone', 'radio', 'tea']);
       // Different objects may touch but never share area.
       for (const a of hits) {
         for (const b of hits) {
@@ -181,7 +225,7 @@ test.describe('rooftop scene', () => {
       }
       // The small objects keep a 44px target inside the visible frame (the
       // 4:3 crop on portrait screens).
-      for (const id of ['tea', 'phone']) {
+      for (const id of ['tea', 'phone', 'radio']) {
         const [r] = by[id].rects;
         expect(r.x1 - r.x0, `${id} width at ${where}`).toBeGreaterThanOrEqual(43.5);
         expect(r.y1 - r.y0, `${id} height at ${where}`).toBeGreaterThanOrEqual(43.5);
@@ -192,17 +236,20 @@ test.describe('rooftop scene', () => {
       expect(by.phone.z).toBeGreaterThan(by.tea.z);
       expect(by.tea.z).toBeGreaterThan(by.laptop.z);
       expect(by.laptop.z).toBeGreaterThan(by.me.z);
+      expect(by.radio.z).toBeGreaterThan(by.me.z);
     }
   });
 
   test('Tab reaches the menu, then the objects in their glow order, in both languages', async ({
     page,
+    request,
     isMobile,
   }) => {
     test.skip(isMobile, 'Tab order is a keyboard concern.');
+    const radio = (await hasTrack(request)) ? RADIO.off : RADIO.waiting;
     const order = async () => {
       const names = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         await page.keyboard.press('Tab');
         names.push(
           await page.evaluate(() => {
@@ -215,13 +262,13 @@ test.describe('rooftop scene', () => {
     };
     await page.goto('/');
     await expect(object(page, 'me')).toHaveAccessibleName('About me');
-    expect(await order()).toEqual(['Open menu', 'About me', 'See my work', 'Build your design', 'Contact me']);
+    expect(await order()).toEqual(['Open menu', 'About me', 'See my work', 'Build your design', 'Contact me', radio.en]);
     await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
     await page.reload();
     // The Arabic render replaces the prerendered English one; wait for it, so
     // the first Tab does not land on a node that is about to be swapped out.
     await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
-    expect(await order()).toEqual(['افتح القائمة', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني']);
+    expect(await order()).toEqual(['افتح القائمة', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني', radio.ar]);
   });
 
   test('the title is the name as one h1, then the invitation, and the hint shows once ever', async ({ page }) => {
@@ -547,7 +594,7 @@ test.describe('reduced motion', () => {
     const names = await page.evaluate(() =>
       [...document.querySelectorAll('.scene-glow img')].map((img) => getComputedStyle(img).animationName)
     );
-    expect(names).toEqual(['none', 'none', 'none', 'none']);
+    expect(names).toEqual(['none', 'none', 'none', 'none', 'none']);
     // A soft glow stays visible.
     const opacity = await page.locator('.scene-glow').first().evaluate((el) => Number(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.3);
@@ -561,32 +608,60 @@ test.describe('reduced motion', () => {
 });
 
 test.describe('music', () => {
-  test('the player shows before the track exists, never requests a missing file, and never autoplays', async ({
+  test('the radio plays the music; until the track exists it says so and requests nothing', async ({
     page,
     request,
   }) => {
-    const res = await request.get('audio/ambient.mp3');
-    const hasAudio = res.ok() && /audio/.test(res.headers()['content-type'] ?? '');
+    const track = await hasTrack(request);
     const fetched = [];
     page.on('request', (req) => /ambient\.mp3/.test(req.url()) && fetched.push(req.url()));
     await page.goto('/');
-    if (!hasAudio) {
-      // Waiting for public/audio/ambient.mp3: visible, clearly not playable.
-      const player = page.getByRole('group', { name: 'Music coming soon' });
-      await expect(player).toBeVisible();
-      await expect(player.getByRole('button', { name: 'Play music' })).toBeDisabled();
-      await expect(page.locator('audio')).toHaveCount(0);
+    const radio = object(page, 'radio');
+    const label = radio.locator('.scene-label');
+    // On the rooftop the radio is the only music control.
+    await expect(page.locator('.music')).toHaveCount(0);
+    if (!track) {
+      await expect(radio).toHaveAccessibleName(RADIO.waiting.en);
+      await expect(radio).toHaveAttribute('aria-disabled', 'true');
+      // A tap answers with the label (touch has no hover), and nothing loads.
+      await radio.click({ force: true });
+      await expect(radio).toHaveAttribute('data-says', '');
+      await expect.poll(() => label.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+      await expect(page.locator('.scene-dial')).toHaveCount(0);
       expect(fetched).toEqual([]);
       return;
     }
-    await expect(page.getByRole('group', { name: 'Stay with me' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Play music' })).toBeEnabled();
-    expect(await page.locator('audio').evaluate((a) => a.paused)).toBe(true);
+    // Nothing downloads before the visitor asks, and nothing autoplays.
+    await expect(radio).toHaveAccessibleName(RADIO.off.en);
+    expect(fetched).toEqual([]);
+    await radio.click();
+    await expect(radio).toHaveAccessibleName(RADIO.on.en);
+    await expect(page.locator('.scene-dial')).toHaveAttribute('data-on', '');
+    expect(fetched.length).toBeGreaterThan(0);
+    await radio.click();
+    await expect(radio).toHaveAccessibleName(RADIO.off.en);
+    await expect(page.locator('.scene-dial')).not.toHaveAttribute('data-on', '');
+  });
+
+  test('the music carries on from the radio to the player on /build, and back', async ({ page, request }) => {
+    test.skip(!(await hasTrack(request)), 'Needs public/audio/ambient.mp3.');
+    await page.goto('/');
+    await object(page, 'radio').click();
+    await expect(object(page, 'radio')).toHaveAccessibleName(RADIO.on.en);
+    await object(page, 'tea').click();
+    const pause = page.getByRole('button', { name: 'Pause music' });
+    await expect(pause).toBeVisible();
+    await pause.click();
+    await expect(page.getByRole('button', { name: 'Play music' })).toBeVisible();
+    await page.goBack();
+    await expect(object(page, 'radio')).toHaveAccessibleName(RADIO.off.en);
   });
 
   test('on the Build Your Design page the player docks at the top and covers none of its controls', async ({
     page,
+    request,
   }) => {
+    const track = await hasTrack(request);
     for (const lang of ['en', 'ar']) {
       if (lang === 'ar') await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
       for (const size of [
@@ -597,6 +672,11 @@ test.describe('music', () => {
         await page.setViewportSize(size);
         await page.goto('/#/build');
         await expect(page.locator('.builder')).toBeVisible();
+        if (!track) {
+          // Nothing to play yet, so no player at all.
+          await expect(page.locator('.music')).toHaveCount(0);
+          continue;
+        }
         const music = await page.locator('.music').boundingBox();
         expect(music.y + music.height).toBeLessThan(size.height / 2);
         const covered = await page.evaluate(
@@ -617,14 +697,20 @@ test.describe('music', () => {
     }
   });
 
-  test('the player never covers the menu button on a 320px phone, in either language', async ({ page }) => {
+  test('on /build the player never covers the menu button on a 320px phone, in either language', async ({
+    page,
+    request,
+  }) => {
+    test.skip(!(await hasTrack(request)), 'The player only shows once the track exists.');
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/');
+    await page.goto('/#/build');
     for (const lang of ['en', 'ar']) {
       if (lang === 'ar') {
         await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
         await page.reload();
       }
+      await expect(page.locator('.music')).toBeVisible();
+      await settle(page);
       const music = await page.locator('.music').boundingBox();
       const menu = await page.locator('.menu-button').boundingBox();
       const apart = music.x >= menu.x + menu.width || menu.x >= music.x + music.width;
