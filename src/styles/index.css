@@ -1176,17 +1176,6 @@ html[dir='rtl'] .menu-link {
 .note-panel:focus-visible {
   outline-offset: 6px;
 }
-.process-step {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  gap: 0.75rem;
-  padding-block: 1.1rem;
-  border-block-start: 1px solid var(--glass-border);
-}
-.process-step:first-child {
-  padding-block-start: 0;
-  border-block-start: 0;
-}
 .project-chip {
   display: flex;
   align-items: center;
@@ -1263,6 +1252,21 @@ html[dir='rtl'] .menu-link {
 }
 .svc-slot {
   display: flex;
+}
+
+/* About and Process: the same stage, with plain glass cards (GlassTile). */
+.glass-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.glass-slot {
+  display: flex;
+}
+.glass-tile {
+  flex: 1;
+  padding: 1.35rem 1.4rem 1.5rem;
+  animation: svc-in 420ms var(--ease-out) calc(var(--i, 0) * 60ms) backwards;
 }
 
 /* The glass itself, shared by every card on the site (Services, Work,
@@ -1597,7 +1601,8 @@ html[dir='rtl'] .svc-cta {
     margin-block-end: calc(-2rem - env(safe-area-inset-bottom));
     padding: 2.25rem 0 calc(0.75rem + env(safe-area-inset-bottom));
   }
-  .svc-grid {
+  .svc-grid,
+  .glass-row {
     --svc-card-w: min(80vw, 19rem);
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -1610,16 +1615,19 @@ html[dir='rtl'] .svc-cta {
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .svc-grid::-webkit-scrollbar {
+  .svc-grid::-webkit-scrollbar,
+  .glass-row::-webkit-scrollbar {
     display: none;
   }
-  .svc-slot {
+  .svc-slot,
+  .glass-slot {
     scroll-snap-align: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .svc-card {
+  .svc-card,
+  .glass-tile {
     animation-name: svc-fade;
   }
   .glass-card {

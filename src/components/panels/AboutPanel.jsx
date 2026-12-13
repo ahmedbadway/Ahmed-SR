@@ -4,6 +4,7 @@ import { closePanel, takeOpener } from '../../hooks/useHashRoute.js';
 import { projects } from '../../data/projects.js';
 import GlassPanel, { CloseButton } from './GlassPanel.jsx';
 import ServiceCards from './ServiceCards.jsx';
+import GlassStage, { GlassTile } from './GlassStage.jsx';
 import Logo from '../Logo.jsx';
 
 const TABS = ['about', 'services', 'process'];
@@ -97,21 +98,23 @@ export default function AboutPanel({ open }) {
           <p className="text-pretty font-display text-[clamp(1.35rem,2.6vw,1.75rem)] font-medium leading-[1.4] tracking-tight text-ink">
             {t('about.body')}
           </p>
-          <dl className="mt-9 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {FACTS.map((key) => (
-              <div key={key} className="border-t border-[var(--glass-border)] pt-4">
-                <dt className="font-mono text-[0.8rem] text-gold">{t(`about.fact.${key}.label`)}</dt>
-                <dd className="mt-2 text-pretty leading-snug text-ink">
-                  {t(`about.fact.${key}.value`).replace('{sites}', sitesLabel)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-10 flex items-center gap-3 text-sm text-muted">
+          <div className="mt-6 flex items-center gap-3 text-sm text-muted">
             <Logo />
             <span aria-hidden="true">/</span>
             <span>{t('footer.place')}</span>
           </div>
+          <GlassStage>
+            <ul className="glass-row fact-list">
+              {FACTS.map((key, i) => (
+                <GlassTile key={key} index={i} className="fact-card">
+                  <p className="font-mono text-[0.8rem] text-gold">{t(`about.fact.${key}.label`)}</p>
+                  <p className="mt-2.5 text-pretty leading-snug text-ink">
+                    {t(`about.fact.${key}.value`).replace('{sites}', sitesLabel)}
+                  </p>
+                </GlassTile>
+              ))}
+            </ul>
+          </GlassStage>
         </section>
 
         <section
@@ -137,19 +140,19 @@ export default function AboutPanel({ open }) {
           <h3 className="font-display text-[clamp(1.5rem,3vw,1.9rem)] font-semibold leading-tight tracking-tight text-ink">
             {t('process.title')}
           </h3>
-          <ol className="mt-6">
-            {STEPS.map((step, i) => (
-              <li key={step} className="process-step">
-                <span aria-hidden="true" className="font-mono text-sm tabular-nums text-gold">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h4 className="font-display text-lg font-semibold text-ink">{t(`process.${step}.title`)}</h4>
+          <GlassStage>
+            <ol className="glass-row">
+              {STEPS.map((step, i) => (
+                <GlassTile key={step} index={i} className="process-card">
+                  <span aria-hidden="true" className="block font-mono text-sm tabular-nums text-gold">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h4 className="mt-3 font-display text-lg font-semibold text-ink">{t(`process.${step}.title`)}</h4>
                   <p className="mt-1.5 text-pretty leading-relaxed text-muted">{t(`process.${step}.body`)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+                </GlassTile>
+              ))}
+            </ol>
+          </GlassStage>
         </section>
       </div>
     </GlassPanel>
