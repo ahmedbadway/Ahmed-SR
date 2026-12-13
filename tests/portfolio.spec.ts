@@ -11,6 +11,7 @@ import { test, expect } from '@playwright/test';
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
+const TYPES = ['Portfolio', 'Clinic / Medical', 'E-commerce', 'Landing Page', 'Restaurant / Café', 'SaaS Dashboard'];
 
 const object = (page, id) => page.locator(`.scene-hit[data-obj="${id}"]`);
 const aboutPanel = (page) => page.getByRole('dialog', { name: 'About' });
@@ -642,6 +643,27 @@ test.describe('build your design studio', () => {
       expect(url).toContain(part);
     }
     expect(url).not.toContain('Clinic / Medical');
+  });
+
+  test('a shared link can pick the project type, and an unknown type picks nothing', async ({ page }) => {
+    await page.goto('/#/build?type=ecommerce');
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    for (const name of TYPES) {
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+        'aria-pressed',
+        String(name === 'E-commerce')
+      );
+    }
+    // The pick can still change, and a click moves on as usual.
+    await page.getByRole('button', { name: 'Portfolio', exact: true }).click();
+    await expect(page.getByText('Step 2 of 5')).toBeVisible();
+
+    await page.goto('/#/build?type=spaceship');
+    await page.reload();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    for (const name of TYPES) {
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'false');
+    }
   });
 
   test('the Arabic brief carries the choices in Arabic', async ({ page }) => {
