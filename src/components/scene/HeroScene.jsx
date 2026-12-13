@@ -25,6 +25,12 @@ import StarSky from './StarSky.jsx';
 
 const SCENE = sceneLayer('hero-scene');
 
+// The intro tour's order (the radio waits until its track exists) and timing:
+// it starts once the title has settled, and each object holds for a beat.
+const TOUR = OBJECTS.filter((obj) => !obj.music || HAS_MUSIC).map((obj) => obj.id);
+const TOUR_START_MS = 1600;
+const TOUR_STEP_MS = 1100;
+
 // Camera move into the laptop when Work opens: the screen's centre travels to
 // the middle of the viewport while the stage scales up. Exit is faster than
 // enter, and both are on-screen movement, so both use ease-in-out.
@@ -65,6 +71,22 @@ export default function HeroScene({ route }) {
   // moment: what the tap did, or that the music is still on its way.
   const [radioSays, setRadioSays] = useState(false);
   const sayTimer = useRef(0);
+  // Intro tour: on a new visit (the hint not yet seen) the objects light up
+  // one after another with their names, so the visitor learns what each one
+  // is before touching anything. Index into TOUR, or -1 when idle.
+  const [tour, setTour] = useState(-1);
+
+  useEffect(() => {
+    if (panelOpen || prefersReducedMotion()) return undefined;
+    if (document.documentElement.classList.contains('hint-seen')) return undefined;
+    const timers = TOUR.map((_, i) => setTimeout(() => setTour(i), TOUR_START_MS + i * TOUR_STEP_MS));
+    timers.push(setTimeout(() => setTour(-1), TOUR_START_MS + TOUR.length * TOUR_STEP_MS));
+    return () => {
+      timers.forEach(clearTimeout);
+      setTour(-1);
+    };
+  }, [panelOpen]);
+  const lit = (id) => (tour >= 0 && TOUR[tour] === id ? '' : undefined);
 
   // Any panel opening counts as the first interaction with the scene.
   useEffect(() => {
@@ -183,6 +205,7 @@ export default function HeroScene({ route }) {
               data-obj={obj.id}
               data-music=""
               data-says={radioSays ? '' : undefined}
+              data-lit={lit(obj.id)}
               aria-disabled={HAS_MUSIC ? undefined : 'true'}
               onClick={onRadio}
               style={hitStyle(obj)}
@@ -197,6 +220,7 @@ export default function HeroScene({ route }) {
               href={`#${obj.route}`}
               className="scene-hit"
               data-obj={obj.id}
+              data-lit={lit(obj.id)}
               onClick={onObject}
               style={hitStyle(obj)}
             >
@@ -221,6 +245,7 @@ export default function HeroScene({ route }) {
               className="scene-glow"
               data-obj={obj.id}
               data-on={obj.music && playing ? '' : undefined}
+              data-lit={lit(obj.id)}
               data-waiting={obj.music && !HAS_MUSIC ? '' : undefined}
               aria-hidden="true"
             >
