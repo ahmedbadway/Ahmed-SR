@@ -3,8 +3,8 @@
 // LanguageProvider. Proper nouns (React, brand names, phone, email, @handles)
 // are intentionally NOT translated and stay literal in the components.
 // Project type/description translations live with the data in data/projects.js.
-// Strings may carry a `{year}` or `{count}` token that the component fills in. In
-// 'hero.title', words wrapped in *asterisks* render in the accent color.
+// Strings may carry a `{year}`, `{count}` or `{name}` token that the component
+// fills in.
 export const translations = {
   en: {
     'meta.title': 'Ahmed Badway | Frontend Developer in Egypt',
@@ -12,27 +12,33 @@ export const translations = {
       'Ahmed Badway designs and builds fast, bilingual Arabic and English websites for clinics, brands, and studios, in React from first sketch to launch.',
 
     'nav.work': 'Work',
-    'nav.services': 'Services',
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.cta': 'Start a project',
-    'nav.home': 'Ahmed Badway, home',
-    'nav.open': 'Open menu',
-    'nav.close': 'Close menu',
-    'nav.skip': 'Skip to content',
-    'nav.primary': 'Primary',
 
     'lang.switch': 'Switch language',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'hero.kicker': 'Ahmed Badway, frontend developer in Egypt',
-    'hero.title': 'Websites with *personality*, not templates.',
-    'hero.lead':
-      'Each one designed from scratch, in Arabic and English, for clinics, brands, and studios. From the first idea until it goes live.',
-    'hero.primary': 'Start a project',
-    'hero.secondary': 'See the work',
-    'hero.visual': 'Screenshots of three websites built by Ahmed Badway',
+    'scene.role': 'Frontend developer and web designer in Egypt',
+    'scene.hint': 'Tap the glowing things',
+    'scene.alt':
+      'Illustration of Ahmed relaxing on a Cairo rooftop at night, the Giza pyramids under a starry sky behind him',
+    'scene.me': 'About me',
+    'scene.laptop': 'See my work',
+    'scene.phone': 'Contact me',
+
+    'panel.close': 'Close',
+
+    'menu.open': 'Open menu',
+    'menu.close': 'Close menu',
+    'menu.title': 'Menu',
+    'menu.home': 'Home',
+
+    'music.label': 'Stay with me',
+    'music.play': 'Play music',
+    'music.pause': 'Pause music',
+    'music.volume': 'Volume',
 
     'work.title': 'Selected work',
     'work.lead':
@@ -44,10 +50,8 @@ export const translations = {
     'work.filter.studios': 'Studios & services',
     'work.visit': 'Visit the live site (opens in a new tab)',
     'work.coverAlt': '{name} website, home page',
-    'work.index': 'Every project',
-    'work.index.lead': 'The full list. Hover a name to preview it, or open it live.',
+    'work.back': 'Back to the rooftop',
 
-    'services.title': 'What I build',
     'services.lead':
       'Four kinds of projects, one standard: clear on a phone, fluent in Arabic and English, and quick to load.',
     'services.builtFor': 'Built for',
@@ -77,10 +81,8 @@ export const translations = {
     'process.launch.title': 'Launch',
     'process.launch.body': 'I publish the site on your domain and hand it over, ready to share.',
 
-    'about.title': 'About',
     'about.body':
       "I'm Ahmed, a frontend developer in Mansoura, Egypt. I design and code every site myself, in Arabic and English, and the goal never changes: look premium, load fast, and make it easy to get in touch.",
-    'about.facts': 'At a glance',
     'about.fact.sites.label': 'Live sites',
     'about.fact.sites.value': '{sites}, and every one is open to visit',
     // {sites} is filled with the plural form that matches the count.
@@ -97,20 +99,23 @@ export const translations = {
     'about.fact.languages.value': 'Arabic and English, with right-to-left layouts planned from the start',
     'about.fact.stack.label': 'Built with',
     'about.fact.stack.value': 'React, Tailwind CSS, Motion, and GSAP',
+    'about.tabs': 'About sections',
+    'about.tab.about': 'About',
+    'about.tab.services': 'Services',
+    'about.tab.process': 'Process',
 
-    'contact.title': 'Have a project in mind?',
-    'contact.lead': 'Message me on WhatsApp, or put a brief together in under a minute.',
     'contact.whatsapp': 'Message on WhatsApp',
     'contact.whatsappOff': 'WhatsApp not available yet',
-    'contact.direct': 'Or reach me directly',
-    'contact.call': 'Phone',
     'contact.email': 'Email',
     'contact.instagram': 'Instagram',
     'contact.github': 'GitHub',
+    'contact.panel.title': "Let's talk",
+    'contact.panel.lead': "Tell me about your project and I'll get back to you soon.",
+    'contact.status': 'Available for new work · Mansoura',
+    'contact.avatar': 'Ahmed Badway',
 
     'footer.rights': '© {year} Ahmed Badway',
     'footer.place': 'Mansoura, Egypt',
-    'footer.top': 'Back to top',
 
     'build.back': 'Back to portfolio',
     'build.eyebrow': 'Design Studio',
@@ -237,27 +242,32 @@ export const translations = {
       'أحمد بدوي بيصمّم وبيبني مواقع سريعة بالعربي والإنجليزي للعيادات والبراندات والاستوديوهات، بـ React من أول فكرة لحد الإطلاق.',
 
     'nav.work': 'أعمالي',
-    'nav.services': 'خدماتي',
     'nav.about': 'عنّي',
     'nav.contact': 'تواصل',
     'nav.cta': 'ابدأ مشروعك',
-    'nav.home': 'أحمد بدوي، الرئيسية',
-    'nav.open': 'افتح القائمة',
-    'nav.close': 'اقفل القائمة',
-    'nav.skip': 'انتقل للمحتوى',
-    'nav.primary': 'القائمة الرئيسية',
 
     'lang.switch': 'تغيير اللغة',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'hero.kicker': 'أحمد بدوي، مطوّر واجهات من مصر',
-    'hero.title': 'مواقع ليها *شخصية*، مش قوالب جاهزة.',
-    'hero.lead':
-      'كل موقع بصمّمه من الصفر، بالعربي والإنجليزي، للعيادات والبراندات والاستوديوهات. من أول فكرة لحد ما يبقى لايف.',
-    'hero.primary': 'ابدأ مشروعك',
-    'hero.secondary': 'شوف الأعمال',
-    'hero.visual': 'صور لتلات مواقع من شغل أحمد بدوي',
+    'scene.role': 'مطوّر واجهات ومصمّم مواقع من مصر',
+    'scene.hint': 'دوس على الحاجات اللي بتنوّر',
+    'scene.alt': 'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
+    'scene.me': 'عنّي',
+    'scene.laptop': 'شوف شغلي',
+    'scene.phone': 'كلّمني',
+
+    'panel.close': 'اقفل',
+
+    'menu.open': 'افتح القائمة',
+    'menu.close': 'اقفل القائمة',
+    'menu.title': 'القائمة',
+    'menu.home': 'الرئيسية',
+
+    'music.label': 'عيش الجو معايا',
+    'music.play': 'شغّل المزيكا',
+    'music.pause': 'وقّف المزيكا',
+    'music.volume': 'الصوت',
 
     'work.title': 'أعمال مختارة',
     'work.lead': 'كل موقع هنا متصمّم من الصفر ومنشور لايف دلوقتي. افتح أي واحد وشوفه شغال.',
@@ -268,10 +278,8 @@ export const translations = {
     'work.filter.studios': 'استوديوهات وخدمات',
     'work.visit': 'زيارة الموقع (بيفتح في تبويب جديد)',
     'work.coverAlt': 'الصفحة الرئيسية لموقع {name}',
-    'work.index': 'كل المشاريع',
-    'work.index.lead': 'القائمة كاملة. عدّي على أي اسم تشوف شكله، أو افتحه لايف.',
+    'work.back': 'ارجع للسطح',
 
-    'services.title': 'إيه اللي ببنيه',
     'services.lead':
       'أربع أنواع مشاريع ومعيار واحد: واضح على الموبايل، بيتكلم عربي وإنجليزي بطلاقة، وسريع في التحميل.',
     'services.builtFor': 'اتعمل لـ',
@@ -301,10 +309,8 @@ export const translations = {
     'process.launch.title': 'الإطلاق',
     'process.launch.body': 'بنشر الموقع على الدومين بتاعك وبسلّمهولك جاهز للمشاركة.',
 
-    'about.title': 'عنّي',
     'about.body':
       'أنا أحمد، مطوّر واجهات من المنصورة. بصمّم وبكتب كود كل موقع بنفسي، بالعربي والإنجليزي، والهدف عمره ما بيتغيّر: شكل فخم، تحميل سريع، وتواصل سهل.',
-    'about.facts': 'باختصار',
     'about.fact.sites.label': 'مواقع لايف',
     'about.fact.sites.value': '{sites}، وكل واحد فيهم تقدر تفتحه وتجرّبه',
     // Arabic plural: 1 موقع واحد، 2 موقعين، 3-10 مواقع، 11+ موقع.
@@ -321,20 +327,23 @@ export const translations = {
     'about.fact.languages.value': 'عربي وإنجليزي، والتصميم من اليمين للشمال محسوب من أول يوم',
     'about.fact.stack.label': 'الأدوات',
     'about.fact.stack.value': 'React، Tailwind CSS، Motion، GSAP',
+    'about.tabs': 'أقسام عنّي',
+    'about.tab.about': 'عنّي',
+    'about.tab.services': 'خدماتي',
+    'about.tab.process': 'طريقة الشغل',
 
-    'contact.title': 'عندك مشروع في دماغك؟',
-    'contact.lead': 'ابعتلي على واتساب، أو جهّز طلبك في أقل من دقيقة.',
     'contact.whatsapp': 'كلّمني على واتساب',
     'contact.whatsappOff': 'الواتساب مش متاح لسه',
-    'contact.direct': 'أو تواصل معايا مباشرة',
-    'contact.call': 'تليفون',
     'contact.email': 'إيميل',
     'contact.instagram': 'إنستجرام',
     'contact.github': 'جيت هَب',
+    'contact.panel.title': 'يلا نتكلم',
+    'contact.panel.lead': 'قولي عن مشروعك وهرد عليك في أقرب وقت.',
+    'contact.status': 'متاح لشغل جديد · المنصورة',
+    'contact.avatar': 'أحمد بدوي',
 
     'footer.rights': '© {year} أحمد بدوي',
     'footer.place': 'المنصورة، مصر',
-    'footer.top': 'للأعلى',
 
     'build.back': 'رجوع للبورتفوليو',
     'build.eyebrow': 'استوديو التصميم',

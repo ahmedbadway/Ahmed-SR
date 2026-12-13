@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, WhatsappLogo, Copy, Check, X, CaretUp } from '@phosphor-icons/react';
 import { navigate } from '../hooks/useHashRoute.js';
 import { scrollToId } from '../utils/scrollToId.js';
-import { getLenis } from '../utils/lenis.js';
 import { useLang } from '../i18n/LanguageProvider.jsx';
 import { whatsappUrl } from '../data/Config.js';
 import {
@@ -140,25 +139,13 @@ export default function BuildYourDesign() {
     }
     setTimeout(() => setCopyState('idle'), 2400);
   };
-  const goContact = () => {
-    navigate('/');
-    setTimeout(() => scrollToId('contact'), 90);
-  };
+  // The Contact card lives on the rooftop scene.
+  const goContact = () => navigate('/contact');
 
   // Mobile preview sheet: a native modal dialog (focus trap and Escape come
-  // free). Lenis is paused so the page underneath stays put.
-  const openSheet = () => {
-    getLenis()?.stop();
-    sheetRef.current?.showModal();
-  };
+  // free; index.css stills the page underneath while it is open).
+  const openSheet = () => sheetRef.current?.showModal();
   const closeSheet = () => sheetRef.current?.close();
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    if (!sheet) return undefined;
-    const onClose = () => getLenis()?.start();
-    sheet.addEventListener('close', onClose);
-    return () => sheet.removeEventListener('close', onClose);
-  }, []);
 
   const stepName = STEPS[step];
   const stepOf = t('build.stepOf').replace('{n}', step + 1).replace('{total}', STEPS.length);
@@ -257,7 +244,7 @@ export default function BuildYourDesign() {
   return (
     <section className="builder pb-48 pt-28 md:pt-36 lg:pb-32">
       <div className="shell">
-        <div className="enter">
+        <div className="fade-rise">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -381,7 +368,6 @@ export default function BuildYourDesign() {
         ref={sheetRef}
         aria-label={t('build.preview')}
         className="builder-sheet lg:hidden"
-        data-lenis-prevent
         onClick={(e) => {
           if (e.target === e.currentTarget) closeSheet();
         }}
