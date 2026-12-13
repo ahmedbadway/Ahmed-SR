@@ -1,4 +1,5 @@
-// Order intentionally preserved per brief: do not re-sort.
+// Order is Ahmed's choice: Dasani, Nefeera and ELO Perfumes lead (2026-12-13).
+// Do not re-sort.
 // `type_ar` / `description_ar` hold the Arabic copy; brand `name` stays as the
 // proper noun in both languages. Components pick the field by active lang.
 // `category` drives the project index filter and its row label:
@@ -8,6 +9,33 @@
 export const CATEGORIES = ['clinics', 'brands', 'studios'];
 
 export const projects = [
+  {
+    id: 'dasani',
+    name: 'Dasani',
+    category: 'brands',
+    type: 'Product Brand',
+    type_ar: 'براند منتج',
+    description:
+      'A cinematic landing page for a water brand: motion-led, full-bleed, and built to feel premium.',
+    description_ar: 'صفحة هبوط سينمائية لبراند مياه، قايمة على الحركة وملء الشاشة وبإحساس بريميوم.',
+    tech: ['React', 'Framer Motion', 'GSAP'],
+    url: 'https://ahmedbadway.github.io/Dasani/',
+    image: 'dasani.webp',
+  },
+  {
+    id: 'nefeera',
+    name: 'Nefeera',
+    category: 'studios',
+    type: 'Wedding Planning',
+    type_ar: 'تنظيم أفراح',
+    description:
+      'A wedding planner’s studio site in English and Arabic, with an image-led hero, a clear process, a gallery, and a WhatsApp-first inquiry path.',
+    description_ar:
+      'موقع استوديو لتنظيم الأفراح بالعربي والإنجليزي، فيه هيرو بصري ومراحل شغل واضحة ومعرض أعمال وطلب حجز سريع على واتساب.',
+    tech: ['React', 'Tailwind', 'i18n'],
+    url: 'https://ahmedbadway.github.io/Nefeera/',
+    image: 'nefeera.webp',
+  },
   {
     id: 'elo',
     name: 'ELO Perfumes',
@@ -74,19 +102,6 @@ export const projects = [
     image: 'apothy.webp',
   },
   {
-    id: 'dasani',
-    name: 'Dasani',
-    category: 'brands',
-    type: 'Product Brand',
-    type_ar: 'براند منتج',
-    description:
-      'A cinematic landing page for a water brand: motion-led, full-bleed, and built to feel premium.',
-    description_ar: 'صفحة هبوط سينمائية لبراند مياه، قايمة على الحركة وملء الشاشة وبإحساس بريميوم.',
-    tech: ['React', 'Framer Motion', 'GSAP'],
-    url: 'https://ahmedbadway.github.io/Dasani/',
-    image: 'dasani.webp',
-  },
-  {
     id: 'lufara',
     name: 'Lufara',
     category: 'brands',
@@ -110,20 +125,6 @@ export const projects = [
     tech: ['React', 'Tailwind', 'i18n', 'Motion'],
     url: 'https://ahmedbadway.github.io/AMR-SMAIER/',
     image: 'amr-samir.webp',
-  },
-  {
-    id: 'nefeera',
-    name: 'Nefeera',
-    category: 'studios',
-    type: 'Wedding Planning',
-    type_ar: 'تنظيم أفراح',
-    description:
-      'A wedding planner’s studio site in English and Arabic, with an image-led hero, a clear process, a gallery, and a WhatsApp-first inquiry path.',
-    description_ar:
-      'موقع استوديو لتنظيم الأفراح بالعربي والإنجليزي، فيه هيرو بصري ومراحل شغل واضحة ومعرض أعمال وطلب حجز سريع على واتساب.',
-    tech: ['React', 'Tailwind', 'i18n'],
-    url: 'https://ahmedbadway.github.io/Nefeera/',
-    image: 'nefeera.webp',
   },
   {
     id: 'mirva',
