@@ -18,7 +18,8 @@
 //
 // Output:
 //   public/hero/hero-scene.webp                    (+ -1360 copy if the source is wider)
-//   public/hero/hero-{me,laptop,phone}.webp        cleaned masks (+ -1360 copies)
+//   public/hero/hero-{me,laptop,phone}.webp        cleaned masks, 1360px only (named -1360
+//                                                  when the source is wider)
 //   public/hero/hero-avatar.webp                   192px face crop for the Contact card
 //   public/og.jpg                                  1200x630 link preview, under 200KB
 //   src/data/HeroImages.json                       which widths exist (read for srcset)
@@ -275,7 +276,9 @@ async function main() {
 
     const rgba = Buffer.alloc(W * H * 4); // black, alpha only
     for (let i = 0; i < W * H; i++) rgba[i * 4 + 3] = cleaned.alpha[i];
-    for (const w of widths) {
+    // Masks only feed a soft glow and the star cut-out, so the smallest width
+    // is enough at any screen size (see maskLayer in SceneGeometry.js).
+    for (const w of widths.slice(0, 1)) {
       const file = fileFor(name, w, W);
       await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
         .resize({ width: w })
