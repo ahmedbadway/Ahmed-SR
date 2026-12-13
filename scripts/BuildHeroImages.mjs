@@ -1,10 +1,15 @@
 // Hero scene images: public/hero/*.png -> WebP. Run with `npm run images:hero`.
 //
-// Input, all in public/hero/ and all the same size:
+// Input, in public/hero/, all on the same canvas:
 //   hero-scene.png   the full illustration
 //   hero-me.png      cutouts that sit exactly on the scene, on the same
 //   hero-laptop.png  canvas (never cropped or moved on their own)
+//   hero-tea.png
 //   hero-phone.png
+// Only the files that are there get converted, so one new or re-exported
+// cutout can be dropped in on its own; it is checked against the frame size
+// recorded in src/data/HeroImages.json. A scene in a new frame size needs all
+// the cutouts with it, because the mask file names follow the frame.
 //
 // The scene is the only picture the page shows. The cutouts only give each
 // object its shape: the glow that follows its outline, and the hole the star
@@ -18,7 +23,7 @@
 //
 // Output:
 //   public/hero/hero-scene.webp                    (+ -1360 copy if the source is wider)
-//   public/hero/hero-{me,laptop,phone}.webp        cleaned masks, 1360px only (named -1360
+//   public/hero/hero-{me,laptop,tea,phone}.webp    cleaned masks, 1360px only (named -1360
 //                                                  when the source is wider)
 //   public/hero/hero-avatar.webp                   192px face crop for the Contact card
 //   public/og.jpg                                  1200x630 link preview, under 200KB
@@ -38,7 +43,7 @@ const MANIFEST_PATH = path.resolve('src/data/HeroImages.json');
 
 const REF_WIDTH = 1360; // the reference every position in SceneGeometry.js uses
 const SCENE = 'hero-scene';
-const CUTOUTS = ['hero-me', 'hero-laptop', 'hero-phone'];
+const CUTOUTS = ['hero-me', 'hero-laptop', 'hero-tea', 'hero-phone'];
 
 // Avatar crop around the face, as fractions of the scene (a square box).
 const AVATAR_BOX = { x: 322 / 1360, y: 186 / 768, size: 216 / 1360 };
@@ -231,40 +236,58 @@ function fileFor(name, w, fullWidth) {
 }
 
 async function main() {
-  const sources = [SCENE, ...CUTOUTS].map((name) => path.join(DIR, `${name}.png`));
-  const present = sources.filter((f) => existsSync(f));
-  if (present.length === 0) {
+  const scenePng = path.join(DIR, `${SCENE}.png`);
+  const hasScene = existsSync(scenePng);
+  const cutouts = CUTOUTS.map((name) => ({ name, file: path.join(DIR, `${name}.png`) })).filter(({ file }) =>
+    existsSync(file)
+  );
+  if (!hasScene && cutouts.length === 0) {
     console.log('images:hero: no PNG in public/hero/, nothing to do.');
     return;
   }
-  if (present.length !== sources.length) {
-    const missing = sources.filter((f) => !existsSync(f)).map((f) => path.basename(f));
-    throw new Error(`images:hero: the scene and all three cutouts are needed together. Missing: ${missing.join(', ')}`);
-  }
 
-  const scene = await readRaw(sources[0], 3);
-  const { width: W, height: H } = scene.info;
-  if (Math.abs(W / H - 1360 / 768) > 0.01) {
-    throw new Error(`images:hero: ${W}x${H} is not the 1360x768 (16:9) frame the scene layout uses.`);
+  // The frame every layer must match, as last recorded.
+  const recorded = existsSync(MANIFEST_PATH) ? JSON.parse(await readFile(MANIFEST_PATH, 'utf8')) : null;
+
+  let scene = null;
+  let W;
+  let H;
+  if (hasScene) {
+    scene = await readRaw(scenePng, 3);
+    ({ width: W, height: H } = scene.info);
+    if (Math.abs(W / H - 1360 / 768) > 0.01) {
+      throw new Error(`images:hero: ${W}x${H} is not the 1360x768 (16:9) frame the scene layout uses.`);
+    }
+    const newFrame = !recorded || recorded.width !== W || recorded.height !== H;
+    if (newFrame && cutouts.length !== CUTOUTS.length) {
+      const missing = CUTOUTS.filter((name) => !cutouts.some((c) => c.name === name)).map((name) => `${name}.png`);
+      throw new Error(`images:hero: a scene in a new size needs every cutout with it. Missing: ${missing.join(', ')}`);
+    }
+  } else {
+    if (!recorded) throw new Error('images:hero: convert hero-scene.png first; cutouts are checked against its size.');
+    ({ width: W, height: H } = recorded);
   }
   const widths = widthsFor(W);
   let total = 0;
-  console.log(`images:hero: ${W}x${H}`);
+  const converting = [...(hasScene ? [SCENE] : []), ...cutouts.map(({ name }) => name)];
+  console.log(`images:hero: ${W}x${H}, converting ${converting.join(', ')}`);
 
   // Scene: the only visible picture, lossy.
-  for (const w of widths) {
-    const file = fileFor(SCENE, w, W);
-    await sharp(sources[0])
-      .resize({ width: w })
-      .webp({ quality: 80, effort: 6, smartSubsample: true })
-      .toFile(file);
-    total += await report(file);
+  if (scene) {
+    for (const w of widths) {
+      const file = fileFor(SCENE, w, W);
+      await sharp(scenePng)
+        .resize({ width: w })
+        .webp({ quality: 80, effort: 6, smartSubsample: true })
+        .toFile(file);
+      total += await report(file);
+    }
   }
 
   // Cutouts: cleaned alpha masks, black, lossless.
   let meAlpha = null;
-  for (const [k, name] of CUTOUTS.entries()) {
-    const cut = await readRaw(sources[k + 1], 4);
+  for (const { name, file: source } of cutouts) {
+    const cut = await readRaw(source, 4);
     if (cut.info.width !== W || cut.info.height !== H) {
       throw new Error(`images:hero: ${name}.png is ${cut.info.width}x${cut.info.height}; it must match the scene (${W}x${H}).`);
     }
@@ -288,8 +311,9 @@ async function main() {
     }
   }
 
-  // Avatar: the face, cut from the scene with the cleaned "me" mask.
-  {
+  // Avatar: the face, cut from the scene with the cleaned "me" mask. It needs
+  // both files; otherwise the current avatar stays.
+  if (scene && meAlpha) {
     const left = Math.round(AVATAR_BOX.x * W);
     const top = Math.round(AVATAR_BOX.y * H);
     const size = Math.round(AVATAR_BOX.size * W);
@@ -307,13 +331,15 @@ async function main() {
       .webp({ quality: 82, alphaQuality: 90, effort: 6 })
       .toFile(file);
     total += await report(file);
+  } else if (scene || meAlpha) {
+    console.log('  hero-avatar.webp kept: rebuilding it needs hero-scene.png and hero-me.png together');
   }
 
   // Link preview: the whole width (me, laptop, pyramids), trimmed from the
   // top sky to 1200x630, as JPEG (WebP previews still fail in some apps).
-  {
+  if (scene) {
     const cropH = Math.round((W * OG.height) / OG.width);
-    const pipeline = sharp(sources[0]).extract({ left: 0, top: H - cropH, width: W, height: cropH }).resize(OG.width, OG.height);
+    const pipeline = sharp(scenePng).extract({ left: 0, top: H - cropH, width: W, height: cropH }).resize(OG.width, OG.height);
     let quality = 86;
     let buffer = await pipeline.clone().jpeg({ quality, mozjpeg: true }).toBuffer();
     while (buffer.length > OG.maxBytes && quality > 50) {
@@ -323,15 +349,15 @@ async function main() {
     await writeFile(OG_PATH, buffer);
     console.log(`  og.jpg at q${quality}`);
     await report(OG_PATH);
+
+    const manifest = { width: W, height: H, widths };
+    const next = `${JSON.stringify(manifest, null, 2)}\n`;
+    if (JSON.stringify(recorded, null, 2) + '\n' !== next) await writeFile(MANIFEST_PATH, next);
   }
 
-  const manifest = { width: W, height: H, widths };
-  const previous = existsSync(MANIFEST_PATH) ? await readFile(MANIFEST_PATH, 'utf8') : '';
-  const next = `${JSON.stringify(manifest, null, 2)}\n`;
-  if (previous !== next) await writeFile(MANIFEST_PATH, next);
-
-  for (const file of sources) await unlink(file);
-  console.log(`images:hero: hero layers ${kb(total)} in total (og.jpg not counted). PNG sources removed.`);
+  const done = [...(hasScene ? [scenePng] : []), ...cutouts.map(({ file }) => file)];
+  for (const file of done) await unlink(file);
+  console.log(`images:hero: ${kb(total)} written (og.jpg not counted). PNG sources removed.`);
 }
 
 await main();
