@@ -55,6 +55,7 @@
   /* Object glows: warm amber on Ahmed, lit-screen blue on laptop and phone. */
   --glow-warm: oklch(0.84 0.13 72);
   --glow-cool: oklch(0.82 0.1 232);
+  --glow-tea: oklch(0.76 0.13 46); /* red amber, like tea held to a lamp */
 
   /* Star canvas colours (StarSky.jsx converts them for the canvas). */
   --star-cool: oklch(0.96 0.015 260);
@@ -342,7 +343,7 @@ html.pre-ar #root {
 /* ============================================================
    Rooftop scene (components/scene).
    ONE container (the stage) holds the scene image, the star canvas and the
-   three glow layers, and only the stage is ever transformed, so nothing can
+   four glow layers, and only the stage is ever transformed, so nothing can
    drift out of line. Geometry is physical (left/right), not logical: the
    artwork is never mirrored, so its layout must not flip under RTL. Only the
    text follows the language. Percent values come from SceneGeometry.js
@@ -451,6 +452,8 @@ html.pre-ar #root {
   --glow: var(--glow-cool);
   --glow-r1: max(3px, calc(var(--stage-w) * 0.0042));
   --glow-r2: max(9px, calc(var(--stage-w) * 0.012));
+  --glow-a1: 75%;
+  --glow-a2: 45%;
   position: absolute;
   z-index: 3;
   inset: 0;
@@ -461,12 +464,21 @@ html.pre-ar #root {
 .scene-glow[data-obj='me'] {
   --glow: var(--glow-warm);
 }
+/* The tea glass is small, so its halo is tighter and fainter: a soft warmth,
+   not a lamp. */
+.scene-glow[data-obj='tea'] {
+  --glow: var(--glow-tea);
+  --glow-r1: max(2px, calc(var(--stage-w) * 0.003));
+  --glow-r2: max(6px, calc(var(--stage-w) * 0.0085));
+  --glow-a1: 70%;
+  --glow-a2: 38%;
+}
 .scene-glow img {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 var(--glow-r1) color-mix(in oklch, var(--glow) 75%, transparent))
-    drop-shadow(0 0 var(--glow-r2) color-mix(in oklch, var(--glow) 45%, transparent));
+  filter: drop-shadow(0 0 var(--glow-r1) color-mix(in oklch, var(--glow) var(--glow-a1), transparent))
+    drop-shadow(0 0 var(--glow-r2) color-mix(in oklch, var(--glow) var(--glow-a2), transparent));
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -480,11 +492,11 @@ html.pre-ar #root {
   clip-path: inset(0 0 1px 0);
 }
 
-/* A slow breath, staggered me -> laptop -> phone so the eye travels across
-   the scene. The resting level (and its lift on hover and focus) sits on the
-   layer; the breath runs on the image inside it. The two opacities multiply:
-   0.5 x (0.6 to 1) at rest, 1 x (0.6 to 1) when hot. Reduced motion keeps a
-   still, soft glow. */
+/* A slow breath, staggered me -> laptop -> tea -> phone (a quarter of the
+   4.2s cycle apart) so the eye travels across the scene. The resting level
+   (and its lift on hover and focus) sits on the layer; the breath runs on the
+   image inside it. The two opacities multiply: 0.5 x (0.6 to 1) at rest,
+   1 x (0.6 to 1) when hot. Reduced motion keeps a still, soft glow. */
 @keyframes glow-pulse {
   from {
     opacity: 0.6;
@@ -501,10 +513,13 @@ html.pre-ar #root {
     animation: glow-pulse 2.1s ease-in-out infinite alternate;
   }
   .scene-glow[data-obj='laptop'] img {
-    animation-delay: 1.4s;
+    animation-delay: 1.05s;
+  }
+  .scene-glow[data-obj='tea'] img {
+    animation-delay: 2.1s;
   }
   .scene-glow[data-obj='phone'] img {
-    animation-delay: 2.8s;
+    animation-delay: 3.15s;
   }
 }
 .scene[data-panel] .scene-glow img {
@@ -512,12 +527,14 @@ html.pre-ar #root {
 }
 .scene:not([data-zoom]) .scene-hit[data-obj='me']:focus-visible ~ .scene-glow[data-obj='me'],
 .scene:not([data-zoom]) .scene-hit[data-obj='laptop']:focus-visible ~ .scene-glow[data-obj='laptop'],
+.scene:not([data-zoom]) .scene-hit[data-obj='tea']:focus-visible ~ .scene-glow[data-obj='tea'],
 .scene:not([data-zoom]) .scene-hit[data-obj='phone']:focus-visible ~ .scene-glow[data-obj='phone'] {
   opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .scene:not([data-zoom]) .scene-hit[data-obj='me']:hover ~ .scene-glow[data-obj='me'],
   .scene:not([data-zoom]) .scene-hit[data-obj='laptop']:hover ~ .scene-glow[data-obj='laptop'],
+  .scene:not([data-zoom]) .scene-hit[data-obj='tea']:hover ~ .scene-glow[data-obj='tea'],
   .scene:not([data-zoom]) .scene-hit[data-obj='phone']:hover ~ .scene-glow[data-obj='phone'] {
     opacity: 1;
   }
@@ -533,13 +550,37 @@ html.pre-ar #root {
     visibility 0s linear 200ms;
 }
 
-/* Invisible hit areas, centred on each object, never under 44px. */
+/* Invisible hit areas. Their edges come from SceneGeometry.js (--x0 to --y1,
+   in stage units): they touch but never overlap, and the small ones never go
+   under 44px. Where two touch, the higher layer wins. */
 .scene-hit {
   position: absolute;
   z-index: 4;
-  translate: -50% -50%;
+  left: var(--x0);
+  top: var(--y0);
+  width: calc(var(--x1) - var(--x0));
+  height: calc(var(--y1) - var(--y0));
   border-radius: 14px;
   -webkit-tap-highlight-color: transparent;
+}
+/* The second rectangle of the same hit area, where one rectangle cannot
+   cover the object without overlapping a neighbour. Part of the link, so it
+   clicks, hovers and lights the glow like the rest of it. */
+.scene-hit-extra {
+  position: absolute;
+  left: calc(var(--ex0) - var(--x0));
+  top: calc(var(--ey0) - var(--y0));
+  width: calc(var(--ex1) - var(--ex0));
+  height: calc(var(--ey1) - var(--ey0));
+}
+.scene-hit[data-obj='laptop'] {
+  z-index: 5;
+}
+.scene-hit[data-obj='tea'] {
+  z-index: 6;
+}
+.scene-hit[data-obj='phone'] {
+  z-index: 7;
 }
 .scene-hit:focus-visible {
   outline: 2px solid color-mix(in oklch, var(--glow-cool) 80%, transparent);
@@ -549,12 +590,16 @@ html.pre-ar #root {
 .scene-hit[data-obj='me']:focus-visible {
   outline-color: color-mix(in oklch, var(--glow-warm) 80%, transparent);
 }
+.scene-hit[data-obj='tea']:focus-visible {
+  outline-color: color-mix(in oklch, var(--glow-tea) 80%, transparent);
+}
 
-/* The object's name, shown on hover and keyboard focus. */
+/* The object's name, shown on hover and keyboard focus, pinned to a point of
+   the scene (--lx, --ly) whatever size its hit area takes. */
 .scene-label {
   position: absolute;
-  left: calc(50% + var(--stage-w) * var(--label-dx));
-  top: calc(50% + var(--stage-h) * var(--label-dy));
+  left: calc(var(--stage-w) * var(--lx) - var(--x0));
+  top: calc(var(--stage-h) * var(--ly) - var(--y0));
   translate: -50% -100%;
   padding: 0.45rem 0.85rem;
   border-radius: 9999px;
@@ -606,7 +651,7 @@ html.pre-ar #root {
   z-index: 2;
   right: max(1.5rem, calc(var(--vw) - var(--stage-x) - var(--stage-w) * 0.93));
   top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.11));
-  max-width: min(calc(var(--stage-w) * 0.36), calc(var(--vw) - 3rem));
+  max-width: min(calc(var(--stage-w) * 0.4), calc(var(--vw) - 3rem));
   color: var(--sky-text);
   text-align: start;
   pointer-events: none;
@@ -625,46 +670,64 @@ html.pre-ar #root {
 .scene[data-zoom] .scene-title {
   opacity: 0;
 }
+/* The name: a gold signature in the widened display face. It stays the h1,
+   but small, so the line under it can lead. */
 .scene-name {
-  font-size: clamp(2rem, min(calc(var(--vw) * 0.044), calc(var(--vh) * 0.076)), 3.9rem);
+  font-size: clamp(1rem, calc(var(--vw) * 0.0045 + 0.8rem), 1.3rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+  text-shadow: 0 1px 16px oklch(0.16 0.04 262 / 0.8);
+}
+/* The headline: two sentences, one per line. The invitation leads and the
+   offer answers it a tone lower. Normal width: the widened face would break
+   the longer sentence on most screens. */
+.scene-line {
+  margin-top: 0.65rem;
+  font-size: clamp(1.75rem, min(calc(var(--vw) * 0.031), calc(var(--vh) * 0.055)), 3.1rem);
   font-weight: 650;
-  line-height: 1;
+  font-stretch: 100%;
+  line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--sky-text);
   text-shadow: 0 2px 28px oklch(0.16 0.04 262 / 0.7);
 }
-html[dir='rtl'] .scene-name {
-  line-height: 1.05;
+.scene-line > span {
+  display: block;
+  text-wrap: balance;
+}
+.scene-line > span + span {
+  color: var(--sky-text-muted);
+}
+html[dir='rtl'] .scene-line {
+  line-height: 1.32;
+  letter-spacing: 0;
 }
 @media (max-aspect-ratio: 4/3) {
-  .scene-name {
-    font-size: clamp(2.25rem, calc(var(--vw) * 0.1), 3.5rem);
+  .scene-line {
+    font-size: clamp(1.75rem, calc(var(--vw) * 0.076), 2.9rem);
   }
-}
-.scene-role {
-  margin-top: 0.75rem;
-  font-size: clamp(0.95rem, calc(var(--vw) * 0.006 + 0.7rem), 1.15rem);
-  line-height: 1.5;
-  text-wrap: balance;
-  color: var(--sky-text-muted);
-  text-shadow: 0 1px 18px oklch(0.16 0.04 262 / 0.8);
 }
 
 /* Landscape phones: a tighter title keeps clear of the pyramid tips. */
 @media (min-aspect-ratio: 4/3) and (max-height: 500px) {
   .scene-title {
+    top: max(1rem, env(safe-area-inset-top));
     max-width: min(calc(var(--stage-w) * 0.46), calc(var(--vw) - 3rem));
   }
   .scene-name {
-    font-size: 1.65rem;
-  }
-  .scene-role {
-    margin-top: 0.4rem;
     font-size: 0.875rem;
-    line-height: 1.4;
+  }
+  .scene-line {
+    margin-top: 0.3rem;
+    font-size: 1.3rem;
+  }
+  html[dir='rtl'] .scene-line {
+    line-height: 1.2;
   }
   .scene-hint {
-    margin-top: 0.6rem;
+    margin-top: 0.45rem;
   }
 }
 
@@ -1154,6 +1217,14 @@ html[dir='rtl'] .menu-link {
     top: max(1rem, env(safe-area-inset-top));
   }
 }
+/* On the Build Your Design page the bottom edge belongs to the page's own
+   controls, so the player docks in the top corner there, as on portrait. */
+.music[data-top] {
+  left: auto;
+  right: 1rem;
+  bottom: auto;
+  top: max(1rem, env(safe-area-inset-top));
+}
 .music-toggle {
   display: grid;
   width: 2.75rem;
@@ -1206,6 +1277,24 @@ html[dir='rtl'] .menu-link {
   width: 4.5rem;
   accent-color: var(--gold);
 }
+/* Waiting for the track (MusicPlayer.jsx): an outlined button and a muted
+   label, so the player reads as "not yet" rather than broken. */
+.music[data-waiting] .music-toggle {
+  background: transparent;
+  color: var(--sky-text-muted);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  cursor: not-allowed;
+}
+.music[data-waiting] .music-toggle:active {
+  transform: none;
+}
+.music[data-waiting] .music-label {
+  font-weight: 500;
+  color: var(--sky-text-muted);
+}
+.music[data-waiting] .music-bars {
+  display: none;
+}
 /* Phones: the player shares the top edge with the menu button, so it drops
    the slider (phones have volume keys; iOS ignores audio.volume anyway). */
 @media (max-width: 520px) {
@@ -1217,6 +1306,9 @@ html[dir='rtl'] .menu-link {
   .music {
     gap: 0.45rem;
     padding-inline-end: 0.8rem;
+  }
+  .music-label {
+    font-size: 0.8rem;
   }
 }
 

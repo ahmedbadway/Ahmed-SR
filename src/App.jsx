@@ -46,7 +46,7 @@ export default function App() {
         </>
       )}
 
-      <MusicPlayer />
+      <MusicPlayer atTop={isBuild} />
     </>
   );
 }

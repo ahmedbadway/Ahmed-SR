@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The music player only ships when the track exists, so a missing file costs
-// no request and no console error. Add public/audio/ambient.mp3 and rebuild.
+// The music player only plays once the track exists; until then it shows a
+// waiting state with no <audio>, so a missing file costs no request and no
+// console error. Add public/audio/ambient.mp3 and rebuild.
 const HAS_AMBIENT = existsSync(new URL('./public/audio/ambient.mp3', import.meta.url));
 
 // GitHub Pages serves this project under /Ahmed-SR/ (the repo name).

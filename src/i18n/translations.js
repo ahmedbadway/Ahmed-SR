@@ -15,17 +15,22 @@ export const translations = {
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.cta': 'Start a project',
+    'nav.build': 'Build your design',
 
     'lang.switch': 'Switch language',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'scene.role': 'Frontend developer and web designer in Egypt',
+    // The scene's headline, in the rooftop's own voice: an invitation up for
+    // tea (the tea glass opens Build Your Design), then what it leads to.
+    'scene.invite': 'Come up for tea.',
+    'scene.offer': "Let's build your website.",
     'scene.hint': 'Tap the glowing things',
     'scene.alt':
       'Illustration of Ahmed relaxing on a Cairo rooftop at night, the Giza pyramids under a starry sky behind him',
     'scene.me': 'About me',
     'scene.laptop': 'See my work',
+    'scene.tea': 'Build your design',
     'scene.phone': 'Contact me',
 
     'panel.close': 'Close',
@@ -36,6 +41,7 @@ export const translations = {
     'menu.home': 'Home',
 
     'music.label': 'Stay with me',
+    'music.soon': 'Music coming soon',
     'music.play': 'Play music',
     'music.pause': 'Pause music',
     'music.volume': 'Volume',
@@ -245,16 +251,19 @@ export const translations = {
     'nav.about': 'عنّي',
     'nav.contact': 'تواصل',
     'nav.cta': 'ابدأ مشروعك',
+    'nav.build': 'اعمل تصميمك',
 
     'lang.switch': 'تغيير اللغة',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'scene.role': 'مطوّر واجهات ومصمّم مواقع من مصر',
+    'scene.invite': 'اطلعلي نشرب شاي،',
+    'scene.offer': 'ونعمل موقعك سوا.',
     'scene.hint': 'دوس على الحاجات اللي بتنوّر',
     'scene.alt': 'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
     'scene.me': 'عنّي',
     'scene.laptop': 'شوف شغلي',
+    'scene.tea': 'اعمل تصميمك',
     'scene.phone': 'كلّمني',
 
     'panel.close': 'اقفل',
@@ -265,6 +274,7 @@ export const translations = {
     'menu.home': 'الرئيسية',
 
     'music.label': 'عيش الجو معايا',
+    'music.soon': 'المزيكا جاية قريب',
     'music.play': 'شغّل المزيكا',
     'music.pause': 'وقّف المزيكا',
     'music.volume': 'الصوت',

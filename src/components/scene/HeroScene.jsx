@@ -10,10 +10,11 @@ import {
   SCENE_WIDTH,
   SKY_JOIN,
   STAR_FADE,
+  hitStyle,
   maskLayer,
   sceneLayer,
 } from '../../data/SceneGeometry.js';
-import { hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
+import { cameFrom, hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
 import { prefersReducedMotion, useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { dismissHint } from '../../utils/Hint.js';
 import { WORDMARK } from '../Logo.jsx';
@@ -42,16 +43,10 @@ function cameraFor(stage) {
   return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${scale.toFixed(3)})`;
 }
 
-// Label offset from the centre of its hit box, in stage units, so it lands in
-// the same place whatever the box's minimum size does.
-function labelStyle(obj) {
-  const cx = obj.box.x + obj.box.w / 2;
-  const cy = obj.box.y + obj.box.h / 2;
-  return {
-    '--label-dx': (obj.label.x - cx) / 100,
-    '--label-dy': (obj.label.y - cy) / 100,
-  };
-}
+// The object used last. The tea opens a page rather than a panel, so the
+// scene unmounts behind it; when the visitor comes back from /build, focus
+// returns to the tea the way it returns to an object when its panel closes.
+let lastObject = null;
 
 export default function HeroScene({ route }) {
   const { t } = useLang();
@@ -67,6 +62,13 @@ export default function HeroScene({ route }) {
   useEffect(() => {
     if (panelOpen) dismissHint();
   }, [panelOpen]);
+
+  // Back from the Build Your Design page to the tea that opened it.
+  useEffect(() => {
+    if (route !== '/' || lastObject !== 'tea' || !cameFrom('/build')) return;
+    lastObject = null;
+    sectionRef.current?.querySelector('.scene-hit[data-obj="tea"]')?.focus({ preventScroll: true });
+  }, [route]);
 
   // Laptop zoom. A deep link to #/work opens with a fade only; so does
   // reduced motion.
@@ -107,6 +109,7 @@ export default function HeroScene({ route }) {
 
   const onObject = (event) => {
     setOpener(event.currentTarget);
+    lastObject = event.currentTarget.dataset.obj;
     dismissHint();
   };
 
@@ -126,7 +129,7 @@ export default function HeroScene({ route }) {
         '--sky-join': `${SKY_JOIN}%`,
       }}
     >
-      {/* ONE container, ONE transform: the scene, the stars and the three
+      {/* ONE container, ONE transform: the scene, the stars and the four
           glow layers all live in the stage and move together. */}
       <div ref={stageRef} className="scene-stage">
         <img
@@ -152,14 +155,9 @@ export default function HeroScene({ route }) {
             className="scene-hit"
             data-obj={obj.id}
             onClick={onObject}
-            style={{
-              left: `${obj.box.x + obj.box.w / 2}%`,
-              top: `${obj.box.y + obj.box.h / 2}%`,
-              width: `max(44px, ${obj.box.w}%)`,
-              height: `max(44px, ${obj.box.h}%)`,
-              ...labelStyle(obj),
-            }}
+            style={hitStyle(obj)}
           >
+            {obj.extra ? <span className="scene-hit-extra" aria-hidden="true" /> : null}
             <span className="scene-label" data-side={obj.label.side}>
               {t(obj.labelKey)}
             </span>
@@ -191,13 +189,17 @@ export default function HeroScene({ route }) {
 
       <div ref={scrimRef} className="scene-scrim" aria-hidden="true" />
 
+      {/* The name stays the page's h1 (what people search for), set as a
+          gold signature; the line under it is the headline the eye reads. */}
       <div ref={titleRef} className="scene-title">
         <h1 id="scene-title" className="scene-name font-display">
           <span lang="en" dir="ltr">
             {WORDMARK}
           </span>
         </h1>
-        <p className="scene-role">{t('scene.role')}</p>
+        <p className="scene-line font-display">
+          <span>{t('scene.invite')}</span> <span>{t('scene.offer')}</span>
+        </p>
         <p className="scene-hint">
           <span className="scene-hint-inner">
             <span className="scene-hint-dot" aria-hidden="true" />

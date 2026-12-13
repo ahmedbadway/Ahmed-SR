@@ -59,6 +59,11 @@ export function hasNavigated() {
   return previous !== null;
 }
 
+// True when the current route was reached straight from `route`.
+export function cameFrom(route) {
+  return previous === route;
+}
+
 export function navigate(route, { replace = false } = {}) {
   if (replace) {
     window.history.replaceState(window.history.state, '', `#${route}`);

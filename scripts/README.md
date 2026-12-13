@@ -32,13 +32,15 @@ that phones load through `srcset`.
 
 # Hero scene
 
-The home page is one illustration in `public/hero/`: the full scene plus three
-cutouts (me, laptop, phone) on the same canvas, in the exact same position.
+The home page is one illustration in `public/hero/`: the full scene plus four
+cutouts (me, laptop, tea, phone) on the same canvas, in the exact same position.
 
-To replace it (for example with a 4K export of the same composition), drop four
+To replace it (for example with a 4K export of the same composition), drop five
 PNGs of the same size into `public/hero/`: `hero-scene.png`, `hero-me.png`,
-`hero-laptop.png`, `hero-phone.png`. Keep the 16:9 frame and keep every cutout
-on the full canvas (never crop or move one). Then run:
+`hero-laptop.png`, `hero-tea.png`, `hero-phone.png`. Keep the 16:9 frame and
+keep every cutout on the full canvas (never crop or move one). To fix a single
+layer, drop only that PNG: just the files that are there get converted (a
+scene in a new size still needs every cutout with it). Then run:
 
 ```bash
 npm run images:hero
