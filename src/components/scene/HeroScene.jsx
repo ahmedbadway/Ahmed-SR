@@ -25,15 +25,17 @@ import StarSky from './StarSky.jsx';
 
 const SCENE = sceneLayer('hero-scene');
 
-// The intro tour's order (the radio waits until its track exists) and timing:
-// it starts once the title has settled, the names arrive one after another
-// and stay, and once the last has had a beat they all go together (about
-// 3.3s from the first name to the last, with room between them so each
-// arrival reads on its own; Ahmed, 2026-12-13).
-const TOUR = OBJECTS.filter((obj) => !obj.music || HAS_MUSIC).map((obj) => obj.id);
-const TOUR_START_MS = 1600;
-const TOUR_STEP_MS = 1100;
-const TOUR_HOLD_MS = 1600;
+// The intro loop (Ahmed, 2026-12-13): one name at a time, in this order. Each
+// fades in with its object's glow, holds, fades out, and only then does the
+// next arrive; after the radio it starts again from "About me", for as long
+// as the scene is on screen. It waits while the visitor points at or focuses
+// an object, so two names never show at once.
+const TOUR = ['me', 'tea', 'laptop', 'phone', 'radio'];
+const TOUR_START_MS = 1600; // after the title has settled
+const TOUR_SHOW_MS = 2200; // on screen, the 650ms fade-in included
+const TOUR_GAP_MS = 550; // dark between two names (the fade-out is 450ms)
+const TOUR_REST_MS = 1200; // a longer breath before the loop starts over
+const TOUR_RESUME_MS = 900; // back after a hover, a focus or a closed panel
 
 // Camera move into the laptop when Work opens: the screen's centre travels to
 // the middle of the viewport while the stage scales up. Exit is faster than
@@ -75,24 +77,47 @@ export default function HeroScene({ route }) {
   // moment: what the tap did, or that the music is still on its way.
   const [radioSays, setRadioSays] = useState(false);
   const sayTimer = useRef(0);
-  // Intro tour: on a new visit (the hint not yet seen) the objects light up
-  // one after another with their names, so the visitor learns what each one
-  // is before touching anything. How many of TOUR are showing (0 when idle).
-  const [tour, setTour] = useState(0);
+  // Intro loop: which of TOUR is lit (-1 between names), and whether the
+  // visitor is pointing at or keyboard-focusing an object, which holds it.
+  const [tour, setTour] = useState(-1);
+  const [hovering, setHovering] = useState(false);
+  const [focusing, setFocusing] = useState(false);
+  const nextName = useRef(0);
+  const tourStarted = useRef(false);
+  const held = hovering || focusing || radioSays;
 
   useEffect(() => {
-    // Names fading in and out move nothing, so reduced motion keeps the tour.
-    if (panelOpen) return undefined;
-    if (document.documentElement.classList.contains('hint-seen')) return undefined;
-    const timers = TOUR.map((_, i) => setTimeout(() => setTour(i + 1), TOUR_START_MS + i * TOUR_STEP_MS));
-    const end = TOUR_START_MS + (TOUR.length - 1) * TOUR_STEP_MS + TOUR_HOLD_MS;
-    timers.push(setTimeout(() => setTour(0), end));
-    return () => {
-      timers.forEach(clearTimeout);
-      setTour(0);
+    // Names fading in and out move nothing, so reduced motion keeps the loop.
+    if (panelOpen || held) return undefined;
+    let timer = 0;
+    const show = () => {
+      const i = nextName.current;
+      // Advance now, so a hold in the middle of a name moves on to the next.
+      nextName.current = (i + 1) % TOUR.length;
+      setTour(i);
+      timer = setTimeout(() => {
+        setTour(-1);
+        timer = setTimeout(show, TOUR_GAP_MS + (nextName.current === 0 ? TOUR_REST_MS : 0));
+      }, TOUR_SHOW_MS);
     };
-  }, [panelOpen]);
-  const lit = (id) => (TOUR.indexOf(id) > -1 && TOUR.indexOf(id) < tour ? '' : undefined);
+    timer = setTimeout(show, tourStarted.current ? TOUR_RESUME_MS : TOUR_START_MS);
+    tourStarted.current = true;
+    return () => {
+      clearTimeout(timer);
+      setTour(-1);
+    };
+  }, [panelOpen, held]);
+  const lit = (id) => (TOUR[tour] === id ? '' : undefined);
+
+  // Mouse only: a tap opens a panel anyway. Keyboard focus only when it is
+  // visible, so focus handed back to an object after a mouse close does not
+  // freeze the loop.
+  const onPointerOver = (event) => {
+    if (event.pointerType === 'mouse') setHovering(Boolean(event.target.closest('.scene-hit')));
+  };
+  const onFocus = (event) => {
+    setFocusing(Boolean(event.target.closest('.scene-hit')) && event.target.matches(':focus-visible'));
+  };
 
   // Any panel opening counts as the first interaction with the scene.
   useEffect(() => {
@@ -170,6 +195,10 @@ export default function HeroScene({ route }) {
       className="scene"
       aria-labelledby="scene-title"
       data-panel={panelOpen ? '' : undefined}
+      onPointerOver={onPointerOver}
+      onPointerLeave={() => setHovering(false)}
+      onFocus={onFocus}
+      onBlur={() => setFocusing(false)}
       style={{
         '--scene-ratio': SCENE_RATIO,
         '--crop-x': CROP.x,
