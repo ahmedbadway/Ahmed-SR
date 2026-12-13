@@ -738,6 +738,58 @@ html.pre-ar #root {
   }
 }
 
+/* Intro tour (HeroScene): the object in turn lights to full with its name
+   showing, then hands over to the next. */
+.scene:not([data-zoom]) .scene-glow[data-lit] {
+  opacity: 1;
+}
+.scene-hit[data-lit] .scene-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* Touch screens have no hover, so the names of the four doors stay on the
+   scene as small quiet tags (the radio speaks when tapped). They arrive one
+   by one after the title; the tour then lifts each to full in turn. */
+@media (hover: none) {
+  .scene-hit:not([data-music]) .scene-label {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.75rem;
+    opacity: 0.88;
+    transform: none;
+  }
+  .scene-hit[data-lit]:not([data-music]) .scene-label {
+    opacity: 1;
+    border-color: color-mix(in oklch, var(--glow-warm) 85%, transparent);
+  }
+  /* The laptop and the phone sit near the screen's edge on a phone, so their
+     tags hang toward the middle instead of centring on the point. */
+  .scene-hit[data-obj='laptop'] .scene-label {
+    translate: -72% -100%;
+  }
+  .scene-hit[data-obj='phone'] .scene-label {
+    translate: -82% 0;
+  }
+  .scene[data-zoom] .scene-label {
+    opacity: 0;
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .scene-hit:not([data-music]) .scene-label {
+    animation: fade-in 600ms var(--ease-out) backwards;
+    animation-delay: 1.2s;
+  }
+  .scene-hit[data-obj='laptop'] .scene-label {
+    animation-delay: 1.35s;
+  }
+  .scene-hit[data-obj='tea'] .scene-label {
+    animation-delay: 1.5s;
+  }
+  .scene-hit[data-obj='phone'] .scene-label {
+    animation-delay: 1.65s;
+  }
+}
+
 /* Dims the scene while the camera flies into the laptop. */
 .scene-scrim {
   position: absolute;

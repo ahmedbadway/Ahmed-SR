@@ -295,6 +295,31 @@ test.describe('rooftop scene', () => {
     await expect(next.locator('.scene-hint-inner')).toBeVisible();
   });
 
+  test('a new visit tours the objects in glow order, and phones keep their names on the scene', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/');
+    // Each door lights up with its name in turn: me, laptop, tea, phone.
+    for (const id of ['me', 'laptop', 'tea', 'phone']) {
+      await expect(object(page, id)).toHaveAttribute('data-lit', '');
+      await expect(object(page, id).locator('.scene-label')).toHaveCSS('opacity', '1');
+    }
+    await expect(page.locator('[data-lit]')).toHaveCount(0, { timeout: 3000 });
+
+    // After the tour, touch screens keep the four names showing; desktops
+    // show them on hover and focus only.
+    const label = object(page, 'laptop').locator('.scene-label');
+    if (isMobile) await expect(label).not.toHaveCSS('opacity', '0');
+    else await expect(label).toHaveCSS('opacity', '0');
+
+    // Once the scene has been used, a reload in the same visit skips the tour.
+    await page.evaluate(() => sessionStorage.setItem('ab-hint-seen', '1'));
+    await page.reload();
+    await page.waitForTimeout(2500);
+    await expect(page.locator('[data-lit]')).toHaveCount(0);
+  });
+
   test('the sky is drawn on a canvas that stays out of the accessibility tree', async ({ page }) => {
     await page.goto('/');
     const canvas = page.locator('canvas.scene-stars');
