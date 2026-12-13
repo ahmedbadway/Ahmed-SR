@@ -21,7 +21,10 @@ export const translations = {
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'scene.role': 'Frontend developer and web designer in Egypt',
+    // The scene's headline, in the rooftop's own voice: an invitation up for
+    // tea (the tea glass opens Build Your Design), then what it leads to.
+    'scene.invite': 'Come up for tea.',
+    'scene.offer': "Let's build your website.",
     'scene.hint': 'Tap the glowing things',
     'scene.alt':
       'Illustration of Ahmed relaxing on a Cairo rooftop at night, the Giza pyramids under a starry sky behind him',
@@ -253,7 +256,8 @@ export const translations = {
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
-    'scene.role': 'مطوّر واجهات ومصمّم مواقع من مصر',
+    'scene.invite': 'اطلعلي نشرب شاي،',
+    'scene.offer': 'ونعمل موقعك سوا.',
     'scene.hint': 'دوس على الحاجات اللي بتنوّر',
     'scene.alt': 'رسمة لأحمد قاعد مرتاح على سطح في القاهرة بالليل، ووراه أهرامات الجيزة تحت سما مليانة نجوم',
     'scene.me': 'عنّي',

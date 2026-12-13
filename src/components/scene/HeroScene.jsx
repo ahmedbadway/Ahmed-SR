@@ -189,13 +189,17 @@ export default function HeroScene({ route }) {
 
       <div ref={scrimRef} className="scene-scrim" aria-hidden="true" />
 
+      {/* The name stays the page's h1 (what people search for), set as a
+          gold signature; the line under it is the headline the eye reads. */}
       <div ref={titleRef} className="scene-title">
         <h1 id="scene-title" className="scene-name font-display">
           <span lang="en" dir="ltr">
             {WORDMARK}
           </span>
         </h1>
-        <p className="scene-role">{t('scene.role')}</p>
+        <p className="scene-line font-display">
+          <span>{t('scene.invite')}</span> <span>{t('scene.offer')}</span>
+        </p>
         <p className="scene-hint">
           <span className="scene-hint-inner">
             <span className="scene-hint-dot" aria-hidden="true" />
