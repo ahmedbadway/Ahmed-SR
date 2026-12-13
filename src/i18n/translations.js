@@ -60,6 +60,10 @@ export const translations = {
     'work.visit': 'Visit the live site (opens in a new tab)',
     'work.coverAlt': '{name} website, home page',
     'work.back': 'Back to the rooftop',
+    'work.row': 'Projects',
+    'work.position': '{n} of {total}',
+    'work.prev': 'Previous project',
+    'work.next': 'Next project',
 
     'services.lead':
       'Four kinds of projects, one standard: clear on a phone, fluent in Arabic and English, and quick to load.',
@@ -301,6 +305,10 @@ export const translations = {
     'work.visit': 'زيارة الموقع (بيفتح في تبويب جديد)',
     'work.coverAlt': 'الصفحة الرئيسية لموقع {name}',
     'work.back': 'ارجع للسطح',
+    'work.row': 'المشاريع',
+    'work.position': '{n} من {total}',
+    'work.prev': 'المشروع اللي قبله',
+    'work.next': 'المشروع اللي بعده',
 
     'services.lead':
       'أربع أنواع مشاريع ومعيار واحد: واضح على الموبايل، بيتكلم عربي وإنجليزي بطلاقة، وسريع في التحميل.',

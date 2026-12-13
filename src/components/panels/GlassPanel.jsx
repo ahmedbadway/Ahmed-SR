@@ -16,6 +16,9 @@ import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
 //
 // variant: 'card' (centred card, bottom sheet on phones), 'menu' (drops from
 // the menu button), 'full' (the Work layer).
+//
+// backdrop: an optional layer behind the card, inside the dialog (Work puts
+// the rooftop there, so its glass cards have a picture to frost).
 export default function GlassPanel({
   id,
   open,
@@ -26,6 +29,7 @@ export default function GlassPanel({
   variant = 'card',
   zoom = false,
   cardClassName = '',
+  backdrop = null,
   children,
 }) {
   const dialogRef = useRef(null);
@@ -87,6 +91,7 @@ export default function GlassPanel({
         pressedOutside.current = false;
       }}
     >
+      {backdrop}
       <div ref={cardRef} className={`panel-card glass-panel ${cardClassName}`}>
         {children}
       </div>

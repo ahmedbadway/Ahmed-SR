@@ -16,6 +16,7 @@ import {
   DEFAULT_TIMELINE,
 } from '../data/BuildOptions.js';
 import BuildPreview from './BuildPreview.jsx';
+import RooftopBackdrop from './RooftopBackdrop.jsx';
 import { TypeStep, LookStep, SizeStep, ExtrasStep, ReviewStep } from './BuildSteps.jsx';
 
 // Build Your Design: a five-step brief (type, look, size, extras, review) with
@@ -254,6 +255,7 @@ export default function BuildYourDesign() {
 
   return (
     <section className="builder pb-48 pt-28 md:pt-36 lg:pb-32">
+      <RooftopBackdrop variant="build" />
       <div className="shell">
         <div className="fade-rise">
           <button
@@ -346,7 +348,7 @@ export default function BuildYourDesign() {
             <div className="sticky top-28">
               <p className="eyebrow">{t('build.preview')}</p>
               <p className="sr-only">{previewText}</p>
-              <div className="mt-4">
+              <div className="glass-card glass-frame mt-4">
                 <BuildPreview type={type} vibe={vibe} palette={palette} t={t} />
               </div>
             </div>
@@ -389,7 +391,7 @@ export default function BuildYourDesign() {
             type="button"
             onClick={closeSheet}
             aria-label={t('build.closePreview')}
-            className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink"
+            className="glass-button grid h-11 w-11 place-items-center rounded-full"
           >
             <X size={18} />
           </button>
