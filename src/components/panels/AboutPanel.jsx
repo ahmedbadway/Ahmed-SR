@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { ArrowLeft } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
 import { closePanel, hasNavigated, takeOpener } from '../../hooks/useHashRoute.js';
 import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
@@ -107,11 +108,11 @@ export default function AboutPanel({ open }) {
     };
   }, []);
 
-  // A tap or a key during the turn skips to the end. Escape and the X keep
-  // their own job (focus starts on the X, so Enter and Space there close).
+  // A tap or a key during the turn skips to the end. Escape, the X and the
+  // hint keep their own job (focus starts on the X, so Enter and Space there close).
   const skip = (event) => {
     if (event.key === 'Escape') return;
-    const onClose = event.target.closest?.('.about-close');
+    const onClose = event.target.closest?.('.about-close, .about-back');
     if (onClose && (event.type === 'pointerdown' || event.key === 'Enter' || event.key === ' ')) return;
     skipFlip(flipRef.current);
   };
@@ -147,8 +148,13 @@ export default function AboutPanel({ open }) {
           <p className="scene-line font-display">
             <span data-reveal="line">{t('about.line1')}</span> <span data-reveal="line">{t('about.line2')}</span>
           </p>
+          {/* The hint points at the laptop and the tea, so it is also the way
+              back to them: it closes About and lands on the rooftop. */}
           <p className="about-hint font-mono" data-reveal="line">
-            {t('about.hint')}
+            <button type="button" onClick={closePanel} className="about-back">
+              <ArrowLeft size={14} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
+              {t('about.hint')}
+            </button>
           </p>
         </div>
 
@@ -172,7 +178,8 @@ export default function AboutPanel({ open }) {
           </div>
         </div>
 
-        <CloseButton onClick={closePanel} className="about-close" />
+        {/* The dialog opens with focus here, not on the hint above it. */}
+        <CloseButton onClick={closePanel} className="about-close" autoFocus />
       </div>
 
       <p className="about-word font-display" aria-hidden="true">

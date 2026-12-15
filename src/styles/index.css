@@ -1394,13 +1394,45 @@ html[dir='rtl'] .about-copy .scene-name {
   }
 }
 .about-hint {
-  margin-top: 1.1rem;
+  margin-top: 0.5rem;
   font-size: 0.8rem;
   color: var(--sky-text-muted);
   text-shadow: 0 1px 12px oklch(0.16 0.04 262 / 0.8);
 }
 html[dir='rtl'] .about-hint {
   font-size: 0.875rem;
+}
+/* The hint is the way back to the rooftop. Plain text with an arrow, lit
+   on hover and focus; the padding gives it a 44px tap target. */
+.about-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  color: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: oklch(1 0 0 / 0.25);
+  text-underline-offset: 0.3em;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+.about-back:hover,
+.about-back:focus-visible {
+  color: var(--sky-text);
+  text-decoration-color: currentColor;
+}
+.about-back svg {
+  flex: none;
+  transition: translate 160ms ease;
+}
+.about-back:hover svg {
+  translate: -3px 0;
+}
+html[dir='rtl'] .about-back:hover svg {
+  translate: 3px 0;
 }
 @media (max-aspect-ratio: 5/4) {
   .about-copy {
