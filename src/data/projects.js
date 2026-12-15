@@ -169,8 +169,3 @@ export function coverSrcSet(image) {
 export function coverSrc(image) {
   return `${base}projects/${image}`;
 }
-
-// The 800px companion, for thumbnails and hover previews.
-export function coverSmall(image) {
-  return coverSrc(image.replace(/\.webp$/, '-800.webp'));
-}
