@@ -596,7 +596,7 @@ test.describe('panels', () => {
     await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
     await page.reload();
     await expect(aboutDialog(page)).toHaveAttribute('aria-label', 'عنّي');
-    await expect(aboutDialog(page).getByRole('heading', { level: 2 })).toHaveText('عن صاحب الشاي');
+    await expect(aboutDialog(page).getByRole('heading', { level: 2 })).toHaveText('عن اللي عازمك على الشاي');
     // 3-10 take مواقع, 11 and up take موقع.
     const noun = PROJECT_COUNT >= 3 && PROJECT_COUNT <= 10 ? 'مواقع' : 'موقع';
     await expect(wall.locator('.about-wall-big')).toHaveText(`${PROJECT_COUNT} ${noun} لايف.`);
