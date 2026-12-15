@@ -12,12 +12,6 @@ import { test, expect } from '@playwright/test';
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
-const SERVICES = [
-  'Clinic and medical sites',
-  'Stores and product brands',
-  'Studios and creative services',
-  'Personal brands and coaching',
-];
 const TYPES = ['Portfolio', 'Clinic / Medical', 'E-commerce', 'Landing Page', 'Restaurant / Café', 'SaaS Dashboard'];
 
 const object = (page, id) => page.locator(`.scene-hit[data-obj="${id}"]`);
@@ -37,6 +31,7 @@ async function hasTrack(request) {
   return res.ok() && /audio/.test(res.headers()['content-type'] ?? '');
 }
 const aboutPanel = (page) => page.getByRole('dialog', { name: 'About' });
+const aboutDialog = (page) => page.locator('dialog.about');
 const workPanel = (page) => page.getByRole('dialog', { name: 'Selected work' });
 const contactPanel = (page) => page.getByRole('dialog', { name: "Let's talk" });
 const menuPanel = (page) => page.locator('dialog#site-menu');
@@ -61,6 +56,13 @@ async function settle(page) {
   );
 }
 
+// The Web Animations the About turn runs. CSS animations (the glows, the
+// lantern light on the wall) are not counted.
+const flipAnimations = (page) =>
+  page.evaluate(
+    () => document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length
+  );
+
 async function noOverflow(page) {
   const { doc, win } = await page.evaluate(() => ({
     doc: document.documentElement.scrollWidth,
@@ -82,12 +84,12 @@ test.describe('page shell', () => {
   test('ships every panel prerendered, with the scene and font preloaded', async ({ request }) => {
     const html = await (await request.get('/')).text();
     expect(html).toContain('class="scene"');
-    // Work, About (all three tabs) and Contact are in the HTML before any
-    // JavaScript runs, so search engines and slow phones get the content.
+    // Work, About and Contact are in the HTML before any JavaScript runs, so
+    // search engines and slow phones get the content.
     expect(html).toContain('Selected work');
     expect(html.match(/class="work-item/g)?.length).toBe(PROJECT_COUNT);
-    expect(html).toContain('How a project runs');
-    expect(html.match(/class="svc-card/g)?.length).toBe(SERVICES.length);
+    expect(html).toContain('About the guy with the tea');
+    expect(html).toContain(`${PROJECT_COUNT} sites live.`);
     expect(html).toContain('Available for new work');
     expect(html).toMatch(/rel="preload" as="image" href="[^"]*hero-scene\.webp"[^>]*fetchpriority="high"/);
     expect(html).toMatch(/rel="preload"[^>]+AbSansLatin/);
@@ -275,7 +277,7 @@ test.describe('rooftop scene', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
-    await expect(page.locator('.scene-line')).toHaveText("F*ck matcha, let's have a cup of tea & build your website together");
+    await expect(page.locator('.scene .scene-line')).toHaveText("F*ck matcha, let's have a cup of tea & build your website together");
     const hint = page.locator('.scene-hint-inner');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText('Tap the glowing things');
@@ -511,86 +513,114 @@ test.describe('panels', () => {
     await expect(page.locator('.work-cover img').first()).toHaveCSS('visibility', 'hidden');
   });
 
-  test('About has three tabs that switch with the arrow keys', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'Arrow keys are a keyboard concern.');
-    await page.goto('/#/about');
+  test('me turns the scene over to About, and the back lands with every word in place', async ({ page }) => {
+    await page.goto('/');
+    await object(page, 'me').click();
     const panel = aboutPanel(page);
-    const tabs = panel.getByRole('tab');
-    await expect(tabs).toHaveCount(3);
-    await panel.getByRole('tab', { name: 'About' }).focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(panel.getByRole('tab', { name: 'Services' })).toHaveAttribute('aria-selected', 'true');
-    await expect(panel.getByRole('tabpanel', { name: 'Services' })).toBeVisible();
-    await page.keyboard.press('End');
-    await expect(panel.getByRole('tab', { name: 'Process' })).toBeFocused();
-    await expect(panel.getByRole('heading', { name: 'How a project runs' })).toBeVisible();
+    await expect(panel).toBeVisible();
+    // The front turns away while the word flies out of Ahmed.
+    await expect(page.locator('section.scene')).toHaveAttribute('data-flip', '');
+    await expect(panel.getByRole('heading', { name: 'About the guy with the tea' })).toBeVisible();
+    await expect(panel.getByRole('img', { name: /from behind on the rooftop/ })).toBeVisible();
+    await expect(panel.getByText(`${PROJECT_COUNT} sites live.`)).toBeVisible();
+    // Landed: nothing is left animating, and the resting styles hold the look.
+    await expect.poll(() => flipAnimations(page), { timeout: 8000 }).toBe(0);
+    await expect(panel.locator('.about-face')).toHaveCSS('transform', 'none');
+    await expect(panel.locator('.about-face')).toHaveCSS('opacity', '1');
   });
 
-  test('Services shows a glass card per service, each opening the studio with its type picked', async ({ page }) => {
+  test('a tap during the turn skips to the end', async ({ page }) => {
+    await page.goto('/');
+    await object(page, 'me').click();
+    await expect(page.locator('section.scene')).toHaveAttribute('data-flip', '');
+    await aboutDialog(page).click({ position: { x: 40, y: 300 } });
+    await expect.poll(() => flipAnimations(page), { timeout: 1500 }).toBe(0);
+    await expect(aboutPanel(page)).toBeVisible();
+  });
+
+  test('the X plays the turn back before the dialog closes, then hands focus to me', async ({ page }) => {
+    await page.goto('/');
+    await object(page, 'me').click();
+    await expect.poll(() => flipAnimations(page), { timeout: 8000 }).toBe(0);
+    await aboutPanel(page).getByRole('button', { name: 'Close' }).click();
+    // The turn runs backwards while the dialog is still open.
+    await expect
+      .poll(() => page.evaluate(() => document.getAnimations().some((a) => a.playbackRate < 0)))
+      .toBe(true);
+    await expect(aboutDialog(page)).toHaveJSProperty('open', true);
+    await expect(aboutPanel(page)).toBeHidden();
+    await expect(object(page, 'me')).toBeFocused();
+    // Home: nothing is left on the scene.
+    await expect(page.locator('section.scene')).not.toHaveAttribute('data-flip', '');
+    expect(await flipAnimations(page)).toBe(0);
+    await expect(page.locator('section.scene')).toHaveCSS('transform', 'none');
+  });
+
+  test('a deep link opens About without the turn, and reduced motion never turns', async ({ page }) => {
     await page.goto('/#/about');
-    const panel = aboutPanel(page);
-    await panel.getByRole('tab', { name: 'Services' }).click();
-    await expect(panel.getByRole('article')).toHaveCount(SERVICES.length);
-    await expect(panel.getByRole('heading', { level: 3 })).toHaveText(SERVICES);
-    // Three points per card, and at least one live project linked as proof.
-    for (const card of await panel.getByRole('article').all()) {
-      await expect(card.getByRole('listitem').filter({ has: page.locator('.svc-check') })).toHaveCount(3);
-      await expect(card.locator('a.project-chip').first()).toHaveAttribute('href', /^https:\/\//);
-    }
-    // The button's name starts with its visible label and adds the service.
-    const cta = panel.getByRole('link', { name: `Build your design: ${SERVICES[0]}` });
-    await expect(cta).toHaveAttribute('href', '#/build?type=clinic');
-    await cta.click();
-    await expect(page).toHaveURL(/#\/build\?type=clinic$/);
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Clinic / Medical', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    // Back returns to the services, not to the first tab.
-    await page.goBack();
-    await expect(panel.getByRole('tab', { name: 'Services' })).toHaveAttribute('aria-selected', 'true');
-    await expect(panel.getByRole('article')).toHaveCount(SERVICES.length);
+    await expect(aboutPanel(page)).toBeVisible();
+    await expect(page.locator('section.scene')).not.toHaveAttribute('data-flip', '');
+    await expect(page.locator('.about-word')).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Escape');
+    await expect(aboutPanel(page)).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await object(page, 'me').click();
+    await expect(aboutPanel(page)).toBeVisible();
+    await expect(page.locator('section.scene')).not.toHaveAttribute('data-flip', '');
+    await page.keyboard.press('Escape');
+    await expect(aboutPanel(page)).toBeHidden();
+    await expect(object(page, 'me')).toBeFocused();
   });
 
-  test('on phones the service cards swipe sideways inside their row, in both languages', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The swipe row is phone-only.');
-    for (const [lang, tab] of [
-      ['en', 'Services'],
-      ['ar', 'خدماتي'],
-    ]) {
-      await page.goto('/');
-      await page.evaluate((l) => window.localStorage.setItem('ab-lang', l), lang);
-      await page.goto('/#/about');
-      await page.reload();
-      const panel = page.locator('dialog[open]');
-      await panel.getByRole('tab', { name: tab }).click();
-      const row = panel.locator('.svc-grid');
-      await expect(row).toHaveCSS('scroll-snap-type', 'x mandatory');
-      const { scroll, client } = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-      expect(scroll).toBeGreaterThan(client);
-      await noOverflow(page);
-      // The last card's button can be reached and lands inside the screen.
-      const last = panel.locator('.svc-cta').last();
-      await last.scrollIntoViewIfNeeded();
-      await expect(last).toBeInViewport();
-      await noOverflow(page);
-    }
-  });
-
-  test('About states plain facts, with the live-site count taken from the data', async ({ page }) => {
+  test('About counts the live sites and the industries from the data, in both languages', async ({ page }) => {
     await page.goto('/#/about');
-    const facts = aboutPanel(page).locator('.fact-list');
-    await expect(facts.locator('.fact-card.glass-card')).toHaveCount(4);
-    await expect(facts).toContainText(`${PROJECT_COUNT} sites, and every one is open to visit`);
-  });
+    const wall = page.locator('.about-wall');
+    await expect(wall.locator('.about-wall-big')).toHaveText(`${PROJECT_COUNT} sites live.`);
+    // "2 clinics, 5 brands, 4 studios": the industries add up to every site.
+    const line = (await wall.locator('.about-wall-small').textContent()) ?? '';
+    const counts = [...line.matchAll(/(\d+) (?:clinic|brand|studio)s?/g)].map((m) => Number(m[1]));
+    expect(counts).toHaveLength(3);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(PROJECT_COUNT);
 
-  test('the Arabic site count uses the plural form that fits the number', async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
-    await page.goto('/#/about');
+    await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
+    await page.reload();
+    await expect(aboutDialog(page)).toHaveAttribute('aria-label', 'عنّي');
+    await expect(aboutDialog(page).getByRole('heading', { level: 2 })).toHaveText('عن صاحب الشاي');
     // 3-10 take مواقع, 11 and up take موقع.
     const noun = PROJECT_COUNT >= 3 && PROJECT_COUNT <= 10 ? 'مواقع' : 'موقع';
-    await expect(page.locator('dialog .fact-list').first()).toContainText(`${PROJECT_COUNT} ${noun}،`);
+    await expect(wall.locator('.about-wall-big')).toHaveText(`${PROJECT_COUNT} ${noun} لايف.`);
+  });
+
+  test('the words on the wall stay on the wall at every size, in both languages', async ({ page }) => {
+    for (const lang of ['en', 'ar']) {
+      await page.goto('/');
+      await page.evaluate((l) => window.localStorage.setItem('ab-lang', l), lang);
+      for (const size of [
+        { width: 360, height: 740 },
+        { width: 390, height: 844 },
+        { width: 844, height: 390 },
+        { width: 1024, height: 768 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(size);
+        await page.goto('/#/about');
+        await page.reload();
+        await expect(aboutDialog(page)).toHaveJSProperty('open', true);
+        const spill = await page.evaluate(() => {
+          const wall = document.querySelector('.about-wall');
+          const style = getComputedStyle(wall);
+          const inner = wall.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return [...wall.children].map((line) => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return range.getBoundingClientRect().width - inner;
+          });
+        });
+        for (const px of spill) expect(px).toBeLessThanOrEqual(1);
+        await noOverflow(page);
+      }
+    }
   });
 
   test('Contact offers every channel from Config, the email as text, and the Cairo time', async ({ page }) => {
@@ -655,11 +685,11 @@ test.describe('language', () => {
     await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
+    await expect(page.locator('.scene .scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('.scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
+    await expect(page.locator('.scene .scene-line')).toHaveText('تجي نعملك موقع سوا؟ بس الأول نشرب شاي');
     await expect(page.locator('html')).not.toHaveClass(/pre-ar/);
     // The wordmark stays English in both languages.
     await expect(page.locator('h1')).toHaveText('Ahmed Badway');
