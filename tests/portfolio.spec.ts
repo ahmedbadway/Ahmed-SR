@@ -556,6 +556,16 @@ test.describe('panels', () => {
     await expect(page.locator('section.scene')).toHaveCSS('transform', 'none');
   });
 
+  test('the hint under the title takes you back to the rooftop', async ({ page }) => {
+    await page.goto('/#/about');
+    await expect(aboutPanel(page)).toBeVisible();
+    await aboutPanel(page)
+      .getByRole('button', { name: 'The laptop has my work. The tea starts yours.' })
+      .click();
+    await expect(aboutPanel(page)).toBeHidden();
+    await expect(page).not.toHaveURL(/#\/about/);
+  });
+
   test('a deep link opens About without the turn, and reduced motion never turns', async ({ page }) => {
     await page.goto('/#/about');
     await expect(aboutPanel(page)).toBeVisible();
