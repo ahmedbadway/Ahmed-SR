@@ -49,7 +49,7 @@ export default function TeaRing({ question, options, layout, offset, picked, red
     let frame = 0;
     let last = performance.now();
     const tick = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       if (!held.current) {
         angles.current = angles.current.map((a) => a + SPEED * dt);

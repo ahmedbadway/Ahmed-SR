@@ -62,8 +62,10 @@ function ramp(to, ms, done) {
   if (!audio) return;
   const from = audio.volume;
   const start = performance.now();
+  // A frame's time is when that frame began, which can be a few ms before
+  // this call, so the first step may come out just under 0.
   const step = (now) => {
-    const p = Math.min(1, (now - start) / ms);
+    const p = Math.min(1, Math.max(0, (now - start) / ms));
     audio.volume = from + (to - from) * p;
     if (p < 1) fade = requestAnimationFrame(step);
     else done?.();
