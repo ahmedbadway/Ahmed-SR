@@ -51,6 +51,9 @@
   /* Title colours come from the sky (soft blue-greys), not from the gold. */
   --sky-text: oklch(0.91 0.028 250);
   --sky-text-muted: oklch(0.79 0.038 252);
+  /* The night behind text set straight on the picture: a soft dark halo. */
+  --sky-text-shade: oklch(0.16 0.04 262 / 0.8);
+  --sky-text-shade-soft: oklch(0.16 0.04 262 / 0.7);
 
   /* Object glows: warm amber on Ahmed, lit-screen blue on laptop and phone. */
   --glow-warm: oklch(0.84 0.13 72);
@@ -832,7 +835,7 @@ html.pre-ar #root {
   line-height: 1.2;
   letter-spacing: 0.01em;
   color: var(--gold);
-  text-shadow: 0 1px 16px oklch(0.16 0.04 262 / 0.8);
+  text-shadow: 0 1px 16px var(--sky-text-shade);
 }
 /* The headline: two sentences, one per line. The invitation leads and the
    offer answers it a tone lower. Normal width: the widened face would break
@@ -845,7 +848,7 @@ html.pre-ar #root {
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--sky-text);
-  text-shadow: 0 2px 28px oklch(0.16 0.04 262 / 0.7);
+  text-shadow: 0 2px 28px var(--sky-text-shade-soft);
 }
 .scene-line > span {
   display: block;
@@ -1397,7 +1400,7 @@ html[dir='rtl'] .about-copy .scene-name {
   margin-top: 0.5rem;
   font-size: 0.8rem;
   color: var(--sky-text-muted);
-  text-shadow: 0 1px 12px oklch(0.16 0.04 262 / 0.8);
+  text-shadow: 0 1px 12px var(--sky-text-shade);
 }
 html[dir='rtl'] .about-hint {
   font-size: 0.875rem;
