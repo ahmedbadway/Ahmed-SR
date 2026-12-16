@@ -1549,6 +1549,401 @@ html:has(.tea[open]) .site-header {
   }
 }
 
+/* Glass cards (Work): a web approximation of frosted glass
+   (backdrop-filter, layered edges, a still sheen), after the Vitra pricing
+   cards. */
+@property --gc-rim-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* The glass itself, shared by every card on the site (Work): a
+   translucent fill, a blurred backdrop, light from the upper left like the
+   lanterns (a bright inner edge there, a dim one opposite, a soft
+   glow under the top edge). No drop shadow: the edge and the blur already
+   lift the pane off the picture. The layers inside (rim, sheen, glare) come
+   from GlassLayers.jsx; the lean toward the mouse from useGlassTilt.js. */
+.glass-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--gc-edge);
+  background:
+    linear-gradient(150deg, var(--gc-tint-hi), var(--gc-tint-mid) 34%, transparent 62%, var(--gc-tint-end)),
+    var(--gc-fill);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--gc-hi),
+    inset -1px -1px 0 var(--gc-hi-soft),
+    inset 0 18px 40px -18px var(--gc-glow);
+  text-shadow: 0 1px 12px var(--gc-text-shadow);
+  /* The tilt writes transform; this smooths each new target. */
+  transition: transform 500ms var(--ease-out);
+}
+/* Everything the card holds sits above the sheen and the glare. */
+.glass-card > :not(.glass-rim, .glass-sheen, .glass-glare) {
+  position: relative;
+  z-index: 2;
+}
+/* A row of cards arrives one card after another (Work). It moves
+   `translate`, not `transform`, so it never fights the tilt; under reduced
+   motion it only fades. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes card-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.glass-rim,
+.glass-sheen,
+.glass-glare {
+  position: absolute;
+  pointer-events: none;
+}
+/* Iridescent edge: a conic gradient (lantern amber, screen blue, white)
+   masked to the 1px border. Still by default; it turns while the mouse is
+   on the card. Each card starts at its own angle. */
+.glass-rim {
+  --gc-rim-angle: var(--gc-rim-start, 0deg);
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--gc-rim-angle),
+    transparent 0 6%,
+    var(--glow-warm) 11%,
+    transparent 17% 30%,
+    var(--gc-rim-light) 36%,
+    transparent 42% 55%,
+    var(--glow-cool) 61%,
+    transparent 67% 80%,
+    var(--gc-rim-light) 86%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(oklch(0 0 0) 0 0) content-box,
+    linear-gradient(oklch(0 0 0) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(oklch(0 0 0) 0 0) content-box exclude,
+    linear-gradient(oklch(0 0 0) 0 0);
+  opacity: 0.55;
+  transition: opacity 500ms var(--ease-out);
+}
+/* Each card's rim starts at its own angle, from the --i its slot sets. */
+.glass-rim {
+  --gc-rim-start: calc(var(--i, 0) * 105deg);
+}
+.glass-card:focus-within .glass-rim,
+.glass-card:focus-visible .glass-rim {
+  opacity: 1;
+}
+@keyframes glass-rim {
+  to {
+    --gc-rim-angle: calc(var(--gc-rim-start, 0deg) + 360deg);
+  }
+}
+.glass-sheen {
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(70% 34% at 18% 0%, var(--gc-sheen-hi), transparent 70%),
+    radial-gradient(60% 22% at 90% 100%, var(--gc-sheen-lo), transparent 70%),
+    linear-gradient(115deg, transparent 38%, var(--gc-streak) 46%, transparent 54%);
+}
+/* A soft light under the mouse. Physical on purpose: it follows the pointer,
+   which does not mirror under RTL. */
+.glass-glare {
+  top: 0;
+  left: 0;
+  width: 26rem;
+  height: 26rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gc-glare), var(--gc-glare-soft) 35%, transparent 62%);
+  opacity: 0;
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.glass-card[data-lit] .glass-glare {
+  opacity: 1;
+  transition-duration: 400ms, 200ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover .glass-rim {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glass-card:hover .glass-rim {
+    animation: glass-rim 7s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-card {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .glass-card {
+    border-color: CanvasText;
+  }
+  .glass-rim,
+  .glass-sheen,
+  .glass-glare {
+    display: none;
+  }
+}
+
+/* Work layer. */
+.work-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
+  background: linear-gradient(to bottom, var(--rt-shade-top) 55%, transparent);
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.filter-chip:active {
+  transform: scale(0.97);
+}
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: color-mix(in oklch, var(--gold) 14%, transparent);
+  color: var(--gold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .filter-chip:not([aria-pressed='true']):hover {
+    border-color: var(--glass-border-strong);
+    color: var(--text);
+  }
+}
+.work-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: 1.5rem 0;
+}
+@media (min-width: 768px) {
+  .work-head {
+    padding-block-start: 2.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .work-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+/* The projects: one row of glass cards that slides sideways, edge to edge,
+   snapping each card to the row's start. The row's padding lines the first
+   card up with the title above it (the .shell gutter). */
+.work-rail {
+  padding-block: 2.5rem max(2rem, env(safe-area-inset-bottom));
+}
+.work-track {
+  --work-card-w: min(82vw, 21rem);
+  --work-gutter: max(1.25rem, (100% - 1400px) / 2 + 1.25rem);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--work-card-w);
+  column-gap: 1rem;
+  padding-block: 0.5rem 1.25rem;
+  padding-inline: var(--work-gutter);
+  scroll-padding-inline: var(--work-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  animation: fade-in 260ms var(--ease-out);
+}
+.work-track::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .work-track {
+    --work-card-w: 24rem;
+    --work-gutter: max(2.5rem, (100% - 1400px) / 2 + 2.5rem);
+    column-gap: 1.25rem;
+  }
+}
+.work-slot {
+  display: flex;
+  scroll-snap-align: start;
+  animation: card-in 420ms var(--ease-out) calc(min(var(--i, 0), 5) * 60ms) backwards;
+}
+.work-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.75rem;
+}
+.work-cover {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--glass-border);
+}
+.work-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 700ms var(--ease-out);
+}
+.work-body {
+  display: block;
+  padding: 1.1rem 0.5rem 0.6rem;
+}
+.work-arrow {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--gc-cta-edge);
+  background: var(--glass-fill);
+  color: var(--text);
+  text-shadow: none;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.work-item:focus-visible .work-arrow {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--bg);
+}
+.work-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+.work-step {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+}
+.work-step:disabled {
+  cursor: default;
+  opacity: 0.4;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-item:hover .work-cover img {
+    transform: scale(1.03);
+  }
+  .work-item:hover .work-arrow {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-slot {
+    animation-name: card-fade;
+  }
+}
+
+/* The rooftop behind Work's glass cards (RooftopBackdrop.jsx). A shade
+   keeps the page's own text (title, lead) at AA over the brightest part of
+   the picture, and thins out where the cards sit so the lanterns and the
+   pyramids reach the glass. */
+.rooftop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.rooftop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The pyramids and the right lantern on a phone; the whole rooftop on a
+     wide screen. */
+  object-position: 80% 70%;
+}
+/* Wide screens would show the whole rooftop, Ahmed included, and a face
+   smeared behind glass reads as a mistake. Closing in on the pyramids, the
+   right lantern and the laptop keeps him out of frame; the slight blur hides
+   the enlargement. */
+@media (min-aspect-ratio: 1/1) {
+  .rooftop img {
+    filter: blur(2px);
+    transform: scale(1.7);
+    transform-origin: 88% 72%;
+  }
+}
+.rooftop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--rt-shade-top) 0%,
+    var(--rt-shade-top) 18%,
+    var(--rt-shade-mid) 48%,
+    var(--rt-shade-low) 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-title {
+    animation-name: fade-in;
+  }
+  .scene-label {
+    transform: none;
+  }
+}
+
 /* ============================================================
    Tea page (components/tea, #/build): the tea glass lifts off the table
    and the visitor makes their website's brief in it, one question at a
@@ -2090,400 +2485,5 @@ html[dir='rtl'] .tea-hint {
   }
   .tea-steam i {
     animation-name: tea-steam-still;
-  }
-}
-
-/* Glass cards (Work): a web approximation of frosted glass
-   (backdrop-filter, layered edges, a still sheen), after the Vitra pricing
-   cards. */
-@property --gc-rim-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-/* The glass itself, shared by every card on the site (Work): a
-   translucent fill, a blurred backdrop, light from the upper left like the
-   lanterns (a bright inner edge there, a dim one opposite, a soft
-   glow under the top edge). No drop shadow: the edge and the blur already
-   lift the pane off the picture. The layers inside (rim, sheen, glare) come
-   from GlassLayers.jsx; the lean toward the mouse from useGlassTilt.js. */
-.glass-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid var(--gc-edge);
-  background:
-    linear-gradient(150deg, var(--gc-tint-hi), var(--gc-tint-mid) 34%, transparent 62%, var(--gc-tint-end)),
-    var(--gc-fill);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow:
-    inset 1.5px 1.5px 0 var(--gc-hi),
-    inset -1px -1px 0 var(--gc-hi-soft),
-    inset 0 18px 40px -18px var(--gc-glow);
-  text-shadow: 0 1px 12px var(--gc-text-shadow);
-  /* The tilt writes transform; this smooths each new target. */
-  transition: transform 500ms var(--ease-out);
-}
-/* Everything the card holds sits above the sheen and the glare. */
-.glass-card > :not(.glass-rim, .glass-sheen, .glass-glare) {
-  position: relative;
-  z-index: 2;
-}
-/* A row of cards arrives one card after another (Work). It moves
-   `translate`, not `transform`, so it never fights the tilt; under reduced
-   motion it only fades. */
-@keyframes card-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-@keyframes card-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-.glass-rim,
-.glass-sheen,
-.glass-glare {
-  position: absolute;
-  pointer-events: none;
-}
-/* Iridescent edge: a conic gradient (lantern amber, screen blue, white)
-   masked to the 1px border. Still by default; it turns while the mouse is
-   on the card. Each card starts at its own angle. */
-.glass-rim {
-  --gc-rim-angle: var(--gc-rim-start, 0deg);
-  inset: 0;
-  z-index: 3;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--gc-rim-angle),
-    transparent 0 6%,
-    var(--glow-warm) 11%,
-    transparent 17% 30%,
-    var(--gc-rim-light) 36%,
-    transparent 42% 55%,
-    var(--glow-cool) 61%,
-    transparent 67% 80%,
-    var(--gc-rim-light) 86%,
-    transparent 92%
-  );
-  -webkit-mask:
-    linear-gradient(oklch(0 0 0) 0 0) content-box,
-    linear-gradient(oklch(0 0 0) 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(oklch(0 0 0) 0 0) content-box exclude,
-    linear-gradient(oklch(0 0 0) 0 0);
-  opacity: 0.55;
-  transition: opacity 500ms var(--ease-out);
-}
-/* Each card's rim starts at its own angle, from the --i its slot sets. */
-.glass-rim {
-  --gc-rim-start: calc(var(--i, 0) * 105deg);
-}
-.glass-card:focus-within .glass-rim,
-.glass-card:focus-visible .glass-rim {
-  opacity: 1;
-}
-@keyframes glass-rim {
-  to {
-    --gc-rim-angle: calc(var(--gc-rim-start, 0deg) + 360deg);
-  }
-}
-.glass-sheen {
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(70% 34% at 18% 0%, var(--gc-sheen-hi), transparent 70%),
-    radial-gradient(60% 22% at 90% 100%, var(--gc-sheen-lo), transparent 70%),
-    linear-gradient(115deg, transparent 38%, var(--gc-streak) 46%, transparent 54%);
-}
-/* A soft light under the mouse. Physical on purpose: it follows the pointer,
-   which does not mirror under RTL. */
-.glass-glare {
-  top: 0;
-  left: 0;
-  width: 26rem;
-  height: 26rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--gc-glare), var(--gc-glare-soft) 35%, transparent 62%);
-  opacity: 0;
-  transition:
-    opacity 600ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-.glass-card[data-lit] .glass-glare {
-  opacity: 1;
-  transition-duration: 400ms, 200ms;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .glass-card:hover .glass-rim {
-    opacity: 1;
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .glass-card:hover .glass-rim {
-    animation: glass-rim 7s linear infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glass-card {
-    transition: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-card {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-@media (forced-colors: active) {
-  .glass-card {
-    border-color: CanvasText;
-  }
-  .glass-rim,
-  .glass-sheen,
-  .glass-glare {
-    display: none;
-  }
-}
-
-/* Work layer. */
-.work-bar {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
-  background: linear-gradient(to bottom, var(--rt-shade-top) 55%, transparent);
-}
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding-inline: 1.1rem;
-  border-radius: 9999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-float);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    color 200ms ease,
-    transform 160ms var(--ease-out);
-}
-.filter-chip:active {
-  transform: scale(0.97);
-}
-.filter-chip[aria-pressed='true'] {
-  border-color: var(--gold);
-  background: color-mix(in oklch, var(--gold) 14%, transparent);
-  color: var(--gold);
-}
-@media (hover: hover) and (pointer: fine) {
-  .filter-chip:not([aria-pressed='true']):hover {
-    border-color: var(--glass-border-strong);
-    color: var(--text);
-  }
-}
-.work-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding-block: 1.5rem 0;
-}
-@media (min-width: 768px) {
-  .work-head {
-    padding-block-start: 2.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  .work-head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-}
-
-/* The projects: one row of glass cards that slides sideways, edge to edge,
-   snapping each card to the row's start. The row's padding lines the first
-   card up with the title above it (the .shell gutter). */
-.work-rail {
-  padding-block: 2.5rem max(2rem, env(safe-area-inset-bottom));
-}
-.work-track {
-  --work-card-w: min(82vw, 21rem);
-  --work-gutter: max(1.25rem, (100% - 1400px) / 2 + 1.25rem);
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--work-card-w);
-  column-gap: 1rem;
-  padding-block: 0.5rem 1.25rem;
-  padding-inline: var(--work-gutter);
-  scroll-padding-inline: var(--work-gutter);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  animation: fade-in 260ms var(--ease-out);
-}
-.work-track::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 768px) {
-  .work-track {
-    --work-card-w: 24rem;
-    --work-gutter: max(2.5rem, (100% - 1400px) / 2 + 2.5rem);
-    column-gap: 1.25rem;
-  }
-}
-.work-slot {
-  display: flex;
-  scroll-snap-align: start;
-  animation: card-in 420ms var(--ease-out) calc(min(var(--i, 0), 5) * 60ms) backwards;
-}
-.work-item {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 0.75rem;
-}
-.work-cover {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--glass-border);
-}
-.work-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 700ms var(--ease-out);
-}
-.work-body {
-  display: block;
-  padding: 1.1rem 0.5rem 0.6rem;
-}
-.work-arrow {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--gc-cta-edge);
-  background: var(--glass-fill);
-  color: var(--text);
-  text-shadow: none;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    color 200ms ease;
-}
-.work-item:focus-visible .work-arrow {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--bg);
-}
-.work-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-start: 0.75rem;
-}
-.work-step {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border-radius: 50%;
-}
-.work-step:disabled {
-  cursor: default;
-  opacity: 0.4;
-  transform: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .work-item:hover .work-cover img {
-    transform: scale(1.03);
-  }
-  .work-item:hover .work-arrow {
-    border-color: var(--gold);
-    background: var(--gold);
-    color: var(--bg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .work-slot {
-    animation-name: card-fade;
-  }
-}
-
-/* The rooftop behind Work's glass cards (RooftopBackdrop.jsx). A shade
-   keeps the page's own text (title, lead) at AA over the brightest part of
-   the picture, and thins out where the cards sit so the lanterns and the
-   pyramids reach the glass. */
-.rooftop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--bg);
-}
-.rooftop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* The pyramids and the right lantern on a phone; the whole rooftop on a
-     wide screen. */
-  object-position: 80% 70%;
-}
-/* Wide screens would show the whole rooftop, Ahmed included, and a face
-   smeared behind glass reads as a mistake. Closing in on the pyramids, the
-   right lantern and the laptop keeps him out of frame; the slight blur hides
-   the enlargement. */
-@media (min-aspect-ratio: 1/1) {
-  .rooftop img {
-    filter: blur(2px);
-    transform: scale(1.7);
-    transform-origin: 88% 72%;
-  }
-}
-.rooftop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--rt-shade-top) 0%,
-    var(--rt-shade-top) 18%,
-    var(--rt-shade-mid) 48%,
-    var(--rt-shade-low) 100%
-  );
-}
-@media (prefers-reduced-motion: reduce) {
-  .scene-title {
-    animation-name: fade-in;
-  }
-  .scene-label {
-    transform: none;
   }
 }
