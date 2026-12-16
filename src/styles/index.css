@@ -1120,9 +1120,6 @@ html[dir='rtl'] .scene-hint-inner {
   .scene-label,
   .menu-button,
   .about-close,
-  .tea-close,
-  .tea-bubble,
-  .tea-pick-button,
   .filter-chip:not([aria-pressed='true']) {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
@@ -2485,5 +2482,17 @@ html[dir='rtl'] .tea-hint {
   }
   .tea-steam i {
     animation-name: tea-steam-still;
+  }
+}
+
+/* Reduce transparency: the X, the bubbles and the circles turn solid. It
+   comes after their own rules so it wins over them. */
+@media (prefers-reduced-transparency: reduce) {
+  .tea-close,
+  .tea-bubble,
+  .tea-pick-button {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
