@@ -6,13 +6,13 @@ import { test, expect } from '@playwright/test';
 //
 // The home is one interactive scene: Ahmed on a Cairo rooftop at night. Four
 // objects lead on: me -> About, laptop -> Work and phone -> Contact open glass
-// panels, and the tea glass opens the Build Your Design page. A fifth, the old
+// panels, and the tea glass lifts off the table into Build your design, where
+// the visitor makes their website's brief as a glass of tea. A fifth, the old
 // radio on the wall, plays the music. The glass menu in the top corner reaches
 // everything else.
 
 const PROJECT_COUNT = 11;
 const CHANNELS = ['WhatsApp', 'Email', 'Instagram', 'GitHub'];
-const TYPES = ['Portfolio', 'Clinic / Medical', 'E-commerce', 'Landing Page', 'Restaurant / Café', 'SaaS Dashboard'];
 
 const object = (page, id) => page.locator(`.scene-hit[data-obj="${id}"]`);
 
@@ -36,24 +36,28 @@ const workPanel = (page) => page.getByRole('dialog', { name: 'Selected work' });
 const contactPanel = (page) => page.getByRole('dialog', { name: "Let's talk" });
 const menuPanel = (page) => page.locator('dialog#site-menu');
 
+// The tea page. Its questions, in both languages, and the dialog's name.
+const TEA = {
+  en: {
+    name: 'Build your design',
+    questions: ['What are we building?', 'How big is it?', 'Pick your colors'],
+    ready: 'Your tea is ready',
+    send: 'Send my tea to Ahmed',
+  },
+  ar: {
+    name: 'اعمل تصميمك',
+    questions: ['هنعمل موقع لإيه؟', 'كام صفحة تقريباً؟', 'تحب ألوانه إيه؟'],
+    ready: 'شايك جاهز',
+    send: 'ابعت الشاي لأحمد',
+  },
+};
+const teaPage = (page, lang = 'en') => page.getByRole('dialog', { name: TEA[lang].name });
+
 function collectErrors(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   return errors;
-}
-
-// Waits for every finite animation on the page to end (the studio's first
-// step slides in, and overflows by a few pixels while it does).
-async function settle(page) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {}))
-    )
-  );
 }
 
 // The Web Animations the About turn runs. CSS animations (the glows, the
@@ -110,8 +114,9 @@ test.describe('page shell', () => {
       await expect(panel(page)).toBeHidden();
     }
     await object(page, 'tea').click();
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
     await page.goBack();
+    await expect(teaPage(page)).toBeHidden();
     await expect(object(page, 'tea')).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -378,12 +383,13 @@ test.describe('panels', () => {
     await expect(object(page, 'phone')).toBeFocused();
   });
 
-  test('the tea opens Build Your Design, and coming back hands focus to the tea', async ({ page }) => {
+  test('the tea opens Build your design, and coming back hands focus to the tea', async ({ page }) => {
     await page.goto('/');
     await object(page, 'tea').click();
     await expect(page).toHaveURL(/#\/build$/);
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
     await page.goBack();
+    await expect(teaPage(page)).toBeHidden();
     await expect(object(page, 'tea')).toBeFocused();
     await expect(page).not.toHaveURL(/#\/build/);
   });
@@ -653,7 +659,7 @@ test.describe('panels', () => {
 });
 
 test.describe('menu', () => {
-  test('opens from the corner, reaches every panel and the studio, and closes', async ({ page }) => {
+  test('opens from the corner, reaches every panel and the tea, and closes', async ({ page }) => {
     await page.goto('/');
     const button = page.getByRole('button', { name: 'Open menu' });
     await button.click();
@@ -679,12 +685,12 @@ test.describe('menu', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('the studio link opens Build Your Design', async ({ page }) => {
+  test('the menu link opens Build your design', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Open menu' }).click();
     await menuPanel(page).getByRole('link', { name: /Build your design/ }).click();
     await expect(page).toHaveURL(/#\/build$/);
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
   });
 });
 
@@ -739,8 +745,6 @@ test.describe('music', () => {
     await page.goto('/');
     const radio = object(page, 'radio');
     const label = radio.locator('.scene-label');
-    // On the rooftop the radio is the only music control.
-    await expect(page.locator('.music')).toHaveCount(0);
     if (!track) {
       await expect(radio).toHaveAccessibleName(RADIO.waiting.en);
       await expect(radio).toHaveAttribute('aria-disabled', 'true');
@@ -763,204 +767,186 @@ test.describe('music', () => {
     await expect(radio).toHaveAccessibleName(RADIO.off.en);
     await expect(page.locator('.scene-dial')).not.toHaveAttribute('data-on', '');
   });
-
-  test('the music carries on from the radio to the player on /build, and back', async ({ page, request }) => {
-    test.skip(!(await hasTrack(request)), 'Needs public/audio/ambient.mp3.');
-    await page.goto('/');
-    await object(page, 'radio').click();
-    await expect(object(page, 'radio')).toHaveAccessibleName(RADIO.on.en);
-    await object(page, 'tea').click();
-    const pause = page.getByRole('button', { name: 'Pause music' });
-    await expect(pause).toBeVisible();
-    await pause.click();
-    await expect(page.getByRole('button', { name: 'Play music' })).toBeVisible();
-    await page.goBack();
-    await expect(object(page, 'radio')).toHaveAccessibleName(RADIO.off.en);
-  });
-
-  test('on the Build Your Design page the player docks at the top and covers none of its controls', async ({
-    page,
-    request,
-  }) => {
-    const track = await hasTrack(request);
-    for (const lang of ['en', 'ar']) {
-      if (lang === 'ar') await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
-      for (const size of [
-        { width: 1440, height: 900 },
-        { width: 375, height: 812 },
-        { width: 812, height: 375 },
-      ]) {
-        await page.setViewportSize(size);
-        await page.goto('/#/build');
-        await expect(page.locator('.builder')).toBeVisible();
-        if (!track) {
-          // Nothing to play yet, so no player at all.
-          await expect(page.locator('.music')).toHaveCount(0);
-          continue;
-        }
-        const music = await page.locator('.music').boundingBox();
-        expect(music.y + music.height).toBeLessThan(size.height / 2);
-        const covered = await page.evaluate(
-          (m) =>
-            [...document.querySelectorAll('main a, main button, main input, main textarea')]
-              .filter((el) => el.getClientRects().length > 0)
-              .filter((el) => {
-                const r = el.getBoundingClientRect();
-                const w = Math.min(r.right, m.x + m.width) - Math.max(r.left, m.x);
-                const h = Math.min(r.bottom, m.y + m.height) - Math.max(r.top, m.y);
-                return w > 0.5 && h > 0.5;
-              })
-              .map((el) => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 40)),
-          music
-        );
-        expect(covered, `${lang} ${size.width}x${size.height}`).toEqual([]);
-      }
-    }
-  });
-
-  test('on /build the player never covers the menu button on a 320px phone, in either language', async ({
-    page,
-    request,
-  }) => {
-    test.skip(!(await hasTrack(request)), 'The player only shows once the track exists.');
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/#/build');
-    for (const lang of ['en', 'ar']) {
-      if (lang === 'ar') {
-        await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
-        await page.reload();
-      }
-      await expect(page.locator('.music')).toBeVisible();
-      await settle(page);
-      const music = await page.locator('.music').boundingBox();
-      const menu = await page.locator('.menu-button').boundingBox();
-      const apart = music.x >= menu.x + menu.width || menu.x >= music.x + music.width;
-      expect(apart, `player and menu overlap in ${lang}`).toBe(true);
-      await noOverflow(page);
-    }
-  });
 });
 
-// Swap window.open so the WhatsApp link is captured instead of followed.
-async function captureWindowOpen(page) {
-  await page.evaluate(() => {
-    window.open = (url) => {
-      window.__openedUrl = url;
-      return null;
-    };
-  });
+// The glass takes a few seconds with each answer (the hot water and the
+// spoon the longest).
+const BREW = { timeout: 15_000 };
+
+const teaRing = (page, lang = 'en') => teaPage(page, lang).locator('.tea-ring');
+
+// The bubbles drift round the glass, so a click skips Playwright's wait for a
+// target that holds still.
+const answer = (page, name, lang = 'en') =>
+  teaRing(page, lang).getByRole('button', { name, exact: true }).click({ force: true });
+
+// Answers the three questions, each once the glass is ready for it.
+async function makeTea(page, answers, lang = 'en') {
+  const { questions, ready } = TEA[lang];
+  for (const [i, name] of answers.entries()) {
+    await expect(teaPage(page, lang).getByRole('heading', { name: questions[i] })).toBeVisible(BREW);
+    await answer(page, name, lang);
+  }
+  await expect(teaPage(page, lang).getByRole('heading', { name: ready })).toBeVisible(BREW);
 }
 
-test.describe('build your design studio', () => {
-  test('five steps, edit from the summary, and every choice in the WhatsApp brief', async ({ page }) => {
-    await page.goto('/#/build');
-    await captureWindowOpen(page);
-    const next = page.getByRole('button', { name: 'Next', exact: true });
+async function onScreen(page, locator) {
+  const box = await locator.boundingBox();
+  const { width, height } = page.viewportSize();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(box.y + box.height).toBeLessThanOrEqual(height);
+}
 
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    // Step 1 moves on by itself once a type is picked.
-    await page.getByRole('button', { name: /Clinic \/ Medical/ }).click();
-    await expect(page.getByText('Step 2 of 5')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+test.describe('build your design (the tea)', () => {
+  test('the tea lifts off the table, three answers make it, and it goes to Ahmed on WhatsApp', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    await object(page, 'tea').click();
+    await expect(page).toHaveURL(/#\/build$/);
+    const tea = teaPage(page);
+    await expect(tea).toBeVisible();
+    // The rooftop stays behind the page, softened.
+    await expect(page.locator('section.scene')).toHaveAttribute('data-tea', '');
+    await expect(teaRing(page).getByRole('button')).toHaveCount(5);
 
-    await page.getByRole('button', { name: 'Luxury' }).click();
-    await page.getByRole('button', { name: 'Luxe Rosé' }).click();
-    await next.click();
-
-    await expect(page.getByText('Step 3 of 5')).toBeVisible();
-    // Three size cards replace the old page counter.
-    await expect(page.getByRole('button', { name: /^(Small|Medium|Large)/ })).toHaveCount(3);
-    await expect(page.getByRole('button', { name: 'Fewer pages' })).toHaveCount(0);
-    await page.getByRole('button', { name: /^Medium/ }).click();
-    await page.getByRole('button', { name: 'Rush (1-2 wks)' }).click();
-    await next.click();
-
-    await expect(page.getByText('Arabic + English', { exact: false }).first()).toBeVisible();
-    await page.getByRole('button', { name: /^Contact form/ }).click();
-    await page.getByRole('button', { name: /^Online booking/ }).click();
-    await next.click();
-
-    await expect(page.getByText('Step 5 of 5')).toBeVisible();
-    await page.getByLabel('Your name').fill('Mona Fathy');
-
-    // Tap a summary line, change it, and come straight back.
-    await page.getByRole('button', { name: /^Project .*Edit$/ }).click();
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    await page.getByRole('button', { name: /^SaaS Dashboard/ }).click();
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    await page.getByRole('button', { name: 'Back to summary' }).click();
-    await expect(page.getByText('Step 5 of 5')).toBeVisible();
-    await expect(page.getByLabel('Your name')).toHaveValue('Mona Fathy');
-
-    await page.getByRole('button', { name: 'Send brief on WhatsApp' }).click();
-    const url = decodeURIComponent(await page.evaluate(() => window.__openedUrl));
-    expect(url).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
-    for (const part of [
-      'SaaS Dashboard',
-      'Luxury',
-      'Luxe Rosé',
-      'Medium (4-6 pages)',
-      'Rush (1-2 wks)',
-      'Contact form',
-      'Online booking',
-      'Arabic + English',
-      'Mona Fathy',
+    await makeTea(page, ['Clinic', '4–6 pages', 'Black & Gold']);
+    // Every answer is a circle beside the glass.
+    for (const name of [
+      'Change the website type: Clinic',
+      'Change the size: 4–6 pages',
+      'Change the colors: Black & Gold',
     ]) {
-      expect(url).toContain(part);
+      await expect(tea.getByRole('button', { name })).toBeVisible();
+      await onScreen(page, tea.getByRole('button', { name }));
     }
-    expect(url).not.toContain('Clinic / Medical');
+    const send = tea.getByRole('link', { name: 'Send my tea to Ahmed' });
+    await expect(send).toBeFocused();
+    await expect(send).toHaveAttribute('target', '_blank');
+    await onScreen(page, send);
+    const brief = decodeURIComponent(await send.getAttribute('href'));
+    expect(brief).toMatch(/^https:\/\/wa\.me\/\d+\?text=Hi Ahmed/);
+    for (const line of ['Website: Clinic', 'Size: 4–6 pages', 'Colors: Black & Gold']) {
+      expect(brief).toContain(line);
+    }
+    await noOverflow(page);
+
+    // Escape takes the glass back to the table, and focus back to the tea.
+    await page.keyboard.press('Escape');
+    await expect(tea).toBeHidden();
+    await expect(object(page, 'tea')).toBeFocused();
+    await expect(page.locator('section.scene')).not.toHaveAttribute('data-tea', '');
+    expect(errors).toEqual([]);
   });
 
-  test('a shared link can pick the project type, and an unknown type picks nothing', async ({ page }) => {
+  test('a picked circle asks its question again, and the brief follows the new answer', async ({ page }) => {
+    await page.goto('/#/build');
+    await makeTea(page, ['Shop', '1 page', 'Navy & Silver']);
+    const tea = teaPage(page);
+    const size = tea.getByRole('button', { name: 'Change the size: 1 page' });
+    await size.click();
+    await expect(size).toHaveAttribute('aria-expanded', 'true');
+    await expect(tea.getByRole('heading', { name: 'How big is it?' })).toBeVisible();
+    await expect(tea.getByText('change the sugar')).toBeVisible();
+    await expect(teaRing(page).getByRole('button', { name: '1 page', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    // The WhatsApp button steps aside while a question is open.
+    await expect(tea.getByRole('link', { name: 'Send my tea to Ahmed' })).toBeHidden();
+
+    await answer(page, '7–10 pages');
+    await expect(tea.getByRole('heading', { name: 'Your tea is ready' })).toBeVisible(BREW);
+    await expect(tea.getByRole('button', { name: 'Change the size: 7–10 pages' })).toBeVisible();
+    const brief = decodeURIComponent(await tea.getByRole('link', { name: 'Send my tea to Ahmed' }).getAttribute('href'));
+    expect(brief).toContain('Size: 7–10 pages');
+    expect(brief).not.toContain('1 page');
+
+    // Tapping the circle being changed puts its question away.
+    const type = tea.getByRole('button', { name: 'Change the website type: Shop' });
+    await type.click();
+    await expect(type).toHaveAttribute('aria-expanded', 'true');
+    await type.click();
+    await expect(type).toHaveAttribute('aria-expanded', 'false');
+    await expect(tea.getByRole('heading', { name: 'Your tea is ready' })).toBeVisible();
+  });
+
+  test('a shared link can bring the website type, and an unknown one asks from the start', async ({ page }) => {
+    // The old studio's "ecommerce" is the shop.
     await page.goto('/#/build?type=ecommerce');
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    for (const name of TYPES) {
-      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
-        'aria-pressed',
-        String(name === 'E-commerce')
-      );
-    }
-    // The pick can still change, and a click moves on as usual.
-    await page.getByRole('button', { name: 'Portfolio', exact: true }).click();
-    await expect(page.getByText('Step 2 of 5')).toBeVisible();
+    const tea = teaPage(page);
+    await expect(tea.getByRole('button', { name: 'Change the website type: Shop' })).toBeVisible(BREW);
+    await expect(tea.getByRole('heading', { name: 'How big is it?' })).toBeVisible(BREW);
 
     await page.goto('/#/build?type=spaceship');
     await page.reload();
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
-    for (const name of TYPES) {
-      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'false');
-    }
+    await expect(tea.getByRole('heading', { name: 'What are we building?' })).toBeVisible();
+    await expect(teaRing(page).getByRole('button')).toHaveCount(5);
+    await expect(tea.locator('.tea-pick')).toHaveCount(0);
   });
 
-  test('the Arabic brief carries the choices in Arabic', async ({ page }) => {
+  test('closing mid-brew takes the glass back, and the answers are still there when it opens again', async ({ page }) => {
+    await page.goto('/');
+    await object(page, 'tea').click();
+    const tea = teaPage(page);
+    await expect(teaRing(page).getByRole('button')).toHaveCount(5);
+    await answer(page, 'Company');
+    await page.keyboard.press('Escape');
+    await expect(tea).toBeHidden();
+    await expect(object(page, 'tea')).toBeFocused();
+
+    await object(page, 'tea').click();
+    await expect(tea.getByRole('button', { name: 'Change the website type: Company' })).toBeVisible();
+    await expect(tea.getByRole('heading', { name: 'How big is it?' })).toBeVisible(BREW);
+  });
+
+  test('the keyboard makes the tea: each new question puts focus on its first answer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A keyboard concern.');
+    await page.goto('/');
+    await object(page, 'tea').focus();
+    await page.keyboard.press('Enter');
+    const first = teaRing(page).getByRole('button').first();
+    await expect(first).toHaveText('Portfolio');
+    await expect(first).toBeFocused(BREW);
+    await page.keyboard.press('Enter');
+    await expect(first).toHaveText('1 page', BREW);
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(first).toHaveText('Black & White', BREW);
+    await page.keyboard.press('Enter');
+    await expect(teaPage(page).getByRole('link', { name: 'Send my tea to Ahmed' })).toBeFocused(BREW);
+  });
+
+  test('in Arabic the tea asks, answers and writes the brief in Arabic, from the right', async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem('ab-lang', 'ar'));
     await page.goto('/#/build');
-    await captureWindowOpen(page);
-    await page.getByRole('button', { name: /عيادة/ }).click();
-    await expect(page.getByText('خطوة 2 من 5')).toBeVisible();
-    await page.getByRole('button', { name: 'فخامة' }).click();
-    const next = page.getByRole('button', { name: 'التالي', exact: true });
-    await next.click();
-    await page.getByRole('button', { name: /^متوسط/ }).click();
-    await next.click();
-    await page.getByRole('button', { name: /^حجز أونلاين/ }).click();
-    await next.click();
-    await page.getByRole('button', { name: 'ابعت الطلب على واتساب' }).click();
-    const url = decodeURIComponent(await page.evaluate(() => window.__openedUrl));
-    for (const part of ['عيادة / طبّي', 'فخامة', 'متوسط (4-6 صفحات)', 'حجز أونلاين']) {
-      expect(url).toContain(part);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await makeTea(page, ['عيادة', '2-3 صفحات', 'كريمي وبني'], 'ar');
+    const tea = teaPage(page, 'ar');
+    const send = tea.getByRole('link', { name: TEA.ar.send });
+    const brief = decodeURIComponent(await send.getAttribute('href'));
+    for (const line of ['أهلاً يا أحمد', 'الموقع: عيادة', 'الحجم: 2-3 صفحات', 'الألوان: كريمي وبني']) {
+      expect(brief).toContain(line);
     }
+    // The first answer's circle is on the side Arabic starts from.
+    const type = await tea.getByRole('button', { name: 'غيّر نوع الموقع: عيادة' }).boundingBox();
+    expect(type.x + type.width / 2).toBeGreaterThan(page.viewportSize().width / 2);
+    await onScreen(page, send);
+    await noOverflow(page);
   });
 
-  test('on phones the preview opens from the dock as a sheet and closes', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The dock and sheet are phone-only.');
-    await page.goto('/#/build');
-    const sheet = page.locator('dialog.builder-sheet');
-    await expect(sheet).not.toBeVisible();
-    await page.getByRole('button', { name: /Show preview/ }).click();
-    await expect(sheet).toBeVisible();
-    await expect(sheet.locator('.pv')).toBeVisible();
-    await page.getByRole('button', { name: 'Close preview' }).click();
-    await expect(sheet).not.toBeVisible();
+  test('with reduced motion the glass fades in where it stands, and the tea is still made', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await object(page, 'tea').click();
+    const tea = teaPage(page);
+    await expect(tea).toBeVisible();
+    // Nothing travels: the glass makes no trip and the camera does not push in.
+    expect(await page.evaluate(() => document.querySelector('.tea-lift').getAnimations().length)).toBe(0);
+    expect(await page.evaluate(() => document.querySelector('.scene').style.getPropertyValue('--tea-push'))).toBe('1');
+    await makeTea(page, ['Restaurant', '1 page', 'Olive & Beige']);
+    await expect(tea.getByRole('link', { name: 'Send my tea to Ahmed' })).toBeVisible();
   });
 });
