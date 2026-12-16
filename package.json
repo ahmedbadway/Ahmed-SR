@@ -14,6 +14,7 @@
     "test:e2e:debug": "playwright test --debug",
     "images:optimize": "node scripts/optimizeImages.mjs",
     "images:hero": "node scripts/BuildHeroImages.mjs",
+    "images:tea": "node scripts/BuildTeaImages.mjs",
     "build:spa": "vite build"
   },
   "dependencies": {

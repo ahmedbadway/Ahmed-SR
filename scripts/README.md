@@ -59,3 +59,39 @@ The radio on the wall corner is not in the original artwork: it was painted
 into `hero-scene` with an AI image edit (Higgsfield, Seedream 5.5) on
 2026-12-13. A fresh export of the original scene will not have it, so paint it
 in again on the new export and cut `hero-radio.png` from that same canvas.
+
+# Tea glass (the Build page)
+
+The tea page (`#/build`, `src/components/tea/`) shows one glass in five
+states, all generated on 2026-12-16 (Higgsfield, Nano Banana) as edits of one
+another, so the glass is the same in every picture: `glass-empty`,
+`glass-tea` (dry tea), `glass-sugar`, `glass-mint` and `glass-full` (the
+finished tea), plus a loose `sugar-cube` and `spoon`. They live in
+`public/tea/` as WebP with transparency, 565x555 for the glass. In
+`glass-full` the leaves at the bottom of the tea came out looking like
+letters, so that spot was softened by hand: check a new picture for anything
+that reads as text (the site's words are in code, never in a picture).
+
+To replace one, drop a PNG with the same name into `public/tea/` (same size,
+the glass in exactly the same place, transparent background), then run:
+
+```bash
+npm run images:tea
+```
+
+The script converts every PNG it finds to WebP and deletes the PNG. The glass
+pictures were generated with the handle on the right and are mirrored so the
+handle is on the left, like the glass on the rooftop; a new picture that
+already has its handle on the left needs `MIRROR = false` in
+`scripts/BuildTeaImages.mjs`. Every position in `src/data/TeaGeometry.js` is
+a fraction of these pictures.
+
+The same script also cuts the tea glass out of the rooftop scene
+(`public/tea/hero-glass.webp`, the glass that lifts off the table when the
+page opens) and paints the table under it without the glass
+(`public/tea/hero-table.webp`), and records where both sit on the scene in
+`src/data/TeaImages.json`. Run it again after `npm run images:hero`, so they
+match a new scene.
+
+Optional sounds: `public/audio/tea/leaves.mp3`, `cube.mp3`, `pour.mp3` and
+`clink.mp3`. Each one plays only if it is there when the site is built.
