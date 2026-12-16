@@ -128,7 +128,7 @@ export default function WorkPanel({ open }) {
       variant="full"
       zoom
       cardClassName="work-card"
-      backdrop={<RooftopBackdrop variant="work" />}
+      backdrop={<RooftopBackdrop />}
     >
       <div className="work-bar">
         <div className="shell flex items-center">

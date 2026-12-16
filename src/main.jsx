@@ -23,18 +23,18 @@ const app = (
   </React.StrictMode>
 );
 
-// The HTML ships prerendered (scripts/prerender.mjs) for the English home
-// route, so first paint does not wait for JavaScript. Hydrate when the
-// visitor will see exactly that markup; otherwise (Arabic, or a deep link to
-// #/build) render fresh so React never patches a mismatched tree.
+// The HTML ships prerendered (scripts/prerender.mjs): the English rooftop
+// with every panel closed, so first paint does not wait for JavaScript. Every
+// route is that page with a panel opened over it, so hydrate whenever the
+// visitor will see English; Arabic renders fresh so React never patches a
+// mismatched tree.
 let storedLang = null;
 try {
   storedLang = window.localStorage.getItem('ab-lang');
 } catch {
   /* storage disabled */
 }
-const onHome = !window.location.hash.replace(/^#/, '').startsWith('/build');
-const canHydrate = container.hasChildNodes() && onHome && storedLang !== 'ar';
+const canHydrate = container.hasChildNodes() && storedLang !== 'ar';
 
 if (canHydrate) {
   hydrateRoot(container, app);

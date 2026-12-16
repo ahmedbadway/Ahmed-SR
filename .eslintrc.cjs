@@ -2,8 +2,8 @@ module.exports = {
   root: true,
   ignorePatterns: ['dist', 'node_modules', 'skills'],
   env: { browser: true, es2021: true },
-  // Build-time constant from vite.config.js (define).
-  globals: { __HAS_AMBIENT__: 'readonly' },
+  // Build-time constants from vite.config.js (define).
+  globals: { __HAS_AMBIENT__: 'readonly', __TEA_SOUNDS__: 'readonly' },
   extends: [
     'eslint:recommended',
     'plugin:react/recommended',

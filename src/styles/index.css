@@ -26,7 +26,7 @@
    Cairo, one champagne-gold accent, frosted glass for every panel.
    ============================================================ */
 :root {
-  --bg: oklch(0.15 0.008 265);          /* deep cool off-black (build page) */
+  --bg: oklch(0.15 0.008 265);          /* deep cool off-black (page background) */
   --surface: oklch(0.198 0.010 265);    /* lifted surface */
   --surface-2: oklch(0.242 0.013 265);  /* hover / nested surface */
 
@@ -72,7 +72,6 @@
   --rt-shade-top: oklch(0.15 0.03 262 / 0.9);  /* rooftop behind Work: under the title */
   --rt-shade-mid: oklch(0.15 0.03 262 / 0.6);  /* where the cards start */
   --rt-shade-low: oklch(0.13 0.03 262 / 0.5);
-  --rt-shade-build: oklch(0.14 0.03 262 / 0.8); /* rooftop behind Build */
   --glass-solid: oklch(0.23 0.03 259);   /* prefers-reduced-transparency */
   --glass-border: oklch(0.92 0.02 250 / 0.15);
   --glass-border-strong: oklch(0.92 0.02 250 / 0.28);
@@ -81,7 +80,7 @@
   --glass-fill-hover: oklch(1 0 0 / 0.12);
   --glass-float: oklch(0.24 0.03 258 / 0.55); /* buttons floating on the sky */
 
-  /* Glass cards (Work, Build): clear panes over the rooftop picture, after
+  /* Glass cards (Work): clear panes over the rooftop picture, after
      the Vitra pricing cards Ahmed picked. The base tint keeps text AA over
      the brightest part of the picture behind them (the lantern, the lit
      laptop screen). */
@@ -117,6 +116,32 @@
   --wall-glow: oklch(0.8 0.14 75 / 0.6);
   --wall-glow-soft: oklch(0.8 0.14 75 / 0.4);
   --wall-glow-core: oklch(0.85 0.12 80);
+
+  /* The tea page (components/tea). The rooftop behind it is softened by
+     a filter (TeaLift.js); the shade darkens it most behind the glass and at
+     the edges, where the question and the buttons are. */
+  --tea-shade-mid: oklch(0.156 0.017 273 / 0.38);
+  --tea-shade-near: oklch(0.156 0.017 273 / 0.12);
+  --tea-shade-far: oklch(0.147 0.018 272 / 0.62);
+  --tea-glow: oklch(0.781 0.121 71 / 0.22);       /* warm light behind the glass */
+  --tea-glass-shadow: oklch(0.12 0.02 265 / 0.55);
+  --tea-leaf: oklch(0.371 0.062 51);              /* dry tea */
+  --tea-leaf-dark: oklch(0.286 0.042 50);
+  --tea-water: oklch(0.976 0.021 79 / 0.55);      /* the hot water's stream */
+  --tea-water-low: oklch(0.953 0.036 71 / 0.35);
+  --tea-ripple: oklch(0.938 0.048 72 / 0.6);
+  --tea-steam: oklch(0.986 0.014 85 / 0.16);
+  --tea-sugar: oklch(0.95 0.014 85);              /* the cubes on a size answer */
+  --tea-send-glow: color-mix(in oklch, var(--gold) 25%, transparent);
+  /* Glass bubbles: lit from the upper left, a bright rim, a soft drop. */
+  --bubble-hi: oklch(1 0 0 / 0.3);
+  --bubble-mid: oklch(1 0 0 / 0.07);
+  --bubble-lo: oklch(1 0 0 / 0.02);
+  --bubble-edge: oklch(1 0 0 / 0.38);
+  --bubble-rim: oklch(1 0 0 / 0.55);
+  --bubble-inner: oklch(1 0 0 / 0.05);
+  --bubble-drop: oklch(0.1 0.02 265 / 0.4);
+  --duo-ring: oklch(1 0 0 / 0.35);                /* around a style's two colours */
 
   --live: oklch(0.8 0.15 152);           /* "available for work" dot */
 
@@ -226,9 +251,6 @@ html.pre-ar #root {
   from {
     opacity: 0;
   }
-}
-.fade-rise {
-  animation: fade-rise 700ms var(--ease-out) both;
 }
 
 /* ============================================================
@@ -1098,11 +1120,10 @@ html[dir='rtl'] .scene-hint-inner {
   .scene-label,
   .menu-button,
   .about-close,
-  .filter-chip:not([aria-pressed='true']),
-  .glass-swatch,
-  .glass-field,
-  .builder-dock,
-  .builder-sheet {
+  .tea-close,
+  .tea-bubble,
+  .tea-pick-button,
+  .filter-chip:not([aria-pressed='true']) {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1458,8 +1479,10 @@ html[dir='rtl'] .about-back:hover svg {
 
 /* Floats on the sky like the menu button it stands in for. Top right in
    both languages, physical like the menu button: the corners are picked
-   against the artwork, and the title owns the upper left. */
-.about-close {
+   against the artwork, and the title owns the upper left. The tea page's X
+   is the same. */
+.about-close,
+.tea-close {
   position: absolute;
   z-index: 3;
   top: max(1rem, env(safe-area-inset-top));
@@ -1515,7 +1538,8 @@ html[dir='rtl'] .about-word > span {
 .site-header {
   transition: opacity 300ms var(--ease-out);
 }
-html:has(.about[open]) .site-header {
+html:has(.about[open]) .site-header,
+html:has(.tea[open]) .site-header {
   opacity: 0;
 }
 
@@ -1525,7 +1549,551 @@ html:has(.about[open]) .site-header {
   }
 }
 
-/* Glass cards (Work, Build): a web approximation of frosted glass
+/* ============================================================
+   Tea page (components/tea, #/build): the tea glass lifts off the table
+   and the visitor makes their website's brief in it, one question at a
+   time. A native modal <dialog>, transparent and full screen, over the
+   rooftop, which softens into its background (.scene[data-tea]; the blur,
+   the dim and the push come from utils/TeaLift.js). Everything is placed
+   in px by teaLayout (data/TeaGeometry.js): physically, like the scene,
+   because the glass never mirrors; teaLayout itself moves the circles to
+   the other side for Arabic.
+   ============================================================ */
+.tea {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+.tea::backdrop {
+  background: transparent;
+}
+
+/* The rooftop behind the page, at rest: softer, dimmer, a little closer. */
+.scene[data-tea] {
+  filter: blur(var(--tea-blur)) brightness(var(--tea-dim));
+  transform: scale(var(--tea-push));
+  transform-origin: var(--tea-origin, 50% 50%);
+}
+/* The glass is off the table: the table shows without it, and its halo goes
+   with it. Its box comes from SceneGeometry.js (TEA_TABLE). */
+.scene-table {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.scene[data-tea] .scene-table {
+  visibility: visible;
+}
+.scene[data-tea] .scene-glow[data-obj='tea'] {
+  visibility: hidden;
+}
+/* Anything still moving on the rooftop would be blurred again every frame. */
+.scene[data-tea] .scene-dial span {
+  animation-play-state: paused;
+}
+
+.tea-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    var(--tea-shade-mid),
+    var(--tea-shade-near) 42%,
+    var(--tea-shade-far)
+  );
+}
+/* The glass painted on the rooftop, placed and moved by TeaLift.js. */
+.tea-hero-glass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* --- the glass (TeaGlass.jsx, TeaBrew.js) --- */
+.tea-lift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tea-glass {
+  position: absolute;
+  left: var(--glass-x);
+  top: var(--glass-y);
+  width: var(--glass-w);
+  height: var(--glass-h);
+}
+.tea-glow {
+  position: absolute;
+  left: 49.6%;
+  top: 54.5%;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tea-glow), transparent 62%);
+  animation: tea-glow 2.6s ease-in-out infinite alternate;
+}
+@keyframes tea-glow {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* One picture per level, cross-faded inside their own group. Each adds its
+   light (plus-lighter), so two pictures halfway through a fade still make
+   one whole glass, never a dimmer one. The finished tea lies on top as it
+   is: it rises over the mint rather than fading in. */
+.tea-pictures {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  filter: drop-shadow(0 calc(var(--glass-w) * 0.025) calc(var(--glass-w) * 0.032) var(--tea-glass-shadow));
+}
+.tea-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.tea-picture[data-level='full'] {
+  mix-blend-mode: normal;
+}
+.tea-glass[data-level='empty'] .tea-picture[data-level='empty'],
+.tea-glass[data-level='tea'] .tea-picture[data-level='tea'],
+.tea-glass[data-level='sugar'] .tea-picture[data-level='sugar'],
+.tea-glass[data-level='mint'] .tea-picture[data-level='mint'],
+.tea-glass[data-level='full'] .tea-picture[data-level='full'] {
+  opacity: 1;
+}
+
+/* Steam over a finished tea: three soft wisps that rise and thin out. */
+.tea-steam {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.tea-glass[data-level='full'] .tea-steam {
+  opacity: 1;
+}
+.tea-steam i {
+  position: absolute;
+  top: -10%;
+  width: 3.4%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--tea-steam), transparent 70%);
+  filter: blur(calc(var(--glass-w) * 0.015));
+  animation: tea-steam 2.6s ease-out infinite;
+}
+.tea-steam i:nth-child(1) {
+  left: 42.9%;
+}
+.tea-steam i:nth-child(2) {
+  left: 47.9%;
+  animation-delay: -0.9s;
+}
+.tea-steam i:nth-child(3) {
+  left: 52.3%;
+  animation-delay: -1.7s;
+}
+@keyframes tea-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(17%) scaleX(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60%) scaleX(1.4);
+  }
+}
+@keyframes tea-steam-still {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* What falls into the glass. Each piece is placed by its own animation. */
+.tea-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tea-leaf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 40%;
+  background: var(--tea-leaf);
+}
+.tea-leaf[data-dark] {
+  background: var(--tea-leaf-dark);
+}
+.tea-cube {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  user-select: none;
+}
+.tea-stream {
+  position: absolute;
+  width: max(3px, 0.9%);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  border-radius: 3px;
+  background: linear-gradient(transparent, var(--tea-water) 25%, var(--tea-water-low));
+}
+.tea-ripple {
+  position: absolute;
+  width: 26.5%;
+  height: 4%;
+  border: 1.5px solid var(--tea-ripple);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* The spoon, twice: as it is above the tea, and tinted and faded below its
+   surface, as if seen through the tea. */
+.tea-spoon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tea-spoon[data-part='above'] {
+  clip-path: inset(-100% -50% calc(100% - var(--tea-surface)) -50%);
+}
+.tea-spoon[data-part='under'] {
+  clip-path: inset(var(--tea-surface) -50% 0 -50%);
+  opacity: 0.5;
+  filter: sepia(1) saturate(2.2) hue-rotate(-18deg) brightness(0.62);
+}
+.tea-spoon img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  user-select: none;
+}
+
+/* --- the question --- */
+.tea-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(calc(env(safe-area-inset-top) + 0.75rem), 2.25rem);
+  padding-inline: 3.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+.tea-title {
+  margin: 0;
+  font-size: clamp(1.375rem, calc(1rem + 1.1vw), 1.875rem);
+  font-weight: 650;
+  font-stretch: 100%;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--sky-text);
+  text-shadow: 0 2px 24px var(--sky-text-shade-soft);
+}
+/* Focused only by the page itself, so a screen reader reads the question;
+   it is not something to press. */
+.tea-title:focus {
+  outline: none;
+}
+html[dir='rtl'] .tea-title {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.tea-sub {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--sky-text-muted);
+}
+html[dir='rtl'] .tea-sub {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+.tea-head-line {
+  display: block;
+  animation: tea-head-in 450ms var(--ease-out) backwards;
+}
+@keyframes tea-head-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* --- the answers: glass bubbles (TeaRing.jsx) and picked circles (TeaPicks.jsx) --- */
+.tea-ring,
+.tea-picks {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.tea-orbit {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tea-bubble,
+.tea-pick-button {
+  border: 1px solid var(--bubble-edge);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 26%,
+    var(--bubble-hi),
+    var(--bubble-mid) 38%,
+    var(--bubble-lo) 70%
+  );
+  box-shadow:
+    inset 0 1px 1px var(--bubble-rim),
+    inset 0 -10px 18px var(--bubble-inner),
+    0 10px 28px var(--bubble-drop);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.tea-bubble {
+  display: flex;
+  width: var(--chip);
+  height: var(--chip);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 0.375rem;
+  font-size: clamp(11px, calc(var(--chip) * 0.15), 14px);
+  font-weight: 550;
+  line-height: 1.1;
+  text-align: center;
+}
+html[dir='rtl'] .tea-bubble {
+  font-size: clamp(12px, calc(var(--chip) * 0.16), 15px);
+  line-height: 1.25;
+}
+.tea-bubble-label {
+  display: block;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.tea-bubble[aria-pressed='true'],
+.tea-pick-button[aria-expanded='true'] {
+  border-color: var(--gold);
+}
+.tea-bubble[aria-disabled='true'] {
+  cursor: default;
+}
+.tea-pick-button[aria-disabled='true'] {
+  cursor: progress;
+}
+.tea-bubble:not([aria-disabled='true']):active,
+.tea-pick-button:not([aria-disabled='true']):active {
+  transform: scale(0.95);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tea-bubble:not([aria-disabled='true']):hover {
+    border-color: var(--gold);
+    transform: scale(1.04);
+  }
+  .tea-pick-button:not([aria-disabled='true']):hover {
+    border-color: var(--gold);
+  }
+}
+
+/* The mark on an answer (TeaMark.jsx): an icon, sugar cubes, or two colours. */
+.tea-mark {
+  display: block;
+  flex: none;
+}
+.tea-cubes {
+  display: flex;
+  gap: 0.14em;
+  margin-bottom: 0.1em;
+}
+.tea-cubes i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 0.11em;
+  background: var(--tea-sugar);
+}
+.tea-duo {
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--duo-a) 50%, var(--duo-b) 50%);
+  box-shadow: 0 0 0 1px var(--duo-ring);
+}
+
+/* A picked circle arrives once its bubble has reached the glass; a changed
+   answer once its bubble is back in the circle. */
+.tea-pick {
+  position: absolute;
+  translate: -50% -50%;
+  animation: tea-pick-in 500ms var(--ease-out) 550ms backwards;
+}
+@keyframes tea-pick-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+.tea-pick-button {
+  display: grid;
+  width: var(--pick);
+  height: var(--pick);
+  place-items: center;
+  font-size: 0.8125rem;
+}
+.tea-pick-mark {
+  display: grid;
+  place-items: center;
+}
+.tea-pick-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sky-text);
+  text-shadow: 0 1px 10px var(--sky-text-shade);
+}
+.tea-pick-mark,
+.tea-pick-label {
+  animation: fade-in 300ms ease 450ms backwards;
+}
+
+/* --- the finished tea: the hint and the WhatsApp button --- */
+.tea-hint {
+  position: absolute;
+  margin: 0;
+  width: max-content;
+  translate: -50% -100%;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--sky-text-muted);
+  pointer-events: none;
+}
+html[dir='rtl'] .tea-hint {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+.tea-send {
+  position: absolute;
+  height: 3.375rem;
+  padding-inline: 1.75rem;
+  translate: -50% -50%;
+  font-size: 1rem;
+  box-shadow: 0 10px 30px var(--tea-send-glow);
+}
+/* A phone on its side: the button sits beside the glass (TeaGeometry.js),
+   a little smaller to fit there. */
+@media (max-height: 479.98px) {
+  .tea-send {
+    height: 3rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+  }
+}
+/* Hidden ones are out of reach too (visibility), but only once they have
+   faded out; on the way back they can take focus at once. */
+.tea-hint,
+.tea-send {
+  transition:
+    opacity 400ms ease,
+    translate 400ms var(--ease-out),
+    visibility 0s,
+    transform 160ms var(--ease-out),
+    background-color 200ms ease;
+}
+.tea-hint[data-away],
+.tea-send[data-away] {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 400ms, 0s, 0s;
+}
+.tea-send[data-away] {
+  translate: -50% calc(-50% + 12px);
+}
+
+/* While the glass is on its way the page around it waits. */
+.tea-head,
+.tea-picks {
+  transition:
+    opacity 400ms ease,
+    visibility 0s;
+}
+.tea:not([data-landed]) :is(.tea-head, .tea-picks, .tea-hint, .tea-send) {
+  opacity: 0;
+}
+/* The question stays in reach: the page focuses it on the way in. */
+.tea:not([data-landed]) .tea-picks {
+  visibility: hidden;
+  transition-delay: 0s, 400ms;
+}
+.tea:not([data-landed]) :is(.tea-hint, .tea-send) {
+  visibility: hidden;
+  transition-delay: 0s, 0s, 400ms, 0s, 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tea-pick,
+  .tea-head-line {
+    animation-name: fade-in;
+  }
+  .tea-send[data-away] {
+    translate: -50% -50%;
+  }
+  .tea-bubble:not([aria-disabled='true']):active,
+  .tea-pick-button:not([aria-disabled='true']):active,
+  .tea-bubble:not([aria-disabled='true']):hover {
+    transform: none;
+  }
+  .tea-steam i {
+    animation-name: tea-steam-still;
+  }
+}
+
+/* Glass cards (Work): a web approximation of frosted glass
    (backdrop-filter, layered edges, a still sheen), after the Vitra pricing
    cards. */
 @property --gc-rim-angle {
@@ -1534,8 +2102,9 @@ html:has(.about[open]) .site-header {
   initial-value: 0deg;
 }
 
-/* The glass itself, shared by every card on the site (Work, Build): a translucent fill, a blurred backdrop, light from the upper left
-   like the lanterns (a bright inner edge there, a dim one opposite, a soft
+/* The glass itself, shared by every card on the site (Work): a
+   translucent fill, a blurred backdrop, light from the upper left like the
+   lanterns (a bright inner edge there, a dim one opposite, a soft
    glow under the top edge). No drop shadow: the edge and the blur already
    lift the pane off the picture. The layers inside (rim, sheen, glare) come
    from GlassLayers.jsx; the lean toward the mouse from useGlassTilt.js. */
@@ -1868,10 +2437,10 @@ html:has(.about[open]) .site-header {
   }
 }
 
-/* The rooftop behind a page of glass cards (RooftopBackdrop.jsx). A shade
-   keeps the page's own text (title, lead, questions) at AA over the
-   brightest part of the picture, and thins out where the cards sit so the
-   lanterns and the pyramids reach the glass. */
+/* The rooftop behind Work's glass cards (RooftopBackdrop.jsx). A shade
+   keeps the page's own text (title, lead) at AA over the brightest part of
+   the picture, and thins out where the cards sit so the lanterns and the
+   pyramids reach the glass. */
 .rooftop {
   position: absolute;
   inset: 0;
@@ -1910,596 +2479,11 @@ html:has(.about[open]) .site-header {
     var(--rt-shade-low) 100%
   );
 }
-/* Build: a page of text and controls, so the picture stays further back,
-   pinned to the screen while the page scrolls over it. */
-.rooftop[data-variant='build'] {
-  position: fixed;
-  z-index: -1;
-}
-.rooftop[data-variant='build'] img {
-  filter: blur(3px);
-}
-.rooftop[data-variant='build']::after {
-  background: var(--rt-shade-build);
-}
-
-/* Music player on the Build Your Design page (on the rooftop the radio is the
-   control). The bottom edge belongs to the page's own controls, so it docks
-   top right, across from the menu button: physical for the same reason. */
-.music {
-  position: fixed;
-  z-index: var(--z-nav);
-  right: 1rem;
-  top: max(1rem, env(safe-area-inset-top));
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding-block: 0.3rem;
-  padding-inline: 0.3rem 1rem;
-  border-radius: 9999px;
-}
-.music-toggle {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--bg);
-  transition: transform 160ms var(--ease-out);
-}
-.music-toggle:active {
-  transform: scale(0.94);
-}
-.music-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.music-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-}
-.music-bars i {
-  width: 2px;
-  height: 100%;
-  border-radius: 1px;
-  background: var(--gold);
-  transform: scaleY(0.3);
-  transform-origin: bottom;
-}
-@keyframes music-bar {
-  to {
-    transform: scaleY(1);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .music-bars[data-on] i {
-    animation: music-bar 900ms ease-in-out infinite alternate;
-  }
-  .music-bars[data-on] i:nth-child(2) {
-    animation-delay: -300ms;
-  }
-  .music-bars[data-on] i:nth-child(3) {
-    animation-delay: -600ms;
-  }
-}
-.music-volume {
-  width: 4.5rem;
-  accent-color: var(--gold);
-}
-/* Phones: the player shares the top edge with the menu button, so it drops
-   the slider (phones have volume keys; iOS ignores audio.volume anyway). */
-@media (max-width: 520px) {
-  .music-volume {
-    display: none;
-  }
-}
-@media (max-width: 359px) {
-  .music {
-    gap: 0.45rem;
-    padding-inline-end: 0.8rem;
-  }
-  .music-label {
-    font-size: 0.8rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .fade-rise,
   .scene-title {
     animation-name: fade-in;
   }
   .scene-label {
     transform: none;
-  }
-}
-
-
-/* ============================================================
-   Build Your Design: step transitions, phone dock and preview sheet.
-   ============================================================ */
-/* Each step enters from the side the visitor is heading: --sdir is +1 for
-   Next and -1 for Back, --dir flips it under RTL. */
-.builder {
-  --dir: 1;
-  /* The page sits over the rooftop, so its secondary text runs a step
-     lighter, as it does on the glass panels: AA holds over the laptop glow. */
-  --text-muted: oklch(0.8 0.01 255);
-  --text-faint: oklch(0.74 0.012 255);
-}
-html[dir='rtl'] .builder {
-  --dir: -1;
-}
-.builder-step {
-  animation: builder-step-in 380ms var(--ease-out) both;
-}
-@keyframes builder-step-in {
-  from {
-    opacity: 0;
-    transform: translateX(calc(24px * var(--sdir, 1) * var(--dir)));
-  }
-}
-
-.builder-dock {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: var(--z-nav);
-  padding: 0.875rem 1.25rem calc(0.875rem + env(safe-area-inset-bottom));
-  background: linear-gradient(165deg, var(--glass-hi), var(--glass-lo));
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-block-start: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-sheen);
-}
-
-/* Build Your Design: glass. The page sits over the rooftop
-   (RooftopBackdrop), so its controls frost it like the cards elsewhere. */
-.glass-choice {
-  border-radius: 18px;
-  transition:
-    transform 160ms var(--ease-out),
-    border-color 200ms ease,
-    background-color 200ms ease;
-}
-.glass-choice:active {
-  transform: scale(0.98);
-}
-.glass-choice[aria-pressed='true'] {
-  border-color: var(--gold);
-  background:
-    linear-gradient(150deg, var(--gc-tint-hi), transparent 60%),
-    color-mix(in oklch, var(--gold) 16%, var(--gc-fill));
-}
-.glass-choice[aria-pressed='true'] .glass-rim {
-  opacity: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .glass-choice:not([aria-pressed='true']):hover {
-    border-color: var(--gold-line);
-  }
-}
-.glass-swatch {
-  padding: 0.375rem;
-  border-radius: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-float);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  transition:
-    border-color 200ms ease,
-    transform 160ms var(--ease-out);
-}
-.glass-swatch:active {
-  transform: scale(0.95);
-}
-.glass-swatch[aria-pressed='true'] {
-  border-color: var(--gold);
-}
-@media (hover: hover) and (pointer: fine) {
-  .glass-swatch:not([aria-pressed='true']):hover {
-    border-color: var(--gold-line);
-  }
-}
-.glass-field {
-  min-height: 3rem;
-  padding: 0.75rem 1rem;
-  border-radius: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-float);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: inset 0 1px 0 var(--glass-sheen);
-  font-size: 1rem;
-  color: var(--text);
-  transition: border-color 200ms ease;
-}
-.glass-field::placeholder {
-  color: var(--text-faint);
-}
-.glass-field:focus {
-  border-color: var(--gold);
-  outline: none;
-}
-.glass-list {
-  border-radius: 18px;
-}
-.glass-list > li + li {
-  border-block-start: 1px solid var(--glass-border);
-}
-/* The live preview mock, held in a pane of glass. */
-.glass-frame {
-  padding: 0.625rem;
-}
-.glass-frame .pv {
-  box-shadow: none;
-}
-
-/* Native modal dialog, docked to the bottom as a sheet. */
-.builder-sheet {
-  position: fixed;
-  inset: auto 0 0;
-  margin: 0;
-  width: 100%;
-  max-width: none;
-  max-height: 88dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
-  border: 0;
-  border-block-start: 1px solid var(--glass-border-strong);
-  border-radius: 24px 24px 0 0;
-  background: linear-gradient(165deg, var(--glass-hi), var(--glass-lo));
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: inset 0 1px 0 var(--glass-sheen);
-  color: var(--text);
-  transform: translateY(0);
-  transition:
-    transform 320ms var(--ease-out),
-    overlay 320ms allow-discrete,
-    display 320ms allow-discrete;
-}
-.builder-sheet:not([open]) {
-  transform: translateY(100%);
-}
-@starting-style {
-  .builder-sheet[open] {
-    transform: translateY(100%);
-  }
-}
-.builder-sheet::backdrop {
-  background: oklch(0.08 0.02 265 / 0.6);
-  transition:
-    opacity 320ms var(--ease-out),
-    overlay 320ms allow-discrete,
-    display 320ms allow-discrete;
-}
-.builder-sheet:not([open])::backdrop {
-  opacity: 0;
-}
-@starting-style {
-  .builder-sheet[open]::backdrop {
-    opacity: 0;
-  }
-}
-
-/* ============================================================
-   Live preview mock (.pv). The palette arrives as inline variables
-   (--pv-bg, --pv-alt, --pv-accent, --pv-ink); the vibe sets corners,
-   type and spacing. Sizes follow the mock's own width (container units).
-   ============================================================ */
-.pv {
-  --pv-r: 6px;
-  --pv-head: 'AB Sans', 'Reem Kufi Variable', system-ui, sans-serif;
-  --pv-weight: 500;
-  --pv-stretch: 100%;
-  --pv-track: -0.01em;
-  --pv-gap: 4.5cqi;
-  --pv-label-font: inherit;
-  /* Cards sit a step off the page, not in the full secondary color. */
-  --pv-card: color-mix(in oklch, var(--pv-alt) 32%, var(--pv-bg));
-  container-type: inline-size;
-  overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid var(--border-strong);
-  background: var(--pv-bg);
-  color: var(--pv-ink);
-  box-shadow: 0 30px 60px -30px var(--shadow-deep);
-  transition: background-color 300ms var(--ease-out);
-}
-.pv[data-vibe='luxury'] {
-  --pv-r: 2px;
-  --pv-head: ui-serif, Georgia, 'Reem Kufi Variable', serif;
-  --pv-weight: 400;
-  --pv-track: 0.06em;
-}
-.pv[data-vibe='bold'] {
-  --pv-r: 0px;
-  --pv-weight: 800;
-  --pv-stretch: 125%;
-  --pv-track: -0.02em;
-  --pv-gap: 3.5cqi;
-}
-.pv[data-vibe='soft'] {
-  --pv-r: 20px;
-  --pv-weight: 600;
-  --pv-gap: 5cqi;
-}
-.pv[data-vibe='editorial'] {
-  --pv-r: 0px;
-  --pv-head: ui-serif, Georgia, 'Reem Kufi Variable', serif;
-  --pv-weight: 500;
-  --pv-label-font: theme('fontFamily.mono');
-}
-/* Arabic: Reem Kufi for headlines, never tracked or set in Latin mono. */
-html[dir='rtl'] .pv {
-  --pv-head: 'Reem Kufi Variable', system-ui, sans-serif;
-  --pv-track: 0;
-  --pv-label-font: inherit;
-}
-
-.pv-chrome {
-  display: flex;
-  gap: 1.4cqi;
-  padding: 2.4cqi 3.5cqi;
-  background: color-mix(in oklch, var(--pv-ink) 8%, var(--pv-bg));
-  border-block-end: 1px solid color-mix(in oklch, var(--pv-ink) 12%, transparent);
-}
-.pv-chrome span {
-  width: 2cqi;
-  height: 2cqi;
-  border-radius: 50%;
-  background: color-mix(in oklch, var(--pv-ink) 25%, transparent);
-}
-.pv-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pv-gap);
-  min-height: 92cqi;
-  padding: 4cqi 5cqi 6cqi;
-  animation: pv-in 260ms var(--ease-out) both;
-}
-@keyframes pv-in {
-  from {
-    opacity: 0;
-  }
-}
-.pv-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3cqi;
-}
-.pv-brand {
-  font-family: var(--pv-head);
-  font-weight: var(--pv-weight);
-  font-stretch: var(--pv-stretch);
-  font-size: 3.4cqi;
-  letter-spacing: var(--pv-track);
-}
-.pv-links {
-  display: flex;
-  align-items: center;
-  gap: 2.4cqi;
-}
-.pv-links i {
-  display: block;
-  width: 6cqi;
-  height: 1cqi;
-  border-radius: 1cqi;
-  background: color-mix(in oklch, var(--pv-ink) 35%, transparent);
-}
-.pv-cart {
-  display: block;
-  width: 3.6cqi;
-  height: 3.6cqi;
-  border-radius: var(--pv-r);
-  background: var(--pv-accent);
-}
-.pv-line {
-  display: block;
-  width: var(--w, 100%);
-  height: 1.3cqi;
-  border-radius: 1cqi;
-  background: color-mix(in oklch, var(--pv-ink) 22%, transparent);
-}
-.pv-label {
-  font-family: var(--pv-label-font);
-  font-size: 2.4cqi;
-  letter-spacing: 0.08em;
-  color: var(--pv-accent);
-}
-html[dir='rtl'] .pv-label {
-  letter-spacing: 0;
-}
-.pv-h {
-  font-family: var(--pv-head);
-  font-weight: var(--pv-weight);
-  font-stretch: var(--pv-stretch);
-  font-size: 6.4cqi;
-  line-height: 1.08;
-  letter-spacing: var(--pv-track);
-  text-wrap: balance;
-}
-.pv-h-xl {
-  font-size: 9cqi;
-}
-html[dir='rtl'] .pv-h {
-  line-height: 1.35;
-}
-.pv-img {
-  display: block;
-  aspect-ratio: var(--ar, 4/3);
-  border-radius: var(--pv-r);
-  background:
-    linear-gradient(135deg, color-mix(in oklch, var(--pv-accent) 45%, transparent), transparent 70%),
-    var(--pv-alt);
-}
-.pv-grid-port {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2.4cqi;
-}
-.pv-span-2 {
-  grid-column: span 3;
-}
-.pv-split {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 4cqi;
-  align-items: center;
-}
-.pv-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 2.4cqi;
-}
-.pv-card {
-  padding: 3.4cqi;
-  border-radius: var(--pv-r);
-  background: var(--pv-card);
-  border: 1px solid color-mix(in oklch, var(--pv-ink) 10%, transparent);
-}
-.pv-doctor {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2cqi;
-}
-.pv-avatar {
-  width: 12cqi;
-  height: 12cqi;
-  border-radius: 50%;
-  background: var(--pv-accent);
-}
-.pv-row {
-  display: flex;
-  align-items: center;
-  gap: 2.4cqi;
-  padding: 2.4cqi 3cqi;
-  border-radius: var(--pv-r);
-  background: var(--pv-card);
-}
-.pv-dot {
-  flex: none;
-  width: 3cqi;
-  height: 3cqi;
-  border-radius: 50%;
-  background: var(--pv-accent);
-}
-.pv-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3cqi;
-}
-.pv-tag {
-  align-self: flex-start;
-  font-size: 2.6cqi;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--pv-accent);
-}
-.pv-btn {
-  align-self: flex-start;
-  padding: 1.8cqi 4cqi;
-  border-radius: var(--pv-r);
-  background: var(--pv-accent);
-  color: var(--pv-bg);
-  font-size: 2.8cqi;
-  font-weight: 600;
-}
-.pv[data-vibe='soft'] .pv-btn {
-  border-radius: 999px;
-}
-.pv-logos {
-  display: flex;
-  gap: 3cqi;
-  margin-block-start: auto;
-}
-.pv-logo-chip {
-  width: 12cqi;
-  height: 3cqi;
-  border-radius: 1cqi;
-  background: color-mix(in oklch, var(--pv-ink) 16%, transparent);
-}
-.pv-hero-img {
-  display: flex;
-  align-items: flex-end;
-  padding: 4cqi;
-}
-.pv-menu-row {
-  display: flex;
-  align-items: center;
-  gap: 2cqi;
-}
-.pv-menu-row .pv-line {
-  flex: none;
-}
-.pv-leader {
-  flex: 1;
-  border-block-end: 1px dotted color-mix(in oklch, var(--pv-ink) 35%, transparent);
-}
-.pv-menu-row .pv-tag {
-  align-self: center;
-}
-.pv-app {
-  display: grid;
-  grid-template-columns: 22cqi 1fr;
-  gap: 4cqi;
-}
-.pv-side {
-  display: flex;
-  flex-direction: column;
-  gap: 3cqi;
-  padding: 3cqi;
-  border-radius: var(--pv-r);
-  background: var(--pv-card);
-}
-.pv-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2cqi;
-}
-.pv-stats .pv-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.6cqi;
-  padding: 2.4cqi;
-}
-.pv-stat {
-  font-family: var(--pv-head);
-  font-weight: var(--pv-weight);
-  font-size: 4cqi;
-  font-variant-numeric: tabular-nums;
-}
-.pv-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.8cqi;
-  height: 24cqi;
-}
-.pv-bar {
-  flex: 1;
-  height: var(--h);
-  border-radius: min(var(--pv-r), 1.5cqi) min(var(--pv-r), 1.5cqi) 0 0;
-  background: var(--pv-accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .builder-step {
-    animation-name: builder-fade;
-  }
-  @keyframes builder-fade {
-    from {
-      opacity: 0;
-    }
-  }
-  .builder-sheet,
-  .builder-sheet::backdrop {
-    transition: none;
   }
 }

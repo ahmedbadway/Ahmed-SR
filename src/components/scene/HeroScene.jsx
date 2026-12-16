@@ -11,16 +11,18 @@ import {
   SCENE_WIDTH,
   SKY_JOIN,
   STAR_FADE,
+  TEA_TABLE,
   extraStyle,
   hitStyle,
   maskLayer,
   sceneLayer,
 } from '../../data/SceneGeometry.js';
-import { cameFrom, hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
+import { hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
 import { HAS_MUSIC, toggleMusic, useMusic } from '../../hooks/useMusic.js';
 import { prefersReducedMotion, useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { dismissHint } from '../../utils/Hint.js';
 import { WORDMARK } from '../Logo.jsx';
+import { warmTea } from '../tea/loadTea.js';
 import StarSky from './StarSky.jsx';
 
 const SCENE = sceneLayer('hero-scene');
@@ -57,11 +59,6 @@ function cameraFor(stage) {
   const dy = frame.top + frame.height / 2 - sy;
   return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${scale.toFixed(3)})`;
 }
-
-// The object used last. The tea opens a page rather than a panel, so the
-// scene unmounts behind it; when the visitor comes back from /build, focus
-// returns to the tea the way it returns to an object when its panel closes.
-let lastObject = null;
 
 export default function HeroScene({ route }) {
   const { t } = useLang();
@@ -111,11 +108,14 @@ export default function HeroScene({ route }) {
 
   // Mouse only: a tap opens a panel anyway. Keyboard focus only when it is
   // visible, so focus handed back to an object after a mouse close does not
-  // freeze the loop.
+  // freeze the loop. Going for the tea (a pointer over it, a finger on it, or
+  // focus) fetches the tea page before the tap lands.
   const onPointerOver = (event) => {
+    if (event.target.closest('.scene-hit[data-obj="tea"]')) warmTea();
     if (event.pointerType === 'mouse') setHovering(Boolean(event.target.closest('.scene-hit')));
   };
   const onFocus = (event) => {
+    if (event.target.closest('.scene-hit[data-obj="tea"]')) warmTea();
     setFocusing(Boolean(event.target.closest('.scene-hit')) && event.target.matches(':focus-visible'));
   };
 
@@ -123,13 +123,6 @@ export default function HeroScene({ route }) {
   useEffect(() => {
     if (panelOpen) dismissHint();
   }, [panelOpen]);
-
-  // Back from the Build Your Design page to the tea that opened it.
-  useEffect(() => {
-    if (route !== '/' || lastObject !== 'tea' || !cameFrom('/build')) return;
-    lastObject = null;
-    sectionRef.current?.querySelector('.scene-hit[data-obj="tea"]')?.focus({ preventScroll: true });
-  }, [route]);
 
   // Laptop zoom. A deep link to #/work opens with a fade only; so does
   // reduced motion.
@@ -170,7 +163,6 @@ export default function HeroScene({ route }) {
 
   const onObject = (event) => {
     setOpener(event.currentTarget);
-    lastObject = event.currentTarget.dataset.obj;
     dismissHint();
   };
 
@@ -224,6 +216,21 @@ export default function HeroScene({ route }) {
           // lowercase attribute passes straight through to the HTML.
           // eslint-disable-next-line react/no-unknown-property
           fetchpriority="high"
+        />
+        {/* The table without the tea glass, shown while the glass is off it
+            on the tea page (.scene[data-tea], set by utils/TeaLift.js). */}
+        <img
+          className="scene-table"
+          src={TEA_TABLE.src}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          style={{
+            left: `${TEA_TABLE.x}%`,
+            top: `${TEA_TABLE.y}%`,
+            width: `${TEA_TABLE.w}%`,
+            height: `${TEA_TABLE.h}%`,
+          }}
         />
         <span className="scene-join" aria-hidden="true" />
         <StarSky paused={panelOpen} reduceMotion={reduceMotion} titleRef={titleRef} stageRef={stageRef} />
