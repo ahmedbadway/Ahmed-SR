@@ -2,10 +2,16 @@ import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The music player only plays once the track exists; until then it shows a
-// waiting state with no <audio>, so a missing file costs no request and no
-// console error. Add public/audio/ambient.mp3 and rebuild.
+// The radio only plays once the track exists; until then it shows a waiting
+// state with no <audio>, so a missing file costs no request and no console
+// error. Add public/audio/ambient.mp3 and rebuild.
 const HAS_AMBIENT = existsSync(new URL('./public/audio/ambient.mp3', import.meta.url));
+
+// The tea page's sounds (utils/TeaSounds.js), the same way: only the files
+// that are in public/audio/tea/ at build time are ever requested.
+const TEA_SOUNDS = ['leaves', 'cube', 'pour', 'clink'].filter((name) =>
+  existsSync(new URL(`./public/audio/tea/${name}.mp3`, import.meta.url))
+);
 
 // GitHub Pages serves this project under /Ahmed-SR/ (the repo name).
 // base must match the repo path so asset URLs resolve in production.
@@ -14,6 +20,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   define: {
     __HAS_AMBIENT__: JSON.stringify(HAS_AMBIENT),
+    __TEA_SOUNDS__: JSON.stringify(TEA_SOUNDS),
   },
   build: {
     outDir: isSsrBuild ? 'dist-ssr' : 'dist',

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-// The site's one ambient track, shared by the radio on the rooftop and the
-// small player on the Build Your Design page, so the music carries on from
-// one to the other. The track is public/audio/ambient.mp3, and
+// The site's one ambient track, played and stopped by the radio on the
+// rooftop. It lives outside the scene, so it carries on under every panel
+// and the tea page. The track is public/audio/ambient.mp3, and
 // __HAS_AMBIENT__ (vite.config.js) says whether it existed at build time.
 // Until it does, nothing here ever loads or plays, so the missing file costs
 // no request and no console error.
@@ -62,8 +62,10 @@ function ramp(to, ms, done) {
   if (!audio) return;
   const from = audio.volume;
   const start = performance.now();
+  // A frame's time is when that frame began, which can be a few ms before
+  // this call, so the first step may come out just under 0.
   const step = (now) => {
-    const p = Math.min(1, (now - start) / ms);
+    const p = Math.min(1, Math.max(0, (now - start) / ms));
     audio.volume = from + (to - from) * p;
     if (p < 1) fade = requestAnimationFrame(step);
     else done?.();
@@ -105,15 +107,6 @@ export function pauseMusic() {
 export function toggleMusic() {
   if (state.playing) pauseMusic();
   else playMusic();
-}
-
-export function setMusicVolume(volume) {
-  update({ volume });
-  store(state.playing, volume);
-  if (audio && state.playing) {
-    cancelAnimationFrame(fade);
-    audio.volume = volume;
-  }
 }
 
 export function useMusic() {

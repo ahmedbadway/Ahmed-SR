@@ -5,18 +5,18 @@ import { useSyncExternalStore } from 'react';
 //   '/work'      scene + Work panel
 //   '/about'     scene + About panel
 //   '/contact'   scene + Contact panel
-//   '/build'     the Build Your Design brief studio
+//   '/build'     scene + the tea page (Build your design)
 //
 // Works on GitHub Pages with no server rewrites because the fragment is
 // client-only and base-path independent. Anything that isn't a real route
 // ('#main', '#/nope', ...) falls back to the scene.
-const ROUTES = ['/build', '/work', '/about', '/contact'];
-export const PANEL_ROUTES = ['/work', '/about', '/contact'];
+// Every route opens a panel over the scene.
+export const PANEL_ROUTES = ['/work', '/about', '/contact', '/build'];
 
 function readRoute() {
   if (typeof window === 'undefined') return '/';
   const raw = window.location.hash.replace(/^#/, '');
-  return ROUTES.find((r) => raw === r || raw.startsWith(`${r}/`) || raw.startsWith(`${r}?`)) ?? '/';
+  return PANEL_ROUTES.find((r) => raw === r || raw.startsWith(`${r}/`) || raw.startsWith(`${r}?`)) ?? '/';
 }
 
 // One shared store, so every caller agrees on the current and previous route.
@@ -57,11 +57,6 @@ export function useHashRoute() {
 // deep link on first load is not a move). Read it in effects, not in render.
 export function hasNavigated() {
   return previous !== null;
-}
-
-// True when the current route was reached straight from `route`.
-export function cameFrom(route) {
-  return previous === route;
 }
 
 export function navigate(route, { replace = false } = {}) {

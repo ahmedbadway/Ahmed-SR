@@ -8,6 +8,7 @@
 // and ONE transform. Nothing here positions a cutout on its own; the boxes
 // below are only the invisible hit areas and the label anchors.
 import heroImages from './HeroImages.json';
+import teaImages from './TeaImages.json';
 
 // Optional chaining keeps this importable from plain Node scripts.
 const base = import.meta.env?.BASE_URL ?? '/';
@@ -184,3 +185,8 @@ export function maskLayer(name) {
 }
 
 export const avatarSrc = `${base}hero/hero-avatar.webp`;
+
+// The table under the tea glass, without the glass (made from the scene by
+// scripts/BuildTeaImages.mjs). It covers the painted glass while the glass
+// is off the table, on the tea page. Its box is in percent of the scene.
+export const TEA_TABLE = { src: `${base}tea/hero-table.webp`, ...teaImages.table };
