@@ -11,11 +11,6 @@ export const config = {
   // رقم الواتساب بالصيغة الدولية، أرقام بس من غير + ولا مسافات.
   whatsapp: '201552886293',
 
-  // Phone number as it should be shown, and as it is dialed.
-  // رقم التليفون زي ما يظهر، وزي ما يتطلب.
-  phoneDisplay: '+20 155 288 6293',
-  phoneDial: '+201552886293',
-
   // Email address.
   // الإيميل.
   email: 'ahoshos@icloud.com',
