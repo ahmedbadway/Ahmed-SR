@@ -44,7 +44,14 @@ export default function AboutPanel({ open }) {
       closing.current = null;
       if (dialog.open && !reopening) return;
       clearFlip(flipRef.current);
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        // Focus starts on the X in both languages. The browser would pick the
+        // hint above it (the first control) whenever React drew the dialog
+        // itself, as it does for an Arabic visit, instead of keeping the
+        // prerendered English.
+        dialog.querySelector('.about-close')?.focus({ preventScroll: true });
+      }
       flipRef.current = openFlip(dialog, { moving: hasNavigated() && !prefersReducedMotion() && !reopening });
       return;
     }
@@ -174,7 +181,7 @@ export default function AboutPanel({ open }) {
         </div>
 
         {/* The dialog opens with focus here, not on the hint above it. */}
-        <CloseButton onClick={closePanel} className="about-close" autoFocus />
+        <CloseButton onClick={closePanel} className="about-close" />
       </div>
 
       <p className="about-word font-display" aria-hidden="true">

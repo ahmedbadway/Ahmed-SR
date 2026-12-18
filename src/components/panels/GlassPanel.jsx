@@ -113,13 +113,12 @@ function growFrom(opener, card) {
   card.style.setProperty('--origin', `${x.toFixed(1)}% ${y.toFixed(1)}%`);
 }
 
-export function CloseButton({ onClick, label, className = '', autoFocus = false }) {
+export function CloseButton({ onClick, label, className = '' }) {
   const { t } = useLang();
   return (
     <button
       type="button"
       onClick={onClick}
-      autoFocus={autoFocus}
       aria-label={label ?? t('panel.close')}
       className={`glass-button grid h-11 w-11 shrink-0 place-items-center rounded-full ${className}`}
     >
