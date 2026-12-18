@@ -32,7 +32,22 @@ async function hasTrack(request) {
 }
 const aboutPanel = (page) => page.getByRole('dialog', { name: 'About' });
 const aboutDialog = (page) => page.locator('dialog.about');
-const workPanel = (page) => page.getByRole('dialog', { name: 'Selected work' });
+const workPanel = (page) => page.getByRole('dialog', { name: 'Late nights, live sites' });
+// What Work tells a screen reader as the middle site changes: "Dasani, 1 of 11".
+const workLive = (panel) => panel.locator('[aria-live="polite"]');
+// Where a Work card floats across the room the cards float in, from 0 (its
+// left edge) to 1 (its right). A slot is a point at its card's centre.
+const across = (slot) =>
+  slot.evaluate((el) => {
+    const room = el.closest('.work-stage').getBoundingClientRect();
+    return (el.getBoundingClientRect().left - room.left) / room.width;
+  });
+// Work is open and its cards have risen into place (they come up one after
+// another as the page opens).
+async function workReady(panel) {
+  await expect(panel).toHaveAttribute('data-phase', 'in');
+  await expect(panel.locator('.work-slot').nth(1)).toHaveCSS('opacity', '1');
+}
 const contactPanel = (page) => page.getByRole('dialog', { name: "Let's talk" });
 const menuPanel = (page) => page.locator('dialog#site-menu');
 
@@ -90,8 +105,8 @@ test.describe('page shell', () => {
     expect(html).toContain('class="scene"');
     // Work, About and Contact are in the HTML before any JavaScript runs, so
     // search engines and slow phones get the content.
-    expect(html).toContain('Selected work');
-    expect(html.match(/class="work-item/g)?.length).toBe(PROJECT_COUNT);
+    expect(html).toContain('Late nights, live sites');
+    expect(html.match(/class="work-card"/g)?.length).toBe(PROJECT_COUNT);
     expect(html).toContain('About the guy with the tea');
     expect(html).toContain(`${PROJECT_COUNT} sites live.`);
     expect(html).toContain('Available for new work');
@@ -438,9 +453,36 @@ test.describe('panels', () => {
     await expect(object(page, 'laptop')).toBeFocused();
   });
 
+  test('the laptop screen opens out into Work: the first site rides the camera in, then the page comes in', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    // Every phase the Work dialog goes through, from before the tap.
+    await page.evaluate(() => {
+      const dialog = document.getElementById('work-title').closest('dialog');
+      window.workPhases = [];
+      new MutationObserver(() => window.workPhases.push(dialog.dataset.phase)).observe(dialog, {
+        attributes: true,
+        attributeFilter: ['data-phase'],
+      });
+    });
+    await object(page, 'laptop').click();
+    const panel = workPanel(page);
+    await expect(panel).toHaveAttribute('data-phase', 'in');
+    const phases = await page.evaluate(() => window.workPhases);
+    expect(phases[0]).toBe('dive');
+    expect(phases.at(-1)).toBe('in');
+    // Landed: the first site is the page's background, whole and at rest.
+    const layer = panel.locator('.work-bg-layer').first();
+    await expect(layer).toHaveCSS('clip-path', 'none');
+    await expect.poll(() => layer.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('Dasani');
+  });
+
   test('deep links open their panel without the camera move, and Back closes it', async ({ page }) => {
     await page.goto('/#/work');
     await expect(workPanel(page)).toBeVisible();
+    await expect(workPanel(page)).toHaveAttribute('data-phase', 'in');
     await expect(page.locator('section.scene')).not.toHaveAttribute('data-zoom', '');
     await page.getByRole('button', { name: 'Back to the rooftop' }).click();
     await expect(workPanel(page)).toBeHidden();
@@ -452,71 +494,154 @@ test.describe('panels', () => {
     await expect(aboutPanel(page)).toBeHidden();
   });
 
-  test('Work lists every project as a link to its live site, and the filters narrow it', async ({ page }) => {
+  test('Work floats every project as a card linked to its live site, and the filter narrows the row', async ({
+    page,
+  }) => {
     await page.goto('/#/work');
     const panel = workPanel(page);
-    const items = panel.locator('a.work-item');
-    await expect(items).toHaveCount(PROJECT_COUNT);
-    for (const href of await items.evaluateAll((links) => links.map((a) => a.getAttribute('href')))) {
+    await workReady(panel);
+    const cards = panel.locator('a.work-card');
+    await expect(cards).toHaveCount(PROJECT_COUNT);
+    for (const href of await cards.evaluateAll((links) => links.map((a) => a.getAttribute('href')))) {
       expect(href).toMatch(/^https:\/\//);
     }
+    // Only the card in the middle is a tab stop, and the gold button goes to
+    // the same site.
+    const middle = panel.locator('a.work-card[tabindex="0"]');
+    await expect(middle).toHaveCount(1);
+    await expect(panel.getByRole('link', { name: /^Visit site/ })).toHaveAttribute(
+      'href',
+      await middle.getAttribute('href')
+    );
+    await expect(panel.locator('.work-dots span')).toHaveCount(PROJECT_COUNT);
+
     const all = panel.getByRole('button', { name: /^All/ });
     await expect(all).toHaveAttribute('aria-pressed', 'true');
-    await panel.getByRole('button', { name: /^Clinics/ }).click();
-    const clinics = await items.count();
+    const chip = panel.getByRole('button', { name: /^Clinics/ });
+    const clinics = Number(await chip.locator('.filter-count').textContent());
     expect(clinics).toBeGreaterThan(0);
     expect(clinics).toBeLessThan(PROJECT_COUNT);
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.locator('.work-dots span')).toHaveCount(clinics);
+    await expect(panel.locator('.work-slot:not([aria-hidden])')).toHaveCount(clinics);
+    await expect(workLive(panel)).toHaveText(new RegExp(`, 1 of ${clinics}$`));
+    await expect(panel.locator('.work-meta')).toContainText('Clinics');
     await all.click();
-    await expect(items).toHaveCount(PROJECT_COUNT);
+    await expect(panel.locator('.work-dots span')).toHaveCount(PROJECT_COUNT);
   });
 
-  test('every Work cover loads once Work opens', async ({ page }) => {
-    await page.goto('/#/work');
-    const card = page.locator('.work-card');
-    await expect(card).toBeVisible();
-    // Covers are lazy: bring the row into view, then slide it to the end so
-    // every one is requested.
-    const row = page.locator('.work-track');
-    await row.scrollIntoViewIfNeeded();
-    for (let i = 0; i < 12; i++) {
-      await row.evaluate((el) => el.scrollBy(el.clientWidth, 0));
-      await page.waitForTimeout(150);
-    }
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          [...document.querySelectorAll('.work-cover img')].every((img) => img.complete && img.naturalWidth > 0)
-        )
-      )
-      .toBe(true);
-  });
-
-  test('Work slides sideways as glass cards, and the arrows follow the reading direction', async ({ page }) => {
-    for (const [lang, next, prev] of [
-      ['en', 'Next project', 'Previous project'],
-      ['ar', 'المشروع اللي بعده', 'المشروع اللي قبله'],
+  test('the next site waits on the reading side, and the arrows follow the reading direction', async ({ page }) => {
+    for (const [lang, next, prev, of] of [
+      ['en', 'Next project', 'Previous project', 'of'],
+      ['ar', 'المشروع اللي بعده', 'المشروع اللي قبله', 'من'],
     ]) {
       await page.goto('/');
       await page.evaluate((l) => window.localStorage.setItem('ab-lang', l), lang);
       await page.goto('/#/work');
       await page.reload();
       const panel = page.locator('dialog[open]');
-      const row = panel.locator('.work-track');
-      await expect(row).toHaveCSS('scroll-snap-type', 'x mandatory');
-      await expect(panel.locator('a.work-item.glass-card')).toHaveCount(PROJECT_COUNT);
+      await workReady(panel);
       await expect(panel.getByRole('button', { name: prev })).toBeDisabled();
+      // English reads on to the right, Arabic to the left.
+      const second = panel.locator('.work-slot').nth(1);
+      if (lang === 'en') await expect.poll(() => across(second)).toBeGreaterThan(0.6);
+      else await expect.poll(() => across(second)).toBeLessThan(0.4);
       await panel.getByRole('button', { name: next }).click();
-      // scrollLeft runs negative under RTL: either way the row moved forward.
-      await expect.poll(() => row.evaluate((el) => Math.abs(el.scrollLeft))).toBeGreaterThan(50);
+      await expect(second).toHaveAttribute('data-active', '');
+      await expect.poll(() => across(second)).toBeCloseTo(0.5, 1);
       await expect(panel.getByRole('button', { name: prev })).toBeEnabled();
+      await expect(workLive(panel)).toHaveText(new RegExp(` 2 ${of} ${PROJECT_COUNT}$`));
       await noOverflow(page);
     }
+  });
+
+  test('a tap on a card at the side brings it to the middle, and a tap on the middle one opens its site', async ({
+    page,
+    context,
+  }) => {
+    // The live sites, answered here so the test stays offline.
+    await context.route(/^https:\/\//, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Live site</title>' })
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const popups = [];
+    page.on('popup', (popup) => popups.push(popup));
+    // The cards float and never hold still, hence force.
+    const second = panel.locator('.work-slot').nth(1);
+    const card = second.locator('a.work-card');
+    await card.click({ force: true });
+    await expect(second).toHaveAttribute('data-active', '');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('Nefeera');
+    await expect.poll(() => across(second)).toBeCloseTo(0.5, 1);
+    const [popup] = await Promise.all([page.waitForEvent('popup'), card.click({ force: true })]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe(await card.getAttribute('href'));
+    expect(popups).toHaveLength(1);
+  });
+
+  test('a drag moves the row along and opens nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    let popups = 0;
+    page.on('popup', () => (popups += 1));
+    const room = await panel.locator('.work-stage').boundingBox();
+    const y = room.y + room.height * 0.45;
+    await page.mouse.move(room.x + room.width * 0.6, y);
+    await page.mouse.down();
+    await page.mouse.move(room.x + room.width * 0.2, y, { steps: 12 });
+    await page.mouse.up();
+    await expect(panel.getByRole('button', { name: 'Previous project' })).toBeEnabled();
+    await expect(workLive(panel)).not.toHaveText(new RegExp(` 1 of ${PROJECT_COUNT}$`));
+    await page.waitForTimeout(300);
+    expect(popups).toBe(0);
+  });
+
+  test('the keyboard walks the row, and focus stays on the card in the middle', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Arrow keys are a keyboard concern.');
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const cards = panel.locator('a.work-card');
+    await cards.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(cards.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(cards.nth(PROJECT_COUNT - 1)).toBeFocused();
+    await expect(panel.getByRole('button', { name: 'Next project' })).toBeDisabled();
+    await page.keyboard.press('Home');
+    await expect(cards.first()).toBeFocused();
+    await expect(panel.locator('a.work-card[tabindex="0"]')).toHaveCount(1);
+  });
+
+  test('every Work cover loads as its card comes by', async ({ page }) => {
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const next = panel.getByRole('button', { name: 'Next project' });
+    for (let n = 2; n <= PROJECT_COUNT; n++) {
+      await next.click();
+      await expect(workLive(panel)).toHaveText(new RegExp(` ${n} of ${PROJECT_COUNT}$`));
+    }
+    await expect(next).toBeDisabled();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('.work-card img')].every((img) => img.complete && img.naturalWidth > 0)
+        )
+      )
+      .toBe(true);
   });
 
   test('a missing cover hides the broken image instead of showing an icon', async ({ page }) => {
     await page.route(/\/projects\/.*\.webp/, (route) => route.fulfill({ status: 404, body: '' }));
     await page.goto('/#/work');
-    await expect(page.locator('.work-cover img').first()).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('.work-card img').first()).toHaveCSS('visibility', 'hidden');
   });
 
   test('me turns the scene over to About, and the back lands with every word in place', async ({ page }) => {
@@ -727,10 +852,19 @@ test.describe('reduced motion', () => {
     await expect(object(page, 'me').locator('.scene-label')).toHaveCSS('transform', 'none');
 
     await object(page, 'laptop').click();
-    await expect(workPanel(page)).toBeVisible();
+    const work = workPanel(page);
+    await expect(work).toBeVisible();
     await expect(page.locator('section.scene')).not.toHaveAttribute('data-zoom', '');
     const moving = await page.evaluate(() => document.querySelector('.scene-stage').getAnimations().length);
     expect(moving).toBe(0);
+    // No dive into the screen: the page fades in, the sites' videos rest on
+    // their first frame, and the next site still comes in.
+    await expect(work).toHaveAttribute('data-phase', 'in');
+    const videos = work.locator('.work-bg video');
+    await expect.poll(() => videos.count()).toBeGreaterThan(0);
+    await work.getByRole('button', { name: 'Next project' }).click();
+    await expect(work.getByRole('heading', { level: 3 })).toHaveText('Nefeera');
+    expect(await videos.evaluateAll((all) => all.every((video) => video.paused))).toBe(true);
   });
 });
 

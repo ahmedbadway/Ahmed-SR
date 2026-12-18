@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
+import { counted } from '../../i18n/Counted.js';
 import { closePanel, hasNavigated, takeOpener } from '../../hooks/useHashRoute.js';
 import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
 import { CATEGORIES, projects } from '../../data/projects.js';
@@ -14,12 +15,6 @@ const meObject = () => takeOpener() ?? document.querySelector('.scene-hit[data-o
 // The first name flies out of the scene as it turns over. A proper noun, so
 // it stays as it is in both languages, like the wordmark.
 const FIRST_NAME = WORDMARK.split(' ')[0];
-
-// Arabic has six plural forms (Intl picks one), so every counted noun comes
-// from its own key instead of a fixed "{count} sites".
-function counted(t, lang, key, count) {
-  return t(`${key}.${new Intl.PluralRules(lang).select(count)}`).replace('{count}', count);
-}
 
 // Me -> About: the back of the rooftop. The scene turns over (AboutFlip.js)
 // and shows Ahmed from behind, looking at the pyramids, with the title in the

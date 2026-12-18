@@ -28,7 +28,6 @@
 :root {
   --bg: oklch(0.15 0.008 265);          /* deep cool off-black (page background) */
   --surface: oklch(0.198 0.010 265);    /* lifted surface */
-  --surface-2: oklch(0.242 0.013 265);  /* hover / nested surface */
 
   --gold: oklch(0.81 0.125 88);         /* primary champagne gold */
   --gold-soft: oklch(0.89 0.105 92);    /* hover */
@@ -69,9 +68,6 @@
      a panel sits over the lit laptop screen or a lantern. */
   --glass-hi: oklch(0.28 0.03 258 / 0.78);
   --glass-lo: oklch(0.2 0.03 260 / 0.8);
-  --rt-shade-top: oklch(0.15 0.03 262 / 0.9);  /* rooftop behind Work: under the title */
-  --rt-shade-mid: oklch(0.15 0.03 262 / 0.6);  /* where the cards start */
-  --rt-shade-low: oklch(0.13 0.03 262 / 0.5);
   --glass-solid: oklch(0.23 0.03 259);   /* prefers-reduced-transparency */
   --glass-border: oklch(0.92 0.02 250 / 0.15);
   --glass-border-strong: oklch(0.92 0.02 250 / 0.28);
@@ -80,26 +76,23 @@
   --glass-fill-hover: oklch(1 0 0 / 0.12);
   --glass-float: oklch(0.24 0.03 258 / 0.55); /* buttons floating on the sky */
 
-  /* Glass cards (Work): clear panes over the rooftop picture, after
-     the Vitra pricing cards Ahmed picked. The base tint keeps text AA over
-     the brightest part of the picture behind them (the lantern, the lit
-     laptop screen). */
-  --gc-fill: oklch(0.18 0.03 262 / 0.52);
-  --gc-tint-hi: oklch(1 0 0 / 0.1);
-  --gc-tint-mid: oklch(1 0 0 / 0.05);
-  --gc-tint-end: oklch(1 0 0 / 0.09);
-  --gc-edge: oklch(1 0 0 / 0.2);
-  --gc-hi: oklch(1 0 0 / 0.5);           /* bright inner edge, upper left */
-  --gc-hi-soft: oklch(1 0 0 / 0.12);     /* dim inner edge, lower right */
-  --gc-glow: oklch(1 0 0 / 0.18);        /* soft light inside the top edge */
-  --gc-sheen-hi: oklch(1 0 0 / 0.14);
-  --gc-sheen-lo: oklch(1 0 0 / 0.1);
-  --gc-streak: oklch(1 0 0 / 0.06);
-  --gc-glare: oklch(1 0 0 / 0.13);
-  --gc-glare-soft: oklch(1 0 0 / 0.04);
-  --gc-rim-light: oklch(0.98 0.01 250 / 0.9);
-  --gc-cta-edge: oklch(1 0 0 / 0.16);
-  --gc-text-shadow: oklch(0.1 0.02 262 / 0.4);
+  /* Work (the laptop): the sites float over the one in the middle, which
+     fills the page behind them. The shade keeps every word at AA over the
+     brightest site (a white page, blurred and dimmed). */
+  --work-shade-mid: oklch(0.13 0.02 265 / 0.12);
+  --work-shade-edge: oklch(0.12 0.02 265 / 0.66);
+  --work-shade-head: oklch(0.12 0.02 265 / 0.55);
+  --work-shade-foot: oklch(0.12 0.02 265 / 0.6);
+  --work-card-edge: oklch(1 0 0 / 0.22);
+  --work-card-ring: oklch(1 0 0 / 0.04);
+  --work-card-drop: oklch(0.08 0.02 265 / 0.55);
+  --work-card-dim: oklch(0.1 0.01 265);  /* the cards at the side sink toward it */
+  --work-glare: oklch(1 0 0 / 0.16);
+  --work-tag-fill: oklch(0.12 0.01 270 / 0.55);
+  --work-tag-edge: oklch(1 0 0 / 0.16);
+  --work-dot: oklch(1 0 0 / 0.28);
+  --work-chip-count: oklch(0.38 0.01 265); /* the count on the lit filter pill */
+  --work-visit-glow: color-mix(in oklch, var(--gold) 30%, transparent);
 
   /* Dims the scene behind an open panel, and during the laptop zoom. */
   --scrim: oklch(0.12 0.03 262 / 0.42);
@@ -147,7 +140,6 @@
 
   /* Motion (Emil Kowalski): built-in easings are too weak. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* AB Sans width for display type (100% = normal, 125% = expanded). */
   --display-stretch: 125%;
@@ -195,14 +187,13 @@ body {
 /* Latin display tracking is tuned for AB Sans and would cramp Arabic
    letterforms, so it relaxes under RTL. */
 html[dir='rtl'] .tracking-display,
-html[dir='rtl'] .tracking-tight,
-html[dir='rtl'] .tracking-tighter {
+html[dir='rtl'] .tracking-tight {
   letter-spacing: 0;
 }
 /* Geist Mono has no Arabic, and its fixed-width space would gap Arabic words
    apart, so mono labels set in Alexandria under RTL. Latin-only runs (marked
    dir="ltr") keep the mono face. */
-html[dir='rtl'] :is(.font-mono, .eyebrow):not([dir='ltr']) {
+html[dir='rtl'] .font-mono:not([dir='ltr']) {
   font-family: 'Alexandria Variable', system-ui, sans-serif;
 }
 /* Even line lengths on every heading, in both languages. */
@@ -257,29 +248,6 @@ html.pre-ar #root {
    Components
    ============================================================ */
 @layer components {
-  .shell {
-    width: 100%;
-    max-width: 1400px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-  @media (min-width: 768px) {
-    .shell {
-      padding-inline: 2.5rem;
-    }
-  }
-
-  /* Small label above a headline: mono, sentence case, no wide tracking. */
-  .eyebrow {
-    font-family: theme('fontFamily.mono');
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--gold);
-  }
-  html[dir='rtl'] .eyebrow {
-    font-size: 0.875rem;
-  }
-
   /* Buttons: one pill shape across the site. Press feedback is a 0.97 scale
      (transform only), colour changes stay on their own short transition. */
   .btn {
@@ -1077,18 +1045,17 @@ html[dir='rtl'] .scene-hint-inner {
   --origin: 1.25rem 1.25rem;
 }
 
-/* Work: the full-screen layer. It fades in (the camera move is the motion)
-   and, after the laptop zoom, waits for the camera to reach the screen. */
+/* Work: the full-screen page. A deep link fades it in; after the laptop
+   zoom it is on screen at once and dives in through the laptop's screen
+   (WorkRail.js), so it has no fade of its own. */
 .panel[data-variant='full'] {
   padding: 0;
 }
 .panel[data-variant='full']::backdrop {
   background: transparent;
 }
-.panel[data-variant='full'][data-zoom][open],
-.panel[data-variant='full'][data-zoom][open]::backdrop {
-  transition-delay: 260ms;
-  transition-duration: 380ms;
+.panel[data-variant='full'][data-zoom][open] {
+  transition: none;
 }
 :where(.panel[data-variant='full']) .panel-card {
   width: 100%;
@@ -1097,9 +1064,7 @@ html[dir='rtl'] .scene-hint-inner {
   padding: 0;
   border: 0;
   border-radius: 0;
-  /* The rooftop (the dialog's backdrop layer) shows through: the cards do
-     the frosting. A blur here would make the panel the cards' backdrop root,
-     and they would frost a flat colour instead of the picture. */
+  /* The sites (the dialog's backdrop layer) show through. */
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -1115,12 +1080,10 @@ html[dir='rtl'] .scene-hint-inner {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
-  :where(.panel[data-variant='full']) .panel-card,
+  .glass-panel:not(.work),
   .scene-label,
   .menu-button,
-  .about-close,
-  .filter-chip:not([aria-pressed='true']) {
+  .about-close {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1546,193 +1509,163 @@ html:has(.tea[open]) .site-header {
   }
 }
 
-/* Glass cards (Work): a web approximation of frosted glass
-   (backdrop-filter, layered edges, a still sheen), after the Vitra pricing
-   cards. */
-@property --gc-rim-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-/* The glass itself, shared by every card on the site (Work): a
-   translucent fill, a blurred backdrop, light from the upper left like the
-   lanterns (a bright inner edge there, a dim one opposite, a soft
-   glow under the top edge). No drop shadow: the edge and the blur already
-   lift the pane off the picture. The layers inside (rim, sheen, glare) come
-   from GlassLayers.jsx; the lean toward the mouse from useGlassTilt.js. */
-.glass-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid var(--gc-edge);
-  background:
-    linear-gradient(150deg, var(--gc-tint-hi), var(--gc-tint-mid) 34%, transparent 62%, var(--gc-tint-end)),
-    var(--gc-fill);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow:
-    inset 1.5px 1.5px 0 var(--gc-hi),
-    inset -1px -1px 0 var(--gc-hi-soft),
-    inset 0 18px 40px -18px var(--gc-glow);
-  text-shadow: 0 1px 12px var(--gc-text-shadow);
-  /* The tilt writes transform; this smooths each new target. */
-  transition: transform 500ms var(--ease-out);
-}
-/* Everything the card holds sits above the sheen and the glare. */
-.glass-card > :not(.glass-rim, .glass-sheen, .glass-glare) {
-  position: relative;
-  z-index: 2;
-}
-/* A row of cards arrives one card after another (Work). It moves
-   `translate`, not `transform`, so it never fights the tilt; under reduced
-   motion it only fades. */
-@keyframes card-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-@keyframes card-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-.glass-rim,
-.glass-sheen,
-.glass-glare {
+/* ============================================================
+   Work, the laptop (components/panels/WorkPanel.jsx, utils/WorkRail.js).
+   The sites float in the air as wide cards; the one in the middle fills
+   the page behind them, its own video where it has one. WorkRail.js writes
+   every position (the slots' transform, opacity and --lit, the cards'
+   turn and lean) and the dialog's data-phase: 'dive' while the laptop's
+   screen opens out into the page, 'in' once it has.
+   ============================================================ */
+.work-bg {
   position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
-/* Iridescent edge: a conic gradient (lantern amber, screen blue, white)
-   masked to the 1px border. Still by default; it turns while the mouse is
-   on the card. Each card starts at its own angle. */
-.glass-rim {
-  --gc-rim-angle: var(--gc-rim-start, 0deg);
+.panel[data-phase='in'] .work-bg {
+  background: var(--bg);
+}
+/* One layer per site (WorkRail.js fades them and flies the first one in on
+   the laptop's screen). The picture overhangs the page so its blurred edge
+   stays out of sight. --dive runs from 0 to 1 as the camera lands: the site
+   starts sharp and bright on the screen and settles to the page's blur and
+   dim. */
+.work-bg-layer {
+  --bg-blur: 14px;
+  --bg-dim: 0.52;
+  --bg-sat: 1.2;
+  position: absolute;
   inset: 0;
-  z-index: 3;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--gc-rim-angle),
-    transparent 0 6%,
-    var(--glow-warm) 11%,
-    transparent 17% 30%,
-    var(--gc-rim-light) 36%,
-    transparent 42% 55%,
-    var(--glow-cool) 61%,
-    transparent 67% 80%,
-    var(--gc-rim-light) 86%,
-    transparent 92%
-  );
-  -webkit-mask:
-    linear-gradient(oklch(0 0 0) 0 0) content-box,
-    linear-gradient(oklch(0 0 0) 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(oklch(0 0 0) 0 0) content-box exclude,
-    linear-gradient(oklch(0 0 0) 0 0);
-  opacity: 0.55;
-  transition: opacity 500ms var(--ease-out);
-}
-/* Each card's rim starts at its own angle, from the --i its slot sets. */
-.glass-rim {
-  --gc-rim-start: calc(var(--i, 0) * 105deg);
-}
-.glass-card:focus-within .glass-rim,
-.glass-card:focus-visible .glass-rim {
-  opacity: 1;
-}
-@keyframes glass-rim {
-  to {
-    --gc-rim-angle: calc(var(--gc-rim-start, 0deg) + 360deg);
-  }
-}
-.glass-sheen {
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(70% 34% at 18% 0%, var(--gc-sheen-hi), transparent 70%),
-    radial-gradient(60% 22% at 90% 100%, var(--gc-sheen-lo), transparent 70%),
-    linear-gradient(115deg, transparent 38%, var(--gc-streak) 46%, transparent 54%);
-}
-/* A soft light under the mouse. Physical on purpose: it follows the pointer,
-   which does not mirror under RTL. */
-.glass-glare {
-  top: 0;
-  left: 0;
-  width: 26rem;
-  height: 26rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--gc-glare), var(--gc-glare-soft) 35%, transparent 62%);
   opacity: 0;
-  transition:
-    opacity 600ms var(--ease-out),
-    transform 200ms var(--ease-out);
+  visibility: hidden;
 }
-.glass-card[data-lit] .glass-glare {
-  opacity: 1;
-  transition-duration: 400ms, 200ms;
+.work-bg-layer[data-kind='video'] {
+  --bg-blur: 4px;
+  --bg-dim: 0.58;
+  --bg-sat: 1.15;
+}
+.work-bg-media {
+  position: absolute;
+  inset: -2rem;
+  width: calc(100% + 4rem);
+  height: calc(100% + 4rem);
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0%;
+  filter: blur(calc(var(--bg-blur) * var(--dive, 1))) brightness(calc(1 - (1 - var(--bg-dim)) * var(--dive, 1)))
+    saturate(calc(1 + (var(--bg-sat) - 1) * var(--dive, 1)));
+}
+[data-kind='video'] > .work-bg-media {
+  object-position: 50% 50%;
+}
+@media (max-width: 639px) {
+  .work-bg-layer {
+    --bg-blur: 10px;
+  }
+  .work-bg-layer[data-kind='video'] {
+    --bg-blur: 3px;
+  }
+}
+/* Keeps every word on the page at AA over the brightest site (a white
+   page, dimmed): darkest under the title and the details, lightest around
+   the cards. */
+.work-bg-shade {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--work-shade-mid), var(--work-shade-edge)),
+    linear-gradient(var(--work-shade-head), transparent 32%, transparent 56%, var(--work-shade-foot));
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .glass-card:hover .glass-rim {
-    opacity: 1;
+/* The page: the title and the filter, the room the cards float in, and the
+   middle site's details with the way to it. A short screen scrolls. */
+:where(.panel[data-variant='full']) .work {
+  scrollbar-width: none;
+}
+.work-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-block: max(1.5rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
+}
+.work-head,
+.work-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+.work-back {
+  align-self: flex-start;
+  margin-block-end: 1rem;
+}
+@media (min-width: 1024px) {
+  .work-back {
+    position: absolute;
+    inset-block-start: max(1.5rem, env(safe-area-inset-top));
+    inset-inline-start: 1.75rem;
+    margin: 0;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .glass-card:hover .glass-rim {
-    animation: glass-rim 7s linear infinite;
-  }
+.work-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.work-title {
+  margin-block-start: 0.75rem;
+  font-size: clamp(1.875rem, 1rem + 2.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.work-lead {
+  max-width: 72ch;
+  margin-block-start: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+html[dir='rtl'] :is(.work-eyebrow, .work-title, .work-name) {
+  letter-spacing: 0;
+}
+html[dir='rtl'] .work-eyebrow {
+  font-size: 0.8125rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .glass-card {
-    transition: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-card {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-@media (forced-colors: active) {
-  .glass-card {
-    border-color: CanvasText;
-  }
-  .glass-rim,
-  .glass-sheen,
-  .glass-glare {
-    display: none;
-  }
-}
-
-/* Work layer. */
-.work-bar {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
-  background: linear-gradient(to bottom, var(--rt-shade-top) 55%, transparent);
+/* The filter: one row of pills; the one in use is lit. */
+.work-chips {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin-block-start: 1.125rem;
 }
 .filter-chip {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding-inline: 1.1rem;
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
   border-radius: 9999px;
   border: 1px solid var(--glass-border);
   background: var(--glass-float);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 0.84375rem;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
@@ -1742,125 +1675,261 @@ html:has(.tea[open]) .site-header {
 .filter-chip:active {
   transform: scale(0.97);
 }
+.filter-count {
+  font-size: 0.71875rem;
+  color: var(--text-muted);
+}
 .filter-chip[aria-pressed='true'] {
-  border-color: var(--gold);
-  background: color-mix(in oklch, var(--gold) 14%, transparent);
-  color: var(--gold);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.filter-chip[aria-pressed='true'] .filter-count {
+  color: var(--work-chip-count);
 }
 @media (hover: hover) and (pointer: fine) {
   .filter-chip:not([aria-pressed='true']):hover {
     border-color: var(--glass-border-strong);
-    color: var(--text);
+    background: var(--glass-fill-hover);
   }
 }
-.work-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding-block: 1.5rem 0;
-}
-@media (min-width: 768px) {
-  .work-head {
-    padding-block-start: 2.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  .work-head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
+@media (pointer: coarse) {
+  .filter-chip {
+    min-height: 2.75rem;
   }
 }
 
-/* The projects: one row of glass cards that slides sideways, edge to edge,
-   snapping each card to the row's start. The row's padding lines the first
-   card up with the title above it (the .shell gutter). */
+/* The room the cards float in. A press that moves sideways drags the rail;
+   up and down still scroll the page. */
+.work-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 15rem;
+  margin-block: 0.75rem 0.25rem;
+  /* The cards at the sides run off the page's edges; they must not make the
+     page scroll sideways. */
+  overflow-x: clip;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.work-stage[data-dragging] {
+  cursor: grabbing;
+}
 .work-rail {
-  padding-block: 2.5rem max(2rem, env(safe-area-inset-bottom));
-}
-.work-track {
-  --work-card-w: min(82vw, 21rem);
-  --work-gutter: max(1.25rem, (100% - 1400px) / 2 + 1.25rem);
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--work-card-w);
-  column-gap: 1rem;
-  padding-block: 0.5rem 1.25rem;
-  padding-inline: var(--work-gutter);
-  scroll-padding-inline: var(--work-gutter);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  animation: fade-in 260ms var(--ease-out);
-}
-.work-track::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 768px) {
-  .work-track {
-    --work-card-w: 24rem;
-    --work-gutter: max(2.5rem, (100% - 1400px) / 2 + 2.5rem);
-    column-gap: 1.25rem;
-  }
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .work-slot {
-  display: flex;
-  scroll-snap-align: start;
-  animation: card-in 420ms var(--ease-out) calc(min(var(--i, 0), 5) * 60ms) backwards;
+  --lit: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  opacity: 0;
 }
-.work-item {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 0.75rem;
+.work-swing {
+  position: absolute;
+  top: calc(var(--card-h) / -2);
+  left: calc(var(--card-w) / -2);
+  width: var(--card-w);
+  height: var(--card-h);
+  will-change: transform;
 }
-.work-cover {
+.work-card {
+  position: relative;
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--work-card-edge);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--glass-border);
+  box-shadow:
+    0 30px 60px var(--work-card-drop),
+    0 0 0 6px var(--work-card-ring);
+  -webkit-user-drag: none;
+  transition: transform 160ms var(--ease-out);
 }
-.work-cover img {
+.work-card:focus-visible {
+  outline-offset: 5px;
+}
+.work-card:active {
+  transform: scale(0.97);
+}
+/* Shows only if the cover is missing (HideBrokenImage.js). */
+.work-card-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.work-card img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
-  transition: transform 700ms var(--ease-out);
+  -webkit-user-drag: none;
 }
-.work-body {
-  display: block;
-  padding: 1.1rem 0.5rem 0.6rem;
+/* A streak of light across the middle card under the mouse, and the dim
+   that the cards at the side sink into (--lit, from WorkRail.js). */
+.work-card::before,
+.work-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-.work-arrow {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--gc-cta-edge);
-  background: var(--glass-fill);
-  color: var(--text);
-  text-shadow: none;
+.work-card::before {
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 35%, var(--work-glare) 48%, transparent 60%);
+  opacity: 0;
+  translate: -20% 0;
   transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    color 200ms ease;
+    opacity 400ms var(--ease-out),
+    translate 700ms var(--ease-out);
 }
-.work-item:focus-visible .work-arrow {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--bg);
+.work-card::after {
+  z-index: 2;
+  background: var(--work-card-dim);
+  opacity: calc((1 - var(--lit)) * 0.45);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-slot[data-active] .work-card:hover::before {
+    opacity: 1;
+    translate: 20% 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-slot[data-active] .work-card:hover {
+    transform: scale(1.025);
+  }
+  .work-slot[data-active] .work-card:hover:active {
+    transform: scale(0.97);
+  }
+}
+/* The industry under each card; the dot lights on the one in the middle. */
+.work-tag {
+  position: absolute;
+  top: calc(var(--card-h) / 2 + 1.125rem);
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--work-tag-edge);
+  background: var(--work-tag-fill);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: calc(0.35 + 0.65 * var(--lit));
+  translate: -50% 0;
+}
+.work-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+  opacity: var(--lit);
+}
+html[dir='rtl'] .work-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+/* The middle site's details, and the way to it. */
+.work-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.work-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--work-dot);
+  transition:
+    width 300ms var(--ease-out),
+    background-color 300ms ease;
+}
+.work-dots span[data-on] {
+  width: 22px;
+  background: var(--text);
+}
+.work-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fade-rise 420ms var(--ease-out) both;
+}
+.work-name {
+  margin-block-start: 1rem;
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.work-meta {
+  margin-block-start: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.work-sep {
+  padding-inline: 0.4em;
+}
+.work-desc {
+  max-width: 54ch;
+  margin-block-start: 0.625rem;
+  font-size: clamp(0.875rem, 0.8rem + 0.25vw, 0.96875rem);
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.work-tech {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.work-tech li {
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--work-tag-edge);
+  background: var(--work-tag-fill);
+  color: var(--text-muted);
+  font-family: theme('fontFamily.mono');
+  font-size: 0.71875rem;
 }
 .work-controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 4.75rem auto 4.75rem auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-start: 0.75rem;
+  gap: 0.625rem;
+  margin-block-start: 1.125rem;
+}
+.work-count {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--text-muted);
 }
 .work-step {
   display: grid;
@@ -1874,64 +1943,116 @@ html:has(.tea[open]) .site-header {
   opacity: 0.4;
   transform: none;
 }
-@media (hover: hover) and (pointer: fine) {
-  .work-item:hover .work-cover img {
-    transform: scale(1.03);
-  }
-  .work-item:hover .work-arrow {
-    border-color: var(--gold);
-    background: var(--gold);
-    color: var(--bg);
-  }
+/* The one gold thing on the page (Ahmed picked it, 2026-12-18). */
+.work-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  padding-inline: 1.375rem;
+  border-radius: 9999px;
+  background: var(--gold);
+  box-shadow: 0 10px 30px var(--work-visit-glow);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    transform 160ms var(--ease-out);
 }
-@media (prefers-reduced-motion: reduce) {
-  .work-slot {
-    animation-name: card-fade;
+.work-visit:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-visit:hover {
+    background: var(--gold-soft);
   }
 }
 
-/* The rooftop behind Work's glass cards (RooftopBackdrop.jsx). A shade
-   keeps the page's own text (title, lead) at AA over the brightest part of
-   the picture, and thins out where the cards sit so the lanterns and the
-   pyramids reach the glass. */
-.rooftop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--bg);
+/* The dive: only the site on the laptop's screen shows until the screen has
+   opened out; then the title comes in, and the details after it. */
+.panel[data-phase='dive'] :is(.work-head, .work-caption) {
+  opacity: 0;
 }
-.rooftop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* The pyramids and the right lantern on a phone; the whole rooftop on a
-     wide screen. */
-  object-position: 80% 70%;
+.panel[data-phase='in'] :is(.work-head, .work-caption) {
+  transition: opacity 700ms var(--ease-out);
 }
-/* Wide screens would show the whole rooftop, Ahmed included, and a face
-   smeared behind glass reads as a mistake. Closing in on the pyramids, the
-   right lantern and the laptop keeps him out of frame; the slight blur hides
-   the enlargement. */
-@media (min-aspect-ratio: 1/1) {
-  .rooftop img {
-    filter: blur(2px);
-    transform: scale(1.7);
-    transform-origin: 88% 72%;
+.panel[data-phase='in'] .work-caption {
+  transition-duration: 500ms;
+  transition-delay: 250ms;
+}
+
+/* Phones: the back pill leads, the filter scrolls sideways under the title,
+   and the lead stays for screen readers only. */
+@media (max-width: 639px) {
+  .work-page {
+    padding-block-start: max(0.75rem, env(safe-area-inset-top));
+  }
+  .work-lead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .work-chips {
+    align-self: stretch;
+    justify-content: flex-start;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, oklch(0 0 0) 85%, transparent);
+    mask-image: linear-gradient(to right, oklch(0 0 0) 85%, transparent);
+  }
+  html[dir='rtl'] .work-chips {
+    -webkit-mask-image: linear-gradient(to left, oklch(0 0 0) 85%, transparent);
+    mask-image: linear-gradient(to left, oklch(0 0 0) 85%, transparent);
+  }
+  .work-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .work-controls {
+    grid-template-columns: auto auto auto;
+  }
+  .work-count {
+    display: none;
   }
 }
-.rooftop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--rt-shade-top) 0%,
-    var(--rt-shade-top) 18%,
-    var(--rt-shade-mid) 48%,
-    var(--rt-shade-low) 100%
-  );
+
+@media (prefers-reduced-motion: reduce) {
+  .work-detail {
+    animation-name: fade-in;
+  }
+  /* The rail snaps; the light still moves from one site to the next. */
+  .work-bg-layer {
+    transition: opacity 400ms ease;
+  }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .filter-chip:not([aria-pressed='true']),
+  .work-tag,
+  .work-tech li {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .work-card {
+    border-color: CanvasText;
+  }
+  .work-card::before,
+  .work-card::after {
+    display: none;
+  }
+  .work-visit {
+    border: 1px solid ButtonText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-title {
     animation-name: fade-in;

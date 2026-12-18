@@ -21,6 +21,8 @@ import { hasNavigated, setOpener } from '../../hooks/useHashRoute.js';
 import { HAS_MUSIC, toggleMusic, useMusic } from '../../hooks/useMusic.js';
 import { prefersReducedMotion, useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { dismissHint } from '../../utils/Hint.js';
+import { ZOOM_IN_MS, ZOOM_OUT_MS, ZOOM_TIMING, endFlight, flyInto } from '../../utils/LaptopZoom.js';
+import { warmWork } from '../../utils/WorkRail.js';
 import { WORDMARK } from '../Logo.jsx';
 import { warmTea } from '../tea/loadTea.js';
 import StarSky from './StarSky.jsx';
@@ -38,27 +40,6 @@ const TOUR_SHOW_MS = 2200; // on screen, the 650ms fade-in included
 const TOUR_GAP_MS = 550; // dark between two names (the fade-out is 450ms)
 const TOUR_REST_MS = 1200; // a longer breath before the loop starts over
 const TOUR_RESUME_MS = 900; // back after a hover, a focus or a closed panel
-
-// Camera move into the laptop when Work opens: the screen's centre travels to
-// the middle of the viewport while the stage scales up. Exit is faster than
-// enter, and both are on-screen movement, so both use ease-in-out.
-const ZOOM_IN_MS = 650;
-const ZOOM_OUT_MS = 480;
-const ZOOM_MAX = 8;
-const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
-
-function cameraFor(stage) {
-  const r = stage.getBoundingClientRect();
-  const frame = stage.parentElement.getBoundingClientRect();
-  const sx = r.left + (LAPTOP_SCREEN.x / 100) * r.width;
-  const sy = r.top + (LAPTOP_SCREEN.y / 100) * r.height;
-  const sw = (LAPTOP_SCREEN.w / 100) * r.width;
-  const sh = (LAPTOP_SCREEN.h / 100) * r.height;
-  const scale = Math.min(ZOOM_MAX, Math.max(frame.width / sw, frame.height / sh) * 1.05);
-  const dx = frame.left + frame.width / 2 - sx;
-  const dy = frame.top + frame.height / 2 - sy;
-  return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-}
 
 export default function HeroScene({ route }) {
   const { t } = useLang();
@@ -108,14 +89,19 @@ export default function HeroScene({ route }) {
 
   // Mouse only: a tap opens a panel anyway. Keyboard focus only when it is
   // visible, so focus handed back to an object after a mouse close does not
-  // freeze the loop. Going for the tea (a pointer over it, a finger on it, or
-  // focus) fetches the tea page before the tap lands.
+  // freeze the loop. Going for the tea or the laptop (a pointer over it, a
+  // finger on it, or focus) fetches what it opens before the tap lands: the
+  // tea page, or the first site the laptop's screen plays.
+  const warm = (target) => {
+    if (target.closest('.scene-hit[data-obj="tea"]')) warmTea();
+    if (target.closest('.scene-hit[data-obj="laptop"]')) warmWork();
+  };
   const onPointerOver = (event) => {
-    if (event.target.closest('.scene-hit[data-obj="tea"]')) warmTea();
+    warm(event.target);
     if (event.pointerType === 'mouse') setHovering(Boolean(event.target.closest('.scene-hit')));
   };
   const onFocus = (event) => {
-    if (event.target.closest('.scene-hit[data-obj="tea"]')) warmTea();
+    warm(event.target);
     setFocusing(Boolean(event.target.closest('.scene-hit')) && event.target.matches(':focus-visible'));
   };
 
@@ -124,8 +110,9 @@ export default function HeroScene({ route }) {
     if (panelOpen) dismissHint();
   }, [panelOpen]);
 
-  // Laptop zoom. A deep link to #/work opens with a fade only; so does
-  // reduced motion.
+  // Laptop zoom (utils/LaptopZoom.js): the camera flies into the screen and
+  // Work dives through it. A deep link to #/work opens with a fade only; so
+  // does reduced motion.
   useEffect(() => {
     const stage = stageRef.current;
     const scrim = scrimRef.current;
@@ -134,11 +121,7 @@ export default function HeroScene({ route }) {
 
     if (route === '/work') {
       if (zoom.current || !hasNavigated() || prefersReducedMotion()) return;
-      const timing = { duration: ZOOM_IN_MS, easing: EASE_IN_OUT, fill: 'forwards' };
-      zoom.current = [
-        stage.animate([{ transform: 'none' }, { transform: cameraFor(stage) }], timing),
-        scrim.animate([{ opacity: 0 }, { opacity: 1 }], timing),
-      ];
+      zoom.current = [flyInto(stage), scrim.animate([{ opacity: 0 }, { opacity: 1 }], ZOOM_TIMING)];
       section.dataset.zoom = '';
       return;
     }
@@ -146,6 +129,7 @@ export default function HeroScene({ route }) {
     if (zoom.current) {
       const animations = zoom.current;
       zoom.current = null;
+      endFlight();
       animations.forEach((animation) => {
         animation.updatePlaybackRate(-ZOOM_IN_MS / ZOOM_OUT_MS);
         animation.play();
