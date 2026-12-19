@@ -15,10 +15,10 @@ import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
 // that opened it (returnFocus), never to the top of the page.
 //
 // variant: 'card' (centred card, bottom sheet on phones), 'menu' (drops from
-// the menu button), 'full' (the Work layer).
+// the menu button), 'full' (the Work page).
 //
 // backdrop: an optional layer behind the card, inside the dialog (Work puts
-// the rooftop there, so its glass cards have a picture to frost).
+// its sites' backgrounds there).
 export default function GlassPanel({
   id,
   open,
@@ -49,8 +49,9 @@ export default function GlassPanel({
     if (!dialog) return;
 
     if (open && !dialog.open) {
-      // The Work layer waits for the camera to reach the laptop; a deep link
-      // or reduced motion fades it in straight away.
+      // Work dives in with the camera (utils/WorkRail.js), so its dialog is
+      // on screen at once and reveals itself; a deep link or reduced motion
+      // fades it in.
       if (zoom && hasNavigated() && !prefersReducedMotion()) dialog.dataset.zoom = '';
       else delete dialog.dataset.zoom;
       dialog.showModal();
@@ -112,13 +113,12 @@ function growFrom(opener, card) {
   card.style.setProperty('--origin', `${x.toFixed(1)}% ${y.toFixed(1)}%`);
 }
 
-export function CloseButton({ onClick, label, className = '', autoFocus = false }) {
+export function CloseButton({ onClick, label, className = '' }) {
   const { t } = useLang();
   return (
     <button
       type="button"
       onClick={onClick}
-      autoFocus={autoFocus}
       aria-label={label ?? t('panel.close')}
       className={`glass-button grid h-11 w-11 shrink-0 place-items-center rounded-full ${className}`}
     >

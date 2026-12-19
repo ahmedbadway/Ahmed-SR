@@ -1,5 +1,3 @@
-import plugin from 'tailwindcss/plugin';
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -8,19 +6,10 @@ export default {
       colors: {
         // All colors are sourced from CSS variables defined in src/styles/index.css.
         // This keeps a single OKLCH source of truth and avoids hardcoded hex in components.
-        bg: 'var(--bg)',
-        surface: 'var(--surface)',
-        'surface-2': 'var(--surface-2)',
         gold: 'var(--gold)',
         ink: 'var(--text)',
         muted: 'var(--text-muted)',
         faint: 'var(--text-faint)',
-        line: 'var(--border)',
-        'line-strong': 'var(--border-strong)',
-        // Translucent gold mixes. Tailwind 3 opacity modifiers (bg-gold/10)
-        // cannot act on var() colors, so the tints are explicit tokens.
-        'gold-line': 'color-mix(in oklch, var(--gold) 50%, transparent)',
-        'glass-fill': 'var(--glass-fill)',
       },
       fontFamily: {
         // AB Sans (index.css) covers Latin only, so Arabic glyphs fall through
@@ -35,19 +24,6 @@ export default {
       letterSpacing: {
         display: '-0.025em',
       },
-      zIndex: {
-        nav: 'var(--z-nav)',
-      },
-      transitionTimingFunction: {
-        out: 'var(--ease-out)',
-      },
     },
   },
-  plugins: [
-    // `can-hover:` gates hover-only motion to real pointers, so touch devices
-    // never get a stuck hover state after a tap.
-    plugin(({ addVariant }) => {
-      addVariant('can-hover', '@media (hover: hover) and (pointer: fine)');
-    }),
-  ],
 };

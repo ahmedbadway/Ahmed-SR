@@ -46,7 +46,11 @@ export const translations = {
 
     'music.soon': 'Music coming soon',
 
-    'work.title': 'Selected work',
+    // Work, the laptop (Ahmed, 2026-12-18): the sites float in the air and
+    // the one in the middle plays behind the page. The title is in Ahmed's
+    // own voice; {sites} is the counted noun from about.sites.
+    'work.eyebrow': 'Selected work · {sites} live',
+    'work.title': 'Late nights, live sites',
     'work.lead':
       'Every site here was designed from scratch and is live right now. Open any of them to see it working.',
     'work.filter': 'Filter projects by industry',
@@ -55,6 +59,8 @@ export const translations = {
     'work.filter.brands': 'Brands & stores',
     'work.filter.studios': 'Studios & services',
     'work.visit': 'Visit the live site (opens in a new tab)',
+    'work.cta': 'Visit site',
+    'work.newTab': 'opens in a new tab',
     'work.coverAlt': '{name} website, home page',
     'work.back': 'Back to the rooftop',
     'work.row': 'Projects',
@@ -189,7 +195,8 @@ export const translations = {
 
     'music.soon': 'المزيكا جاية قريب',
 
-    'work.title': 'أعمال مختارة',
+    'work.eyebrow': 'أعمال مختارة · {sites} لايف',
+    'work.title': 'سهر كتير، ومواقع شغالة',
     'work.lead': 'كل موقع هنا متصمّم من الصفر ومنشور لايف دلوقتي. افتح أي واحد وشوفه شغال.',
     'work.filter': 'فلترة المشاريع حسب المجال',
     'work.filter.all': 'الكل',
@@ -197,6 +204,8 @@ export const translations = {
     'work.filter.brands': 'براندات ومتاجر',
     'work.filter.studios': 'استوديوهات وخدمات',
     'work.visit': 'زيارة الموقع (بيفتح في تبويب جديد)',
+    'work.cta': 'افتح الموقع',
+    'work.newTab': 'بيفتح في تبويب جديد',
     'work.coverAlt': 'الصفحة الرئيسية لموقع {name}',
     'work.back': 'ارجع للسطح',
     'work.row': 'المشاريع',

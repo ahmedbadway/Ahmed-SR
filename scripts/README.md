@@ -12,9 +12,12 @@ project (for example `nefeera.png`, ideally a 1440x900 viewport captured at
 npm run images:optimize
 ```
 
-The script crops it to the 16:10 frame the Work grid uses (top-anchored),
-converts it to WebP under 200KB, and writes an 800px `-800.webp` companion
-that phones load through `srcset`.
+The script crops it to a 16:10 frame (top-anchored), converts it to WebP
+under 200KB, and writes an 800px `-800.webp` companion that phones load
+through `srcset`. Work shows the cover on a 16:9 card anchored at the top, so
+the bottom tenth of the screenshot is cut off there: keep nothing important in
+it. A project without a video (see below) also shows its cover behind the
+whole Work page, blurred.
 
 | File               | Project                 | Live site |
 | ------------------ | ----------------------- | --------- |
@@ -29,6 +32,34 @@ that phones load through `srcset`.
 | `nefeera.webp`     | Nefeera                 | https://ahmedbadway.github.io/Nefeera/ |
 | `mirva.webp`       | Mirva Jewels            | https://ahmedbadway.github.io/Mirva-jewels/ |
 | `hosni-arc.webp`   | Hosni Arc Studio        | https://www.hosniarcstudio.com/ |
+
+# Work videos
+
+Behind Work, the site in the middle plays its own hero video, muted and on a
+loop. Three sites have one; the rest show their cover. They live in
+`public/work/`, each with a poster of its first frame beside it (same name,
+`.webp`), and are named in the `video` field of `src/data/projects.js`.
+
+| File          | From (the site's own repository)           | Encoded             |
+| ------------- | ------------------------------------------ | ------------------- |
+| `dasani.mp4`  | Dasani, `public/videos/Dasani.mp4`         | 640px wide, 0.9MB   |
+| `nefeera.mp4` | Nefeera, `public/assets/video/hero.mp4`    | 464px wide, 0.7MB   |
+| `elo.mp4`     | omar-berfun, `public/video/bg.mp4`         | 960px wide, from 0.5s in, 0.6MB |
+
+The page shows them blurred and dimmed, so a small, soft file looks the same
+as the original. To add or replace one (keep it under about 1MB, no sound):
+
+```bash
+ffmpeg -i source.mp4 -an -vf "scale=640:-2:flags=lanczos,format=yuv420p" \
+  -c:v libx264 -profile:v high -level:v 4.0 -preset veryslow -refs 4 \
+  -crf 32 -g 48 -movflags +faststart public/work/<id>.mp4
+ffmpeg -i public/work/<id>.mp4 -frames:v 1 -c:v libwebp -quality 70 public/work/<id>.webp
+```
+
+then add `video: '<id>.mp4'` to the project in `src/data/projects.js`. Use
+the source's own width when it is under 640px (`scale=464:-2` for Nefeera);
+to start later in the video, put `-ss 0.5` (seconds) before `-i`. A visitor
+who asks for less motion, or saves data, sees the poster only.
 
 # Hero scene
 

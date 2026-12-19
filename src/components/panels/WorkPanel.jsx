@@ -1,123 +1,193 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { useLang } from '../../i18n/LanguageProvider.jsx';
-import { closePanel, takeOpener } from '../../hooks/useHashRoute.js';
-import { useGlassTilt } from '../../hooks/useGlassTilt.js';
-import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
-import { projects, CATEGORIES, coverSrc, coverSrcSet } from '../../data/projects.js';
+import { counted } from '../../i18n/Counted.js';
+import { closePanel, hasNavigated, takeOpener } from '../../hooks/useHashRoute.js';
+import { prefersReducedMotion, useReducedMotion } from '../../hooks/useReducedMotion.js';
+import { CATEGORIES, coverSrc, coverSrcSet, posterSrc, projects, videoSrc } from '../../data/projects.js';
 import { hideBrokenImage } from '../../utils/HideBrokenImage.js';
+import { WorkRail, onWarmWork } from '../../utils/WorkRail.js';
 import GlassPanel from './GlassPanel.jsx';
-import GlassLayers from '../GlassLayers.jsx';
-import RooftopBackdrop from '../RooftopBackdrop.jsx';
 
 const FILTERS = ['all', ...CATEGORIES];
+// A card is about three quarters of a phone's width and three eighths of a
+// laptop's (WorkRail.js); the background reuses the same file.
+const COVER_SIZES = '(min-width: 1100px) 38vw, (min-width: 640px) 55vw, 74vw';
 const laptopObject = () => takeOpener() ?? document.querySelector('.scene-hit[data-obj="laptop"]');
 
+// The projects in view, as indexes into `projects`, in Ahmed's order.
+function listFor(filter) {
+  return projects.flatMap((p, i) => (filter === 'all' || p.category === filter ? [i] : []));
+}
+
 function countFor(filter) {
-  return filter === 'all' ? projects.length : projects.filter((p) => p.category === filter).length;
+  return listFor(filter).length;
 }
 
-// One project as a pane of glass: the cover, the name, what it is, and an
-// arrow. The whole card is the link to the live site.
-function WorkCard({ project, index }) {
-  const { t, lang } = useLang();
-  const { cardRef, glareRef, handlers } = useGlassTilt(5);
-  const type = lang === 'ar' ? project.type_ar : project.type;
-
-  return (
-    <li className="work-slot" style={{ '--i': index }} {...handlers}>
-      <a
-        ref={cardRef}
-        href={project.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${project.name}, ${type}. ${t('work.visit')}`}
-        className="work-item glass-card"
-      >
-        <GlassLayers glareRef={glareRef} />
-        <span className="work-cover">
-          <img
-            src={coverSrc(project.image)}
-            srcSet={coverSrcSet(project.image)}
-            sizes="(min-width: 768px) 26rem, 82vw"
-            width="1600"
-            height="1000"
-            alt={t('work.coverAlt').replace('{name}', project.name)}
-            loading="lazy"
-            decoding="async"
-            onError={hideBrokenImage}
-          />
-        </span>
-        <span className="work-body">
-          <span className="flex items-start justify-between gap-4">
-            <span className="min-w-0">
-              <span className="block font-display text-[1.35rem] font-semibold leading-tight tracking-tight text-ink">
-                {project.name}
-              </span>
-              <span className="mt-1.5 block text-sm text-muted">
-                {type}
-                <span aria-hidden="true" className="px-1.5 text-faint">
-                  /
-                </span>
-                {t(`work.filter.${project.category}`)}
-              </span>
-            </span>
-            <span aria-hidden="true" className="work-arrow">
-              <ArrowUpRight size={16} weight="bold" className="rtl:-scale-x-100" />
-            </span>
-          </span>
-          <span className="mt-3 block text-pretty text-[0.925rem] leading-relaxed text-muted">
-            {lang === 'ar' ? project.description_ar : project.description}
-          </span>
-        </span>
-      </a>
-    </li>
-  );
-}
-
-// Laptop -> Work: the camera flies into the laptop screen (HeroScene), then
-// this full-screen layer fades in over it, with the rooftop behind its glass.
-// The projects sit in one row of glass cards that slides sideways: swiped on
-// phones, the arrows (or a trackpad) on desktop. The back control (and
-// Escape, and browser Back) flies the camera back out.
+// Laptop -> Work (Ahmed, 2026-12-18). The camera flies into the laptop, the
+// first site plays on its screen, and the screen opens out into this page
+// (utils/WorkRail.js runs the dive, the floating and the drag). The sites
+// float in the air as wide cards; the one in the middle shows behind the
+// whole page, its own video where it has one, and its details sit under it
+// with a gold button to the live site. A tap on the middle card opens the
+// site too; a tap on a card at the side brings it to the middle. Arrows,
+// a drag, a swipe or the keyboard move along; the filter narrows the row.
+// The back pill, Escape and browser Back fly the camera out to the rooftop.
 export default function WorkPanel({ open }) {
   const { t, lang } = useLang();
+  const reduced = useReducedMotion();
   const [filter, setFilter] = useState('all');
-  const [current, setCurrent] = useState(0);
-  const trackRef = useRef(null);
-  const visible = filter === 'all' ? projects : projects.filter((p) => p.category === filter);
+  const [active, setActive] = useState(0);
+  // The backgrounds and the covers stay out of the page until Work is on its
+  // way (a pointer on the laptop, or the page opening), so the rooftop loads
+  // nothing extra.
+  const [armed, setArmed] = useState(false);
+  // Backgrounds that have been near the middle keep their picture.
+  const [seen, setSeen] = useState(() => new Set());
+  const list = useMemo(() => listFor(filter), [filter]);
+  const index = list[Math.min(active, list.length - 1)];
+  const project = projects[index];
 
-  // A new filter starts the row from its first card.
+  const pageRef = useRef(null);
+  const stageRef = useRef(null);
+  const railRef = useRef(null);
+  const refs = useRef({ slots: [], swings: [], bgs: [], shade: null });
+  const engine = useRef(null);
+  const focusCard = useRef(false);
+
   useEffect(() => {
-    trackRef.current?.scrollTo({ left: 0 });
-    setCurrent(0);
-  }, [filter]);
-
-  // The counter follows the card nearest the row's start edge. scrollLeft
-  // runs negative under RTL, so the distance is taken as an absolute value.
-  const onScroll = () => {
-    const track = trackRef.current;
-    const first = track?.firstElementChild;
-    if (!first) return;
-    const step = first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0');
-    setCurrent(Math.min(visible.length - 1, Math.round(Math.abs(track.scrollLeft) / step)));
-  };
-
-  // One card per press. "Next" always means further along the reading
-  // direction, which is leftward under RTL.
-  const slide = (by) => {
-    const track = trackRef.current;
-    const first = track?.firstElementChild;
-    if (!first) return;
-    const step = first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0');
-    track.scrollBy({
-      left: by * step * (lang === 'ar' ? -1 : 1),
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    const rail = new WorkRail({
+      page: pageRef.current,
+      stage: stageRef.current,
+      rail: railRef.current,
+      refs: refs.current,
+      count: projects.length,
+      onSelect: setActive,
     });
+    engine.current = rail;
+    return () => {
+      rail.destroy();
+      engine.current = null;
+    };
+  }, []);
+
+  useEffect(() => onWarmWork(() => setArmed(true)), []);
+
+  useEffect(() => {
+    engine.current?.update({ list, active, rtl: lang === 'ar', reduced });
+  }, [list, active, lang, reduced]);
+
+  useEffect(() => {
+    const rail = engine.current;
+    if (!rail) return;
+    if (open) {
+      setArmed(true);
+      // The dive follows the camera, which only moves for a visitor already
+      // on the rooftop (not a deep link) who has not asked for less motion.
+      rail.open({ dive: hasNavigated() && !prefersReducedMotion() });
+    } else {
+      rail.close();
+    }
+  }, [open]);
+
+  // The middle site and its neighbours get their background ready. Once
+  // the laptop is warm, the first site's video starts loading too.
+  useEffect(() => {
+    if (!armed) return;
+    const near = [list[active - 1], list[active], list[active + 1]].filter((i) => i !== undefined);
+    setSeen((prev) => (near.every((i) => prev.has(i)) ? prev : new Set([...prev, ...near])));
+  }, [armed, list, active]);
+
+  useEffect(() => {
+    if (!armed) return;
+    const first = refs.current.bgs[list[active]]?.firstElementChild;
+    if (first?.tagName === 'VIDEO') first.preload = 'auto';
+    // Only when the backgrounds first appear.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [armed]);
+
+  // Keyboard: focus stays on the card in the middle as it changes.
+  useEffect(() => {
+    if (!focusCard.current) return;
+    focusCard.current = false;
+    refs.current.slots[index]?.querySelector('.work-card')?.focus({ preventScroll: true });
+  }, [index]);
+
+  const choose = (next) => {
+    if (next === filter) return;
+    setFilter(next);
+    setActive(0);
   };
 
-  const atStart = current === 0;
-  const atEnd = current >= visible.length - 1;
+  const go = (by) => setActive((current) => Math.min(list.length - 1, Math.max(0, current + by)));
+
+  // The arrows follow the reading direction: "next" is leftward in Arabic.
+  const onKeyDown = (event) => {
+    const forward = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight';
+    const back = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+    let next = null;
+    if (event.key === forward) next = active + 1;
+    else if (event.key === back) next = active - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = list.length - 1;
+    if (next === null || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest('.work-chips')) return;
+    event.preventDefault();
+    focusCard.current = Boolean(event.target.closest('.work-card'));
+    setActive(Math.min(list.length - 1, Math.max(0, next)));
+  };
+
+  const type = (p) => (lang === 'ar' ? p.type_ar : p.type);
+  const position = t('work.position').replace('{n}', active + 1).replace('{total}', list.length);
+  const sites = counted(t, lang, 'about.sites', projects.length);
+
+  const backdrop = (
+    <div className="work-bg" aria-hidden="true">
+      {armed
+        ? projects.map((p, i) => {
+            const keep = (el) => {
+              refs.current.bgs[i] = el;
+            };
+            if (p.video) {
+              return (
+                <div key={p.id} ref={keep} className="work-bg-layer" data-kind="video">
+                  <video
+                    className="work-bg-media"
+                    src={videoSrc(p.video)}
+                    poster={posterSrc(p.video)}
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                  />
+                </div>
+              );
+            }
+            if (!seen.has(i)) return null;
+            return (
+              <div key={p.id} ref={keep} className="work-bg-layer" data-kind="image">
+                <img
+                  className="work-bg-media"
+                  src={coverSrc(p.image)}
+                  srcSet={coverSrcSet(p.image)}
+                  sizes={COVER_SIZES}
+                  alt=""
+                  decoding="async"
+                  draggable="false"
+                  onError={hideBrokenImage}
+                />
+              </div>
+            );
+          })
+        : null}
+      <div
+        ref={(el) => {
+          refs.current.shade = el;
+        }}
+        className="work-bg-shade"
+      />
+    </div>
+  );
 
   return (
     <GlassPanel
@@ -127,76 +197,148 @@ export default function WorkPanel({ open }) {
       labelledBy="work-title"
       variant="full"
       zoom
-      cardClassName="work-card"
-      backdrop={<RooftopBackdrop />}
+      cardClassName="work"
+      backdrop={backdrop}
     >
-      <div className="work-bar">
-        <div className="shell flex items-center">
-          <button type="button" onClick={closePanel} className="glass-pill">
+      <div ref={pageRef} className="work-page" onKeyDown={onKeyDown}>
+        <header className="work-head">
+          <button type="button" onClick={closePanel} className="glass-pill work-back">
             <ArrowLeft size={16} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
             {t('work.back')}
           </button>
-        </div>
-      </div>
-
-      <div className="work-head shell">
-        <div>
-          <h2
-            id="work-title"
-            className="font-display text-[clamp(2.4rem,5.4vw,4.5rem)] font-semibold leading-[1.02] tracking-display text-ink"
-          >
+          <p className="work-eyebrow font-mono">{t('work.eyebrow').replace('{sites}', sites)}</p>
+          <h2 id="work-title" className="work-title font-display">
             {t('work.title')}
           </h2>
-          <p className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">{t('work.lead')}</p>
-        </div>
-
-        <div role="group" aria-label={t('work.filter')} className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => {
-            const on = filter === f;
-            return (
-              <button key={f} type="button" aria-pressed={on} onClick={() => setFilter(f)} className="filter-chip">
+          <p className="work-lead">{t('work.lead')}</p>
+          <div role="group" aria-label={t('work.filter')} className="work-chips">
+            {FILTERS.map((f) => (
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => choose(f)} className="filter-chip">
                 {t(`work.filter.${f}`)}
-                <span className="font-mono text-xs tabular-nums">{countFor(f)}</span>
+                <span className="filter-count font-mono tabular-nums">{countFor(f)}</span>
               </button>
-            );
-          })}
-        </div>
-      </div>
+            ))}
+          </div>
+        </header>
 
-      <section aria-label={t('work.row')} className="work-rail">
-        {/* Keyed by the filter, so a new selection fades in as one set. */}
-        <ul key={filter} ref={trackRef} onScroll={onScroll} className="work-track">
-          {visible.map((p, index) => (
-            <WorkCard key={p.id} project={p} index={index} />
-          ))}
-        </ul>
+        <section ref={stageRef} className="work-stage" aria-label={t('work.row')}>
+          <ul ref={railRef} className="work-rail">
+            {projects.map((p, i) => {
+              const at = list.indexOf(i);
+              const middle = i === index;
+              // Two cards either side of the middle load ahead of time, so
+              // the next one is ready before it slides in; the rest wait.
+              const ahead = armed && at >= 0 && Math.abs(at - active) <= 2;
+              return (
+                <li
+                  key={p.id}
+                  ref={(el) => {
+                    refs.current.slots[i] = el;
+                  }}
+                  className="work-slot"
+                  aria-hidden={at >= 0 ? undefined : 'true'}
+                  data-active={middle ? '' : undefined}
+                >
+                  <div
+                    ref={(el) => {
+                      refs.current.swings[i] = el;
+                    }}
+                    className="work-swing"
+                  >
+                    <a
+                      className="work-card"
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      draggable="false"
+                      data-index={i}
+                      tabIndex={middle ? 0 : -1}
+                      aria-label={`${p.name}, ${type(p)}. ${t('work.visit')}`}
+                    >
+                      <span className="work-card-name" aria-hidden="true">
+                        {p.name}
+                      </span>
+                      <img
+                        src={coverSrc(p.image)}
+                        srcSet={coverSrcSet(p.image)}
+                        sizes={COVER_SIZES}
+                        width="1600"
+                        height="1000"
+                        alt={t('work.coverAlt').replace('{name}', p.name)}
+                        loading={ahead ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable="false"
+                        onError={hideBrokenImage}
+                      />
+                    </a>
+                  </div>
+                  <span className="work-tag font-mono" aria-hidden="true">
+                    {t(`work.filter.${p.category}`)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-        <div className="shell work-controls">
-          <p className="font-mono text-sm tabular-nums text-muted">
-            {t('work.position').replace('{n}', current + 1).replace('{total}', visible.length)}
-          </p>
-          <div className="flex gap-2">
+        <div className="work-caption">
+          <div className="work-dots" aria-hidden="true">
+            {list.map((i, j) => (
+              <span key={projects[i].id} data-on={j === active ? '' : undefined} />
+            ))}
+          </div>
+          {/* Keyed by the project, so each new one fades in as a whole. */}
+          <div key={project.id} className="work-detail">
+            <h3 className="work-name font-display">{project.name}</h3>
+            <p className="work-meta">
+              {type(project)}
+              <span aria-hidden="true" className="work-sep">
+                ·
+              </span>
+              {t(`work.filter.${project.category}`)}
+            </p>
+            <p className="work-desc">{lang === 'ar' ? project.description_ar : project.description}</p>
+            <ul className="work-tech">
+              {project.tech.map((name) => (
+                <li key={name} dir="ltr">
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="work-controls">
             <button
               type="button"
-              onClick={() => slide(-1)}
-              disabled={atStart}
+              onClick={() => go(-1)}
+              disabled={active === 0}
               aria-label={t('work.prev')}
               className="glass-button work-step"
             >
               <ArrowLeft size={18} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
             </button>
+            <p className="work-count font-mono tabular-nums">{position}</p>
+            <a href={project.url} target="_blank" rel="noopener noreferrer" className="work-visit">
+              {t('work.cta')}
+              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
+              <span className="sr-only">{`: ${project.name} (${t('work.newTab')})`}</span>
+            </a>
+            {/* Balances the counter, so the gold button sits in the middle. */}
+            <span className="work-count" aria-hidden="true" />
             <button
               type="button"
-              onClick={() => slide(1)}
-              disabled={atEnd}
+              onClick={() => go(1)}
+              disabled={active >= list.length - 1}
               aria-label={t('work.next')}
               className="glass-button work-step"
             >
               <ArrowRight size={18} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
             </button>
           </div>
+          <p className="sr-only" aria-live="polite">
+            {`${project.name}, ${position}`}
+          </p>
         </div>
-      </section>
+      </div>
     </GlassPanel>
   );
 }

@@ -25,6 +25,15 @@ export const CROP = { x: 0.1103, w: 0.7529 };
 
 // The laptop screen, the point the camera flies into when Work opens.
 export const LAPTOP_SCREEN = { x: 74.96, y: 70.12, w: 12.57, h: 20.44 };
+// Its glass, where Work's first site plays as the camera flies in
+// (utils/WorkRail.js): the corners clockwise from top left, in percent of the
+// scene. The laptop is seen from the side, so it is not a rectangle.
+export const LAPTOP_GLASS = [
+  [70.33, 59.83],
+  [80.77, 60.87],
+  [79.08, 76.89],
+  [68.64, 74.41],
+];
 
 // Stars fade out between these heights (percent of the scene), so they never
 // cross the pyramids (tip at 39.7%), the lanterns or the wall.
