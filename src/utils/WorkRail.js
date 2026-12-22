@@ -617,7 +617,11 @@ export class WorkRail {
       video.preload = 'auto';
       video
         .play()
-        .catch(() => this.blocked.add(video))
+        .catch((error) => {
+          // Passed by before it could start: the pause ended this play, not
+          // the browser, so it plays when its site comes back.
+          if (error?.name !== 'AbortError') this.blocked.add(video);
+        })
         .finally(() => this.pending.delete(video));
     } else if (!video.paused) {
       video.pause();

@@ -640,6 +640,34 @@ test.describe('panels', () => {
     await expect(panel.locator('a.work-card[tabindex="0"]')).toHaveCount(1);
   });
 
+  test('a site passed before its video has loaded plays it when it comes back', async ({ page }) => {
+    // The videos stay on their way until the row has moved on.
+    let arrive;
+    const arrived = new Promise((resolve) => {
+      arrive = resolve;
+    });
+    await page.route(/\/work\/.*\.mp4$/, async (route) => {
+      await arrived;
+      await route.continue();
+    });
+    await page.goto('/#/work');
+    const h264 = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    test.skip(!h264, 'This browser has no H.264.');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const video = panel.locator('.work-bg video').first();
+    await expect(video).toHaveJSProperty('paused', false);
+    const next = panel.getByRole('button', { name: 'Next project' });
+    await next.click();
+    await next.click();
+    await expect(video).toHaveJSProperty('paused', true);
+    arrive();
+    const previous = panel.getByRole('button', { name: 'Previous project' });
+    await previous.click();
+    await previous.click();
+    await expect.poll(() => video.evaluate((el) => el.currentTime)).toBeGreaterThan(0);
+  });
+
   test('every Work cover loads as its card comes by', async ({ page }) => {
     await page.goto('/#/work');
     const panel = workPanel(page);
