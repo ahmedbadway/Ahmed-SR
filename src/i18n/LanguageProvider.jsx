@@ -12,8 +12,12 @@ const LanguageContext = createContext(null);
 
 function readInitial() {
   if (typeof window === 'undefined') return 'en';
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === 'ar' || stored === 'en' ? stored : 'en';
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'ar' ? 'ar' : 'en';
+  } catch {
+    // Storage blocked (a strict browser setting): every visit starts in English.
+    return 'en';
+  }
 }
 
 export function LanguageProvider({ children }) {

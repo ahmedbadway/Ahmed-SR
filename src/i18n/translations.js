@@ -31,6 +31,8 @@ export const translations = {
     'scene.me': 'About me',
     'scene.laptop': 'See my work',
     'scene.tea': 'Build your design',
+    // On the tea for a moment, when its page could not be loaded.
+    'scene.tea.missed': 'No connection? Tap again',
     'scene.phone': 'Contact me',
     // The radio on the wall plays the music; before the track exists it says
     // music.soon instead.
@@ -182,6 +184,7 @@ export const translations = {
     'scene.me': 'عنّي',
     'scene.laptop': 'شوف شغلي',
     'scene.tea': 'اعمل تصميمك',
+    'scene.tea.missed': 'النت فصل؟ دوس تاني',
     'scene.phone': 'كلّمني',
     'scene.radio.play': 'شغّل الراديو',
     'scene.radio.pause': 'اقفل الراديو',

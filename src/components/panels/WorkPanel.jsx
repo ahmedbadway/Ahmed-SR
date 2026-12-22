@@ -306,11 +306,14 @@ export default function WorkPanel({ open }) {
               ))}
             </ul>
           </div>
+          {/* The arrows are aria-disabled at either end, not disabled: a
+              disabled button drops the keyboard's focus, and the arrow keys
+              stop with it. */}
           <div className="work-controls">
             <button
               type="button"
               onClick={() => go(-1)}
-              disabled={active === 0}
+              aria-disabled={active === 0 ? 'true' : undefined}
               aria-label={t('work.prev')}
               className="glass-button work-step"
             >
@@ -327,7 +330,7 @@ export default function WorkPanel({ open }) {
             <button
               type="button"
               onClick={() => go(1)}
-              disabled={active >= list.length - 1}
+              aria-disabled={active >= list.length - 1 ? 'true' : undefined}
               aria-label={t('work.next')}
               className="glass-button work-step"
             >

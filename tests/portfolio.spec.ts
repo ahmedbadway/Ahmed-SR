@@ -135,6 +135,27 @@ test.describe('page shell', () => {
     await expect(object(page, 'tea')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('works in a browser that blocks storage', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      for (const name of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(window, name, {
+          get() {
+            throw new DOMException('Access is denied for this document.', 'SecurityError');
+          },
+        });
+      }
+    });
+    await page.goto('/');
+    // The prerendered page is there either way: the menu and the switch to
+    // Arabic only work once the app is.
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await menuPanel(page).getByRole('button', { name: 'العربية' }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('rooftop scene', () => {
@@ -619,6 +640,51 @@ test.describe('panels', () => {
     await expect(panel.locator('a.work-card[tabindex="0"]')).toHaveCount(1);
   });
 
+  test('an arrow button keeps focus at the last site, and the arrow keys carry on from there', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Arrow keys are a keyboard concern.');
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const next = panel.getByRole('button', { name: 'Next project' });
+    await next.focus();
+    await page.keyboard.press('End');
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(workLive(panel)).toHaveText(new RegExp(` ${PROJECT_COUNT - 1} of ${PROJECT_COUNT}$`));
+  });
+
+  test('a site passed before its video has loaded plays it when it comes back', async ({ page }) => {
+    // The videos stay on their way until the row has moved on.
+    let arrive;
+    const arrived = new Promise((resolve) => {
+      arrive = resolve;
+    });
+    await page.route(/\/work\/.*\.mp4$/, async (route) => {
+      await arrived;
+      await route.continue();
+    });
+    await page.goto('/#/work');
+    const h264 = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    test.skip(!h264, 'This browser has no H.264.');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const video = panel.locator('.work-bg video').first();
+    await expect(video).toHaveJSProperty('paused', false);
+    const next = panel.getByRole('button', { name: 'Next project' });
+    await next.click();
+    await next.click();
+    await expect(video).toHaveJSProperty('paused', true);
+    arrive();
+    const previous = panel.getByRole('button', { name: 'Previous project' });
+    await previous.click();
+    await previous.click();
+    await expect.poll(() => video.evaluate((el) => el.currentTime)).toBeGreaterThan(0);
+  });
+
   test('every Work cover loads as its card comes by', async ({ page }) => {
     await page.goto('/#/work');
     const panel = workPanel(page);
@@ -870,6 +936,40 @@ test.describe('reduced motion', () => {
   });
 });
 
+test.describe('reduced transparency', () => {
+  test('the controls that float on a picture turn solid, and stay solid under the pointer', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be asked for this setting.');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    });
+    const solid = async (selector) => {
+      const control = page.locator(selector).first();
+      for (const hover of [false, true]) {
+        if (hover) await control.hover();
+        await control.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+        await expect(control).toHaveCSS('backdrop-filter', 'none');
+        // See-through colours carry an alpha: "oklch(0.24 0.03 258 / 0.55)".
+        await expect(control).toHaveCSS('background-color', /^oklch\([^/]+\)$/);
+      }
+    };
+    await page.goto('/');
+    await solid('.menu-button');
+    for (const [route, controls] of Object.entries({
+      about: ['.about-close'],
+      work: ['.work-back', '.work-step'],
+      build: ['.tea-close'],
+    })) {
+      await page.goto(`/#/${route}`);
+      await page.reload();
+      for (const selector of controls) await solid(selector);
+    }
+  });
+});
+
 test.describe('music', () => {
   test('the radio plays the music; until the track exists it says so and requests nothing', async ({
     page,
@@ -903,11 +1003,51 @@ test.describe('music', () => {
     await expect(radio).toHaveAccessibleName(RADIO.off.en);
     await expect(page.locator('.scene-dial')).not.toHaveAttribute('data-on', '');
   });
+
+  test('the music stops when the visitor leaves the tab and comes back when they do', async ({ page, request }) => {
+    test.skip(!(await hasTrack(request)), 'There is no track yet.');
+    // The player is not in the page, so keep hold of it as it is made.
+    await page.addInitScript(() => {
+      const { Audio } = window;
+      window.Audio = function (src) {
+        window.player = new Audio(src);
+        return window.player;
+      };
+    });
+    const player = () => page.evaluate(() => ({ playing: !window.player.paused, volume: window.player.volume }));
+    // A page under test never really leaves the screen, so it is told it did.
+    const leave = (hidden) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+    await page.goto('/');
+    const radio = object(page, 'radio');
+    await radio.click();
+    await expect.poll(player).toEqual({ playing: true, volume: 0.6 });
+
+    await leave(true);
+    expect((await player()).playing).toBe(false);
+    // The radio is still on: only the visitor has gone.
+    await expect(radio).toHaveAccessibleName(RADIO.on.en);
+    await leave(false);
+    await expect.poll(player).toEqual({ playing: true, volume: 0.6 });
+
+    // Turned off, it stays off.
+    await radio.click();
+    await expect.poll(player).toEqual({ playing: false, volume: 0 });
+    await leave(true);
+    await leave(false);
+    expect((await player()).playing).toBe(false);
+  });
 });
 
 // The glass takes a few seconds with each answer (the hot water and the
 // spoon the longest).
 const BREW = { timeout: 15_000 };
+
+// The page's code, which is only fetched for a visitor who goes for the tea.
+const TEA_FILE = /\/assets\/TeaPanel-[\w-]+\.js$/;
 
 const teaRing = (page, lang = 'en') => teaPage(page, lang).locator('.tea-ring');
 
@@ -1071,6 +1211,47 @@ test.describe('build your design (the tea)', () => {
     expect(type.x + type.width / 2).toBeGreaterThan(page.viewportSize().width / 2);
     await onScreen(page, send);
     await noOverflow(page);
+  });
+
+  test('with no connection the rooftop stays up, the tea says so, and the next tap opens it', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/');
+    await context.setOffline(true);
+    const tea = object(page, 'tea');
+    await tea.click();
+    await expect(tea).toHaveAccessibleName('No connection? Tap again');
+    await expect(tea.locator('.scene-label')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.scene [role="status"]')).toHaveText('Build your design: No connection? Tap again');
+    await expect(page).not.toHaveURL(/#\/build/);
+
+    await context.setOffline(false);
+    await tea.click();
+    await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
+    await expect(tea.locator('.scene-label')).toHaveText('Build your design');
+  });
+
+  test('in a tab left open through a deploy the tea reloads the page, once', async ({ page }) => {
+    // The old build's file is gone; a fresh page brings the new build's, and
+    // then, in the second round, that one is missing too.
+    for (const back of [true, false]) {
+      let reloads = 0;
+      const count = (request) => {
+        if (request.isNavigationRequest()) reloads += 1;
+      };
+      await page.route(TEA_FILE, (route) =>
+        back && reloads ? route.continue() : route.fulfill({ status: 404, body: '' })
+      );
+      await page.goto('/');
+      page.on('request', count);
+      await object(page, 'tea').click();
+      if (back) await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
+      else await expect(object(page, 'tea')).toHaveAttribute('data-says', '');
+      expect(reloads).toBe(1);
+      page.off('request', count);
+      await page.unroute(TEA_FILE);
+    }
   });
 
   test('with reduced motion the glass fades in where it stands, and the tea is still made', async ({ page }) => {

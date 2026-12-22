@@ -41,7 +41,7 @@ const TOUR_GAP_MS = 550; // dark between two names (the fade-out is 450ms)
 const TOUR_REST_MS = 1200; // a longer breath before the loop starts over
 const TOUR_RESUME_MS = 900; // back after a hover, a focus or a closed panel
 
-export default function HeroScene({ route }) {
+export default function HeroScene({ route, teaMissed }) {
   const { t } = useLang();
   const stageRef = useRef(null);
   const titleRef = useRef(null);
@@ -62,7 +62,9 @@ export default function HeroScene({ route }) {
   const [focusing, setFocusing] = useState(false);
   const nextName = useRef(0);
   const tourStarted = useRef(false);
-  const held = hovering || focusing || radioSays;
+  // The tea's name also gives way for a moment when its page did not open
+  // (useTeaPanel.js), and that has to be the only name on screen too.
+  const held = hovering || focusing || radioSays || teaMissed;
 
   useEffect(() => {
     // Names fading in and out move nothing, so reduced motion keeps the loop.
@@ -246,6 +248,7 @@ export default function HeroScene({ route }) {
               href={`#${obj.route}`}
               className="scene-hit"
               data-obj={obj.id}
+              data-says={obj.id === 'tea' && teaMissed ? '' : undefined}
               data-lit={lit(obj.id)}
               onClick={onObject}
               style={hitStyle(obj)}
@@ -254,7 +257,7 @@ export default function HeroScene({ route }) {
                 <span key={i} className="scene-hit-extra" aria-hidden="true" style={extraStyle(rect)} />
               ))}
               <span className="scene-label" data-side={obj.label.side}>
-                {t(obj.labelKey)}
+                {t(obj.id === 'tea' && teaMissed ? 'scene.tea.missed' : obj.labelKey)}
               </span>
             </a>
           )
@@ -328,6 +331,11 @@ export default function HeroScene({ route }) {
           </span>
         </p>
       </div>
+
+      {/* The same news as the tea's label, for screen readers. */}
+      <p className="sr-only" role="status">
+        {teaMissed ? `${t('scene.tea')}: ${t('scene.tea.missed')}` : ''}
+      </p>
     </section>
   );
 }
