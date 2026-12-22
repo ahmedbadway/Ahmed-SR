@@ -150,6 +150,14 @@
 
   color-scheme: dark;
 }
+/* Reduce transparency: the buttons' fills turn solid too, at rest and under
+   the pointer. The same tones they make over --glass-solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: oklch(0.286 0.027 259);
+    --glass-fill-hover: oklch(0.34 0.024 259);
+  }
+}
 
 /* ============================================================
    Base
@@ -1081,9 +1089,7 @@ html[dir='rtl'] .scene-hint-inner {
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass-panel:not(.work),
-  .scene-label,
-  .menu-button,
-  .about-close {
+  .scene-label {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2606,9 +2612,12 @@ html[dir='rtl'] .tea-hint {
   }
 }
 
-/* Reduce transparency: the X, the bubbles and the circles turn solid. It
-   comes after their own rules so it wins over them. */
+/* Reduce transparency: the controls that float on a picture turn solid (the
+   menu button, both X's, the bubbles and the circles). It comes after their
+   own rules so it wins over them. */
 @media (prefers-reduced-transparency: reduce) {
+  .menu-button,
+  .about-close,
   .tea-close,
   .tea-bubble,
   .tea-pick-button {

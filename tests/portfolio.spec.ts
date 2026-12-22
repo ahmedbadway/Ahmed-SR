@@ -936,6 +936,40 @@ test.describe('reduced motion', () => {
   });
 });
 
+test.describe('reduced transparency', () => {
+  test('the controls that float on a picture turn solid, and stay solid under the pointer', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be asked for this setting.');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    });
+    const solid = async (selector) => {
+      const control = page.locator(selector).first();
+      for (const hover of [false, true]) {
+        if (hover) await control.hover();
+        await control.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+        await expect(control).toHaveCSS('backdrop-filter', 'none');
+        // See-through colours carry an alpha: "oklch(0.24 0.03 258 / 0.55)".
+        await expect(control).toHaveCSS('background-color', /^oklch\([^/]+\)$/);
+      }
+    };
+    await page.goto('/');
+    await solid('.menu-button');
+    for (const [route, controls] of Object.entries({
+      about: ['.about-close'],
+      work: ['.work-back', '.work-step'],
+      build: ['.tea-close'],
+    })) {
+      await page.goto(`/#/${route}`);
+      await page.reload();
+      for (const selector of controls) await solid(selector);
+    }
+  });
+});
+
 test.describe('music', () => {
   test('the radio plays the music; until the track exists it says so and requests nothing', async ({
     page,
