@@ -73,6 +73,20 @@ function ramp(to, ms, done) {
   fade = requestAnimationFrame(step);
 }
 
+// The music goes with the visitor: it stops when they leave the tab (for a
+// live site opened from Work, another app, a locked phone) and fades back in
+// when they return. The radio itself stays on, as they left it.
+function onVisibility() {
+  if (document.hidden) {
+    // At once: a hidden tab runs no frames, so nothing in it can fade.
+    attempt++;
+    cancelAnimationFrame(fade);
+    audio.pause();
+  } else if (state.playing) {
+    playMusic();
+  }
+}
+
 // The control shows "playing" at once (the radio's dial lights up while the
 // track is still loading) and steps back if the browser refuses to play.
 export function playMusic(volume = state.volume) {
@@ -80,6 +94,7 @@ export function playMusic(volume = state.volume) {
   if (!audio) {
     audio = new Audio(SRC);
     audio.loop = true;
+    document.addEventListener('visibilitychange', onVisibility);
   }
   cancelAnimationFrame(fade);
   audio.volume = 0;

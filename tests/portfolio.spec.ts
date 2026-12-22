@@ -969,6 +969,43 @@ test.describe('music', () => {
     await expect(radio).toHaveAccessibleName(RADIO.off.en);
     await expect(page.locator('.scene-dial')).not.toHaveAttribute('data-on', '');
   });
+
+  test('the music stops when the visitor leaves the tab and comes back when they do', async ({ page, request }) => {
+    test.skip(!(await hasTrack(request)), 'There is no track yet.');
+    // The player is not in the page, so keep hold of it as it is made.
+    await page.addInitScript(() => {
+      const { Audio } = window;
+      window.Audio = function (src) {
+        window.player = new Audio(src);
+        return window.player;
+      };
+    });
+    const player = () => page.evaluate(() => ({ playing: !window.player.paused, volume: window.player.volume }));
+    // A page under test never really leaves the screen, so it is told it did.
+    const leave = (hidden) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+    await page.goto('/');
+    const radio = object(page, 'radio');
+    await radio.click();
+    await expect.poll(player).toEqual({ playing: true, volume: 0.6 });
+
+    await leave(true);
+    expect((await player()).playing).toBe(false);
+    // The radio is still on: only the visitor has gone.
+    await expect(radio).toHaveAccessibleName(RADIO.on.en);
+    await leave(false);
+    await expect.poll(player).toEqual({ playing: true, volume: 0.6 });
+
+    // Turned off, it stays off.
+    await radio.click();
+    await expect.poll(player).toEqual({ playing: false, volume: 0 });
+    await leave(true);
+    await leave(false);
+    expect((await player()).playing).toBe(false);
+  });
 });
 
 // The glass takes a few seconds with each answer (the hot water and the
