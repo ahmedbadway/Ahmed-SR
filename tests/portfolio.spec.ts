@@ -135,6 +135,27 @@ test.describe('page shell', () => {
     await expect(object(page, 'tea')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('works in a browser that blocks storage', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      for (const name of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(window, name, {
+          get() {
+            throw new DOMException('Access is denied for this document.', 'SecurityError');
+          },
+        });
+      }
+    });
+    await page.goto('/');
+    // The prerendered page is there either way: the menu and the switch to
+    // Arabic only work once the app is.
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await menuPanel(page).getByRole('button', { name: 'العربية' }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('rooftop scene', () => {
