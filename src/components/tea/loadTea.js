@@ -1,8 +1,24 @@
 import { GLASS_SRC, HERO_GLASS_SRC } from '../../data/TeaGeometry.js';
 
 // The tea page is loaded on demand: most visits never open it, so it stays
-// out of the first bundle (App.jsx).
+// out of the first bundle (useTeaPanel.js).
 export const loadTeaPanel = () => import('./TeaPanel.jsx');
+
+// How long the site gets to answer.
+const ANSWER_MS = 5000;
+
+// Whether the site answers right now. After a failed load it tells a tab left
+// open through a deploy (its files are gone) from a dropped connection.
+export const siteAnswers = () =>
+  fetch(window.location.pathname, {
+    method: 'HEAD',
+    cache: 'no-store',
+    // Missing in older browsers, which wait for as long as it takes.
+    signal: AbortSignal.timeout?.(ANSWER_MS),
+  }).then(
+    (response) => response.ok,
+    () => false
+  );
 
 // How long after the page has loaded the tea page is fetched anyway.
 const WARM_MS = 3000;

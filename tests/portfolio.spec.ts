@@ -909,6 +909,9 @@ test.describe('music', () => {
 // spoon the longest).
 const BREW = { timeout: 15_000 };
 
+// The page's code, which is only fetched for a visitor who goes for the tea.
+const TEA_FILE = /\/assets\/TeaPanel-[\w-]+\.js$/;
+
 const teaRing = (page, lang = 'en') => teaPage(page, lang).locator('.tea-ring');
 
 // The bubbles drift round the glass, so a click skips Playwright's wait for a
@@ -1071,6 +1074,47 @@ test.describe('build your design (the tea)', () => {
     expect(type.x + type.width / 2).toBeGreaterThan(page.viewportSize().width / 2);
     await onScreen(page, send);
     await noOverflow(page);
+  });
+
+  test('with no connection the rooftop stays up, the tea says so, and the next tap opens it', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/');
+    await context.setOffline(true);
+    const tea = object(page, 'tea');
+    await tea.click();
+    await expect(tea).toHaveAccessibleName('No connection? Tap again');
+    await expect(tea.locator('.scene-label')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.scene [role="status"]')).toHaveText('Build your design: No connection? Tap again');
+    await expect(page).not.toHaveURL(/#\/build/);
+
+    await context.setOffline(false);
+    await tea.click();
+    await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
+    await expect(tea.locator('.scene-label')).toHaveText('Build your design');
+  });
+
+  test('in a tab left open through a deploy the tea reloads the page, once', async ({ page }) => {
+    // The old build's file is gone; a fresh page brings the new build's, and
+    // then, in the second round, that one is missing too.
+    for (const back of [true, false]) {
+      let reloads = 0;
+      const count = (request) => {
+        if (request.isNavigationRequest()) reloads += 1;
+      };
+      await page.route(TEA_FILE, (route) =>
+        back && reloads ? route.continue() : route.fulfill({ status: 404, body: '' })
+      );
+      await page.goto('/');
+      page.on('request', count);
+      await object(page, 'tea').click();
+      if (back) await expect(teaPage(page).getByRole('heading', { name: TEA.en.questions[0] })).toBeVisible();
+      else await expect(object(page, 'tea')).toHaveAttribute('data-says', '');
+      expect(reloads).toBe(1);
+      page.off('request', count);
+      await page.unroute(TEA_FILE);
+    }
   });
 
   test('with reduced motion the glass fades in where it stands, and the tea is still made', async ({ page }) => {
