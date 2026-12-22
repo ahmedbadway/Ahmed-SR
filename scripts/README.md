@@ -19,6 +19,20 @@ the bottom tenth of the screenshot is cut off there: keep nothing important in
 it. A project without a video (see below) also shows its cover behind the
 whole Work page, blurred.
 
+Keep the screenshot at 16:10. A wider one loses its sides, and the logo goes
+first. When you replace a cover, delete its old `-800.webp` before you run the
+script, or phones keep the old picture.
+
+Four sites need a moment to look their best in a screenshot (last taken
+2026-12-22, all at 1440x900):
+
+- Dasani: 9.6s into the hero video, the whole bottle with its label.
+- Apothy: switched to English, at the start of the hero video.
+- Lufara: switched to Spanish (it has no English) and scrolled 2640px down,
+  where the menu bar and the full pile are both in view.
+- DR. Moghazy: 1s into the hero video, with reduced motion on. Without it the
+  title fades out again right after it comes in.
+
 | File               | Project                 | Live site |
 | ------------------ | ----------------------- | --------- |
 | `elo.webp`         | ELO Perfumes            | https://ahmedbadway.github.io/omar-berfun/ |
