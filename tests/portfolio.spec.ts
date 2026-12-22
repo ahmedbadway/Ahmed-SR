@@ -338,6 +338,34 @@ test.describe('rooftop scene', () => {
     await expect(next.locator('.scene-hint-inner')).toBeVisible();
   });
 
+  test('in a laptop window each sentence of the title keeps to one line and the hint stays off the arm', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A phone has its own layout.');
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    // Laptop screens, whole and with the browser's own bars taken off.
+    for (const [width, height] of [[1280, 593], [1280, 720], [1366, 657], [1366, 768], [1440, 789], [1440, 900], [1536, 730], [1728, 990]]) {
+      await page.setViewportSize({ width, height });
+      const at = await page.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const stage = box('.scene-stage');
+        const hint = box('.scene-hint-inner');
+        return {
+          lines: [...document.querySelectorAll('.scene .scene-line > span')].map((sentence) => {
+            const range = document.createRange();
+            range.selectNodeContents(sentence);
+            return range.getClientRects().length;
+          }),
+          left: (hint.left - stage.left) / stage.width,
+          bottom: (hint.bottom - stage.top) / stage.height,
+        };
+      });
+      expect(at.lines, `${width}x${height}`).toEqual([1, 1]);
+      // Painted in the picture: the raised arm starts a third of the way down
+      // and ends just short of the middle.
+      expect(at.bottom < 0.34 || at.left > 0.485, `${width}x${height}: hint at ${at.left}, ${at.bottom}`).toBe(true);
+    }
+  });
+
   test('the names take turns, one at a time, and loop back to the start', async ({ page }) => {
     // A whole loop (about 15s) plus two holds: longer than the default 30s on a busy machine.
     test.setTimeout(60_000);
