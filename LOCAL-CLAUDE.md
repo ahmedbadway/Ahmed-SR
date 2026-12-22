@@ -131,4 +131,5 @@ Decided by Ahmed on 2026-12-08. These win over CLAUDE.md for this project.
 ## 💬 Notes
 - `document.title` and the meta description switch with the language (`meta.*` keys). `og:` tags stay English because there is one URL and crawlers do not run JavaScript
 - `index.html` hardcodes "Eleven live projects" in its description; update it when the project list changes
-- **Found on 2026-12-22, not fixed yet (Ahmed decides):** in English, in laptop-sized windows (about 1280 to 1730px wide), the first-visit hint "Tap the glowing things" runs over Ahmed's arm and most of it cannot be read (1.0:1 at worst). On a phone held sideways, Work's lead line is under AA over ELO Perfumes and Dr. Ahmed Galal Clinic (2.7:1) and Amr Samir (4.1:1)
+- The title on the rooftop (`.scene-title`): each sentence keeps to one line in a laptop window, so the first-visit hint under it ends above Ahmed's raised arm; in a window much wider than the picture the words start past his elbow. The hint was measured at 40 window sizes in both languages: 5.3:1 at worst
+- **Found on 2026-12-22, not fixed yet (Ahmed decides):** on a phone held sideways, Work's lead line is under AA over ELO Perfumes and Dr. Ahmed Galal Clinic (2.7:1) and Amr Samir (4.1:1)

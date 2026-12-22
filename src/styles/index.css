@@ -794,17 +794,28 @@ html.pre-ar #root {
    since the artwork never mirrors). On portrait it is centred in the
    extended sky between the menu and the scene. */
 .scene-title {
+  /* Where the words start: in the sky beside the head. */
+  --title-start: max(1.5rem, calc(var(--stage-x) + var(--stage-w) * 0.4));
   position: absolute;
   z-index: 2;
-  left: max(1.5rem, calc(var(--stage-x) + var(--stage-w) * 0.4));
-  top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.11));
+  left: var(--title-start);
+  top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.085));
   width: max-content;
-  max-width: min(calc(var(--stage-w) * 0.42), calc(var(--vw) - 3rem));
+  /* All the sky up to the edge, so each sentence keeps to one line and the
+     hint under them ends above the raised arm. */
+  max-width: calc(var(--vw) - var(--title-start) - 1.5rem);
   color: var(--sky-text);
   text-align: start;
   pointer-events: none;
   animation: fade-rise 800ms var(--ease-out) 150ms backwards;
   transition: opacity 320ms var(--ease-out);
+}
+/* A window much wider than the picture cuts the top of its sky, and a very
+   low one has little of it: the words start past the elbow instead. */
+@media (min-aspect-ratio: 15/7), (max-height: 560px) {
+  .scene-title {
+    --title-start: calc(var(--stage-x) + var(--stage-w) * 0.5);
+  }
 }
 @media (max-aspect-ratio: 4/3) {
   .scene-title {
@@ -902,7 +913,12 @@ html[dir='rtl'] .scene-line {
   gap: 0.6rem;
   font-family: theme('fontFamily.mono');
   font-size: 0.8rem;
-  color: var(--sky-text-muted);
+  color: var(--sky-text);
+  /* Dark around the letters, for the stars and the glow around me. */
+  text-shadow:
+    0 0 3px var(--sky-text-shade),
+    0 0 8px var(--sky-text-shade),
+    0 0 14px var(--sky-text-shade);
   transition:
     opacity 500ms var(--ease-out),
     visibility 500ms;
