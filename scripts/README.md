@@ -30,8 +30,8 @@ Four sites need a moment to look their best in a screenshot (last taken
 - Apothy: switched to English, at the start of the hero video.
 - Lufara: switched to Spanish (it has no English) and scrolled 2640px down,
   where the menu bar and the full pile are both in view.
-- DR. Moghazy: 1s into the hero video, with reduced motion on. Without it the
-  title fades out again right after it comes in.
+- DR. Moghazy: 1s into the hero video, with reduced motion on, so its title
+  is in view.
 
 | File               | Project                 | Live site |
 | ------------------ | ----------------------- | --------- |
