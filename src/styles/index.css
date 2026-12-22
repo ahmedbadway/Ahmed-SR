@@ -1938,7 +1938,7 @@ html[dir='rtl'] .work-tag {
   place-items: center;
   border-radius: 50%;
 }
-.work-step:disabled {
+.work-step[aria-disabled='true'] {
   cursor: default;
   opacity: 0.4;
   transform: none;

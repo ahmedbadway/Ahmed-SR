@@ -640,6 +640,23 @@ test.describe('panels', () => {
     await expect(panel.locator('a.work-card[tabindex="0"]')).toHaveCount(1);
   });
 
+  test('an arrow button keeps focus at the last site, and the arrow keys carry on from there', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Arrow keys are a keyboard concern.');
+    await page.goto('/#/work');
+    const panel = workPanel(page);
+    await workReady(panel);
+    const next = panel.getByRole('button', { name: 'Next project' });
+    await next.focus();
+    await page.keyboard.press('End');
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(workLive(panel)).toHaveText(new RegExp(` ${PROJECT_COUNT - 1} of ${PROJECT_COUNT}$`));
+  });
+
   test('a site passed before its video has loaded plays it when it comes back', async ({ page }) => {
     // The videos stay on their way until the row has moved on.
     let arrive;
