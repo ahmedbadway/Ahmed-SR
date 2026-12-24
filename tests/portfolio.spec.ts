@@ -1026,7 +1026,8 @@ test.describe('music', () => {
     await radio.click();
     await expect(radio).toHaveAccessibleName(RADIO.on.en);
     await expect(page.locator('.scene-dial')).toHaveAttribute('data-on', '');
-    expect(fetched.length).toBeGreaterThan(0);
+    // The dial lights at once; the request reaches the test a moment later.
+    await expect.poll(() => fetched.length).toBeGreaterThan(0);
     await radio.click();
     await expect(radio).toHaveAccessibleName(RADIO.off.en);
     await expect(page.locator('.scene-dial')).not.toHaveAttribute('data-on', '');
