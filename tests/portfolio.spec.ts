@@ -1115,11 +1115,11 @@ test.describe('build your design (the tea)', () => {
     await expect(page.locator('section.scene')).toHaveAttribute('data-tea', '');
     await expect(teaRing(page).getByRole('button')).toHaveCount(5);
 
-    await makeTea(page, ['Clinic', '4–6 pages', 'Black & Gold']);
+    await makeTea(page, ['Clinic', '4-6 pages', 'Black & Gold']);
     // Every answer is a circle beside the glass.
     for (const name of [
       'Change the website type: Clinic',
-      'Change the size: 4–6 pages',
+      'Change the size: 4-6 pages',
       'Change the colors: Black & Gold',
     ]) {
       await expect(tea.getByRole('button', { name })).toBeVisible();
@@ -1131,7 +1131,7 @@ test.describe('build your design (the tea)', () => {
     await onScreen(page, send);
     const brief = decodeURIComponent(await send.getAttribute('href'));
     expect(brief).toMatch(/^https:\/\/wa\.me\/\d+\?text=Hi Ahmed/);
-    for (const line of ['Website: Clinic', 'Size: 4–6 pages', 'Colors: Black & Gold']) {
+    for (const line of ['Website: Clinic', 'Size: 4-6 pages', 'Colors: Black & Gold']) {
       expect(brief).toContain(line);
     }
     await noOverflow(page);
@@ -1160,11 +1160,11 @@ test.describe('build your design (the tea)', () => {
     // The WhatsApp button steps aside while a question is open.
     await expect(tea.getByRole('link', { name: 'Send my tea to Ahmed' })).toBeHidden();
 
-    await answer(page, '7–10 pages');
+    await answer(page, '7-10 pages');
     await expect(tea.getByRole('heading', { name: 'Your tea is ready' })).toBeVisible(BREW);
-    await expect(tea.getByRole('button', { name: 'Change the size: 7–10 pages' })).toBeVisible();
+    await expect(tea.getByRole('button', { name: 'Change the size: 7-10 pages' })).toBeVisible();
     const brief = decodeURIComponent(await tea.getByRole('link', { name: 'Send my tea to Ahmed' }).getAttribute('href'));
-    expect(brief).toContain('Size: 7–10 pages');
+    expect(brief).toContain('Size: 7-10 pages');
     expect(brief).not.toContain('1 page');
 
     // Tapping the circle being changed puts its question away.

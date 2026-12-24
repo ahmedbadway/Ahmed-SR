@@ -208,6 +208,16 @@ html[dir='rtl'] .font-mono:not([dir='ltr']) {
 :is(h1, h2, h3) {
   text-wrap: balance;
 }
+/* No single word left alone on a paragraph's last line. */
+:where(p) {
+  text-wrap: pretty;
+}
+/* Touch: no grey flash (each control has its own pressed state) and no zoom
+   on a quick double tap. */
+:where(a, button) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
 /* Arabic letterforms stack taller ascenders and dots than Latin, so display
    headings need more leading than the tight Latin setting. */
 html[dir='rtl'] :is(h1, h2, h3) {
@@ -365,6 +375,9 @@ html.pre-ar #root {
     transition:
       background-color 200ms ease,
       color 200ms ease;
+  }
+  .segmented > button:active {
+    color: var(--text);
   }
   .segmented > button:is([aria-pressed='true'], [aria-selected='true']) {
     background: var(--glass-fill-hover);
@@ -1152,6 +1165,9 @@ html[dir='rtl'] .menu-link {
   letter-spacing: 0;
   font-size: 1.45rem;
 }
+.menu-link:active {
+  color: var(--gold-soft);
+}
 .menu-link[aria-current='page']::before {
   content: '';
   width: 0.45rem;
@@ -1426,6 +1442,7 @@ html[dir='rtl'] .about-hint {
     text-decoration-color 160ms ease;
 }
 .about-back:hover,
+.about-back:active,
 .about-back:focus-visible {
   color: var(--sky-text);
   text-decoration-color: currentColor;
@@ -1655,7 +1672,7 @@ html:has(.tea[open]) .site-header {
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--text-muted);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 html[dir='rtl'] :is(.work-eyebrow, .work-title, .work-name) {
   letter-spacing: 0;
@@ -1718,6 +1735,17 @@ html[dir='rtl'] .work-eyebrow {
 @media (pointer: coarse) {
   .filter-chip {
     min-height: 2.75rem;
+  }
+}
+/* A mouse gets the same 44px target without a taller pill. */
+@media (pointer: fine) {
+  .filter-chip {
+    position: relative;
+  }
+  .filter-chip::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
   }
 }
 
