@@ -768,7 +768,7 @@ test.describe('panels', () => {
     await page.goto('/');
     await object(page, 'me').click();
     await expect.poll(() => flipAnimations(page), { timeout: 8000 }).toBe(0);
-    await aboutPanel(page).getByRole('button', { name: 'Close' }).click();
+    await aboutPanel(page).getByRole('button', { name: 'Back to the rooftop' }).click();
     // The turn runs backwards while the dialog is still open.
     await expect
       .poll(() => page.evaluate(() => document.getAnimations().some((a) => a.playbackRate < 0)))
@@ -824,7 +824,7 @@ test.describe('panels', () => {
     await expect(aboutDialog(page)).toHaveAttribute('aria-label', 'عنّي');
     await expect(aboutDialog(page).getByRole('heading', { level: 2 })).toHaveText('عن اللي عازمك على الشاي');
     // In Arabic too, focus starts on the X, not on the hint above it.
-    await expect(aboutDialog(page).locator('.about-close')).toBeFocused();
+    await expect(aboutDialog(page).locator('.roof-back')).toBeFocused();
     // 3-10 take مواقع, 11 and up take موقع.
     const noun = PROJECT_COUNT >= 3 && PROJECT_COUNT <= 10 ? 'مواقع' : 'موقع';
     await expect(wall.locator('.about-wall-big')).toHaveText(`${PROJECT_COUNT} ${noun} لايف.`);
@@ -987,9 +987,9 @@ test.describe('reduced transparency', () => {
     await page.goto('/');
     await solid('.menu-button');
     for (const [route, controls] of Object.entries({
-      about: ['.about-close'],
+      about: ['dialog[open] .roof-back'],
       work: ['.work-back', '.work-step'],
-      build: ['.tea-close'],
+      build: ['dialog[open] .roof-back'],
     })) {
       await page.goto(`/#/${route}`);
       await page.reload();

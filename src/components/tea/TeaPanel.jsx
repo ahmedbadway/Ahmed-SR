@@ -8,7 +8,7 @@ import { OPTIONS, QUESTIONS, typeFromLink } from '../../data/TeaOptions.js';
 import { HERO_GLASS_SRC, INTO, glassBox, glassPoint, teaLayout } from '../../data/TeaGeometry.js';
 import { clearLift, closeLift, openLift, skipLift } from '../../utils/TeaLift.js';
 import { stopTeaSounds, wakeTeaSounds, warmTeaSounds } from '../../utils/TeaSounds.js';
-import { CloseButton } from '../panels/GlassPanel.jsx';
+import RoofBack from '../panels/RoofBack.jsx';
 import TeaGlass from './TeaGlass.jsx';
 import TeaPicks from './TeaPicks.jsx';
 import TeaRing from './TeaRing.jsx';
@@ -279,11 +279,11 @@ export default function TeaPanel({ open }) {
     setRing({ question, edit: true, key: rings.current });
   };
 
-  // A tap or a key during the lift skips to the end. Escape and the X keep
-  // their own job.
+  // A tap or a key during the lift skips to the end. Escape and the way
+  // back keep their own job.
   const skip = (event) => {
     if (event.key === 'Escape') return;
-    const onClose = event.target.closest?.('.tea-close');
+    const onClose = event.target.closest?.('.roof-back');
     if (onClose && (event.type === 'pointerdown' || event.key === 'Enter' || event.key === ' ')) return;
     skipLift(liftRef.current);
   };
@@ -408,7 +408,7 @@ export default function TeaPanel({ open }) {
         </>
       ) : null}
 
-      <CloseButton onClick={closePanel} className="tea-close" />
+      <RoofBack className="roof-back-float" />
     </dialog>
   );
 }
