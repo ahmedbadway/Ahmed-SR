@@ -30,14 +30,14 @@ import StarSky from './StarSky.jsx';
 const SCENE = sceneLayer('hero-scene');
 
 // The intro loop (Ahmed, 2026-12-13): one name at a time, in this order. Each
-// fades in with its object's glow, holds, fades out, and only then does the
-// next arrive; after the radio it starts again from "About me", for as long
+// pops up in its bubble as its object lights, holds, goes, and only then does
+// the next arrive; after the radio it starts again from "About me", for as long
 // as the scene is on screen. It waits while the visitor points at or focuses
 // an object, so two names never show at once.
 const TOUR = ['me', 'tea', 'laptop', 'phone', 'radio'];
 const TOUR_START_MS = 1600; // after the title has settled
-const TOUR_SHOW_MS = 2200; // on screen, the 650ms fade-in included
-const TOUR_GAP_MS = 550; // dark between two names (the fade-out is 450ms)
+const TOUR_SHOW_MS = 2200; // on screen, the 400ms pop included
+const TOUR_GAP_MS = 550; // dark between two names (the bubble leaves in 180ms)
 const TOUR_REST_MS = 1200; // a longer breath before the loop starts over
 const TOUR_RESUME_MS = 900; // back after a hover, a focus or a closed panel
 
@@ -67,7 +67,7 @@ export default function HeroScene({ route, teaMissed }) {
   const held = hovering || focusing || radioSays || teaMissed;
 
   useEffect(() => {
-    // Names fading in and out move nothing, so reduced motion keeps the loop.
+    // Reduced motion keeps the loop: there the names only fade.
     if (panelOpen || held) return undefined;
     let timer = 0;
     const show = () => {
@@ -238,7 +238,7 @@ export default function HeroScene({ route, teaMissed }) {
               onClick={onRadio}
               style={hitStyle(obj)}
             >
-              <span className="scene-label" data-side={obj.label.side}>
+              <span className="scene-label font-display" data-below={obj.label.below ? '' : undefined}>
                 {radioLabel}
               </span>
             </button>
@@ -256,7 +256,7 @@ export default function HeroScene({ route, teaMissed }) {
               {obj.extras?.map((rect, i) => (
                 <span key={i} className="scene-hit-extra" aria-hidden="true" style={extraStyle(rect)} />
               ))}
-              <span className="scene-label" data-side={obj.label.side}>
+              <span className="scene-label font-display" data-below={obj.label.below ? '' : undefined}>
                 {t(obj.id === 'tea' && teaMissed ? 'scene.tea.missed' : obj.labelKey)}
               </span>
             </a>
