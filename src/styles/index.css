@@ -81,9 +81,9 @@
      brightest site (a white page, blurred and dimmed). */
   --work-shade-mid: oklch(0.13 0.02 265 / 0.12);
   --work-shade-edge: oklch(0.12 0.02 265 / 0.66);
-  --work-shade-head: oklch(0.12 0.02 265 / 0.55);
+  --work-shade-head: oklch(0.12 0.02 265 / 0.68);
   --work-shade-foot: oklch(0.12 0.02 265 / 0.6);
-  --work-shade-head-tablet: oklch(0.12 0.02 265 / 0.64);
+  --work-shade-head-tablet: oklch(0.12 0.02 265 / 0.72);
   --work-shade-short: oklch(0.12 0.02 265 / 0.56);
   --work-card-edge: oklch(1 0 0 / 0.22);
   --work-card-ring: oklch(1 0 0 / 0.04);
@@ -1618,14 +1618,14 @@ html:has(.tea[open]) .site-header {
   inset: 0;
   background:
     radial-gradient(ellipse at 50% 40%, var(--work-shade-mid), var(--work-shade-edge)),
-    linear-gradient(var(--work-shade-head), transparent 32%, transparent 56%, var(--work-shade-foot));
+    linear-gradient(var(--work-shade-head), transparent 40%, transparent 56%, var(--work-shade-foot));
 }
 /* Tablets and small laptops: the lead line sits lower over the picture. */
 @media (min-width: 640px) and (max-width: 1279px) {
   .work-bg-shade {
     background:
       radial-gradient(ellipse at 50% 40%, var(--work-shade-mid), var(--work-shade-edge)),
-      linear-gradient(var(--work-shade-head-tablet), transparent 36%, transparent 56%, var(--work-shade-foot));
+      linear-gradient(var(--work-shade-head-tablet), transparent 42%, transparent 56%, var(--work-shade-foot));
   }
 }
 /* A phone held sideways: the page scrolls over the picture, so any word can

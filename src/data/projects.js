@@ -68,6 +68,7 @@ export const projects = [
     tech: ['React', 'Tailwind', 'GSAP'],
     url: 'https://ahmedbadway.github.io/amr-zida/',
     image: 'amr-ziada.webp',
+    video: 'amr-ziada.mp4',
   },
   {
     id: 'dr-galal',
@@ -94,6 +95,7 @@ export const projects = [
     tech: ['React', 'Tailwind', 'Motion'],
     url: 'https://ahmedbadway.github.io/DR-Moghzy-/',
     image: 'moghazy.webp',
+    video: 'moghazy.mp4',
   },
   {
     id: 'apothy',
@@ -107,6 +109,7 @@ export const projects = [
     tech: ['React', 'Tailwind', 'Video', 'WhatsApp API'],
     url: 'https://ahmedbadway.github.io/Apothy-Beauty/',
     image: 'apothy.webp',
+    video: 'apothy.mp4',
   },
   {
     id: 'lufara',
@@ -119,6 +122,7 @@ export const projects = [
     tech: ['React', 'Tailwind', 'Motion'],
     url: 'https://ahmedbadway.github.io/Lufara/',
     image: 'lufara.webp',
+    video: 'lufara.mp4',
   },
   {
     id: 'amr-samir',
@@ -143,7 +147,7 @@ export const projects = [
       'An Arabic-first store for gold-plated jewelry, with a cart that writes the WhatsApp order for you: codes, quantities, and total.',
     description_ar:
       'متجر إكسسوارات مطلية بلون الدهب، عربي في الأساس، بسلة بتكتب طلب الواتساب لوحدها: الأكواد والكميات والإجمالي.',
-    tech: ['React', 'Tailwind', 'i18n', 'WhatsApp API'],
+    tech: ['JavaScript', 'Three.js', 'Lenis', 'WhatsApp API'],
     url: 'https://ahmedbadway.github.io/Mirva-jewels/',
     image: 'mirva.webp',
   },
@@ -160,6 +164,7 @@ export const projects = [
     tech: ['React', 'Tailwind'],
     url: 'https://www.hosniarcstudio.com/',
     image: 'hosni-arc.webp',
+    video: 'hosni-arc.mp4',
   },
 ];
 

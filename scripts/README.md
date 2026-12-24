@@ -23,13 +23,17 @@ Keep the screenshot at 16:10. A wider one loses its sides, and the logo goes
 first. When you replace a cover, delete its old `-800.webp` before you run the
 script, or phones keep the old picture.
 
-Four sites need a moment to look their best in a screenshot (last taken
-2026-12-22, all at 1440x900):
+Nothing refreshes these by itself: when a site is redesigned, retake its cover
+here, and its video (below) if it has one. Mirva, Dr. Ahmed Galal, ELO, Nefeera
+and Hosni Arc were last taken on 2026-12-24, the rest on 2026-12-22 or before,
+all at 1440x900. Some need a moment to look their best:
+
 
 - Dasani: 9.6s into the hero video, the whole bottle with its label.
 - Apothy: switched to English, at the start of the hero video.
 - Lufara: switched to Spanish (it has no English) and scrolled 2640px down,
   where the menu bar and the full pile are both in view.
+- Mirva: 7s after it opens, once the chain has woven through the name.
 - DR. Moghazy: 1s into the hero video, with reduced motion on, so its title
   is in view.
 
@@ -50,7 +54,9 @@ Four sites need a moment to look their best in a screenshot (last taken
 # Work videos
 
 Behind Work, the site in the middle plays its own hero video, muted and on a
-loop. Three sites have one; the rest show their cover. They live in
+loop. Every site with a hero video has one (Ahmed, 2026-12-24); Dr. Ahmed Galal,
+Amr Samir and Mirva have none (Mirva's went with its black redesign) and show
+their cover. They live in
 `public/work/`, each with a poster of its first frame beside it (same name,
 `.webp`), and are named in the `video` field of `src/data/projects.js`.
 
@@ -59,6 +65,11 @@ loop. Three sites have one; the rest show their cover. They live in
 | `dasani.mp4`  | Dasani, `public/videos/Dasani.mp4`         | 640px wide, 0.9MB   |
 | `nefeera.mp4` | Nefeera, `public/assets/video/hero.mp4`    | 464px wide, 0.7MB   |
 | `elo.mp4`     | omar-berfun, `public/video/bg.mp4`         | 960px wide, from 0.5s in, 0.6MB |
+| `amr-ziada.mp4` | live site, `videos/Home-1.mp4`           | 576px wide, first 12s, 0.7MB |
+| `apothy.mp4`  | live site, `videos/background.mp4`         | 624px wide, 0.2MB   |
+| `lufara.mp4`  | live site, `videos/lufara_combined.mp4`    | 640px wide, from 18.2s in, 0.3MB |
+| `moghazy.mp4` | live site, `videos/hero-video.mp4`         | 13s to 18s, cropped to 560x890 from 8,110: no blood, no words, 0.3MB |
+| `hosni-arc.mp4` | live site, `assets/videos/hero-bg.mp4`   | 640px wide, 0.5MB   |
 
 The page shows them blurred and dimmed, so a small, soft file looks the same
 as the original. To add or replace one (keep it under about 1MB, no sound):
