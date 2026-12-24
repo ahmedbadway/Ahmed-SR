@@ -50,7 +50,7 @@ ffmpeg -i public/video/<name>.mp4 -frames:v 1 -c:v libwebp -quality 70 public/vi
 
 ## 5. Text over pictures and video
 
-`contrast.py` checks two colours. Over a picture, measure the text against the real pixels behind it: screenshot each text box with the text hidden, take the brightest pixel behind it (the darkest for dark text), and check that against the text colour. Do it at 375, 768, 1024 and 1440px, in both languages, and for every background a page can show (each site, each video frame range). Fix with a shade or scrim token, not by changing the brand colour. Record the worst ratio in `LOCAL-CLAUDE.md` and say which tokens must not get lighter.
+`contrast.py` checks two colours. Over a picture, measure the text against the real pixels behind it: screenshot each text box with the text hidden, take the brightest pixel behind it (the darkest for dark text), and check that against the text colour. Do it at 375, 768, 1024 and 1440px and on a phone held sideways (844x390), in both languages, and for every background a page can show (each site, each video frame range). Where the page scrolls over a fixed picture, any word can land on any part of it: use an even shade there, not a gradient. Fix with a shade or scrim token, not by changing the brand colour. Record the worst ratio in `LOCAL-CLAUDE.md` and say which tokens must not get lighter.
 
 ## 6. Generated images and sound
 
@@ -119,4 +119,4 @@ Make the effect come from the client's product (start lights for a racer, a cup 
 
 ## Sources
 
-Sections 1 to 7 come from Ahmed-SR. Section 8 is from Emil Kowalski's design engineering skill (full original at commit `aab0d19`) and motion-craft (TikTok @charles.unemployed). Section 9 is from the same channel, reviewed 2026-12-24; the phone and needs columns are ours.
+Sections 1 to 7 come from Ahmed-SR. Section 8 is from Emil Kowalski's design engineering skill (full original in the `ahmedbadway/Ahmed-SR` repo at commit `aab0d19`) and motion-craft (TikTok @charles.unemployed). Section 9 is from the same channel, reviewed 2026-12-24; the phone and needs columns are ours.

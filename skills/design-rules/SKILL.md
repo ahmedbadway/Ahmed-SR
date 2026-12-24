@@ -11,6 +11,8 @@ Rules about tracking, uppercase and italics are for Latin text only.
 
 ## 1. Before code
 
+**On a site that is already approved**, these rules never change the look by themselves. Fix what nobody sees as design (contrast, touch, states, line breaks), list what would change the look, and let Ahmed decide.
+
 1. Read the room: page kind, audience, words Ahmed used, references, existing brand. Trust-first sites (clinics, public services) get calmer layout and motion than the taste of the day.
 2. State the design read in one line: *"Reading this as: [page] for [audience], [vibe], direction: [one from design-directions, or none]."*
 3. Layout first, without colours or fonts. Then remove: hide everything except the one main thing, and delete whatever the page does not miss. Detail and motion come last.
@@ -124,7 +126,7 @@ Look at real screenshots at 375, 768 and 1440px, both languages, both themes. Fi
 
 ## Sources
 
-Merged on 2026-12-24. The full originals are in this repo's git history at commit `aab0d19`.
+Merged on 2026-12-24. The full originals are in the git history of the `ahmedbadway/Ahmed-SR` repo at commit `aab0d19`.
 
 | Source | Mostly in |
 |---|---|

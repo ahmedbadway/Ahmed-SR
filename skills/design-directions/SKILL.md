@@ -130,6 +130,6 @@ The footer can be a picture moment: one wide scene whose sky is the page's own b
 
 ## Sources
 
-Shortened on 2026-12-24 from the taste-skill package: `soft-skill`, `minimalist-skill`, `brutalist-skill`, `gpt-tasteskill`. Full originals at commit `aab0d19`. Left out: fixed cream palettes, font lists, stock photo links, the fake "Python random" step.
+Shortened on 2026-12-24 from the taste-skill package: `soft-skill`, `minimalist-skill`, `brutalist-skill`, `gpt-tasteskill`. Full originals in the `ahmedbadway/Ahmed-SR` repo at commit `aab0d19`. Left out: fixed cream palettes, font lists, stock photo links, the fake "Python random" step.
 
 Colour sets, named looks, textures and the footer idea: TikTok @charles.unemployed, reviewed 2026-12-24. Colours sampled from his video frames, so close to his, not exact; contrast measured by us.

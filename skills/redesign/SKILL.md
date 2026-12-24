@@ -51,4 +51,4 @@ Show Ahmed the list as Issue | Where | Fix, then mockups (CLAUDE.md, mockup firs
 
 ## Sources
 
-Shortened on 2026-12-24 from `redesign-skill` and taste-skill §11 (originals at commit `aab0d19`).
+Shortened on 2026-12-24 from `redesign-skill` and taste-skill §11 (originals in the `ahmedbadway/Ahmed-SR` repo at commit `aab0d19`).
