@@ -57,7 +57,7 @@ cat <<'EOF'
 [Ahmed's session setup]
 Before working on the first task in this session, without being asked:
 1. Follow CLAUDE.md (already loaded) and read LOCAL-CLAUDE.md if it exists.
-2. Read every skill in CLAUDE.md's "Always read" table, plus the direction skill that fits the brief.
+2. Read every skill in CLAUDE.md's "Always read" table, plus skills/design-directions/SKILL.md when choosing the look of a new site.
 3. Before any motion beyond hover and fade, read skills/interactive-motion/SKILL.md.
 4. Before saying a task is done, run the "Checks & testing" skills listed in CLAUDE.md.
 Do not tell Ahmed you read them; just work by them. Reply in Egyptian Arabic.
