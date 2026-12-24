@@ -59,6 +59,11 @@
   --glow-cool: oklch(0.82 0.1 232);
   --glow-tea: oklch(0.76 0.13 46); /* red amber, like tea held to a lamp */
 
+  /* The comic bubbles that name the objects: ink on paper, like the lines the
+     scene is drawn with. */
+  --ink: oklch(0.17 0.02 265);
+  --paper: oklch(0.975 0.012 95);
+
   /* Star canvas colours (StarSky.jsx converts them for the canvas). */
   --star-cool: oklch(0.96 0.015 260);
   --star-warm: oklch(0.95 0.035 80);
@@ -683,81 +688,136 @@ html.pre-ar #root {
   outline-color: color-mix(in oklch, var(--glow-tea) 80%, transparent);
 }
 
-/* The object's name, shown on hover and keyboard focus, pinned to a point of
-   the scene (--lx, --ly) whatever size its hit area takes. */
+/* The object's name in a comic speech bubble (Ahmed's pick, 2026-12-24), shown
+   by the intro loop, on hover and on keyboard focus. The tip of its tail sits
+   on a point of the artwork (--lx, --ly); --tail is how far along the bubble
+   that tail hangs, so a bubble near the screen's edge can lean inward and
+   still point at its object. It pops out of the tip and shrinks back into it. */
 .scene-label {
+  --tail: 50%;
   position: absolute;
   left: calc(var(--stage-w) * var(--lx) - var(--x0));
   top: calc(var(--stage-h) * var(--ly) - var(--y0));
-  translate: -50% -100%;
-  padding: 0.45rem 0.85rem;
-  border-radius: 9999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-lo);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: var(--text);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  translate: calc(var(--tail) * -1) calc(-100% - 14px);
+  transform-origin: var(--tail) calc(100% + 14px);
+  padding: 0.55em 1em 0.6em;
+  border: 3px solid var(--ink);
+  border-radius: 22px 24px 21px 25px;
+  background: var(--paper);
+  box-shadow: 0 8px 22px var(--shadow-deep);
+  color: var(--ink);
+  font-size: clamp(0.9375rem, calc(var(--stage-w) * 0.0148), 1.375rem);
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(0, 4px, 0);
+  transform: scale(0.4) rotate(6deg);
   transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
+    opacity 180ms var(--ease-out),
+    transform 180ms ease-in;
 }
-.scene-label[data-side='below'] {
-  translate: -50% 0;
-  transform: translate3d(0, -4px, 0);
+/* The tail: the ink shape, and the paper inside it that opens into the bubble. */
+.scene-label::before,
+.scene-label::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tail) - 16px);
+  top: calc(100% - 1px);
+  width: 32px;
+  height: 20px;
+  background: var(--ink);
+  clip-path: path('M1 0 C6 9 9 14 17 19 C16 13 20 7 28 0 Z');
 }
-.scene-hit:focus-visible .scene-label,
-.scene-hit[data-says] .scene-label {
+.scene-label::after {
+  background: var(--paper);
+  clip-path: path('M4.5 0 C8 7 10 10 14.5 14 C14.5 9 18 4 23.5 0 Z');
+}
+/* Wide screens have room under the table, so the phone's name hangs below it
+   and leaves the laptop in view. */
+@media (min-aspect-ratio: 5/4) and (min-height: 501px) {
+  .scene-label[data-below] {
+    top: calc(var(--stage-h) * var(--ly-below) - var(--y0));
+    translate: calc(var(--tail) * -1) 14px;
+    transform-origin: var(--tail) -14px;
+  }
+  .scene-label[data-below]::before,
+  .scene-label[data-below]::after {
+    top: auto;
+    bottom: calc(100% - 1px);
+    scale: 1 -1;
+  }
+}
+/* Upright: the table is near the right edge. */
+@media (max-aspect-ratio: 5/4) {
+  .scene-hit[data-obj='tea'] .scene-label {
+    --tail: 62%;
+  }
+  .scene-hit[data-obj='laptop'] .scene-label {
+    --tail: 72%;
+  }
+  .scene-hit[data-obj='phone'] .scene-label {
+    --tail: 78%;
+  }
+}
+/* A phone held sideways: smaller, lower, and clear of the menu and title. */
+@media (min-aspect-ratio: 4/3) and (max-height: 500px) {
+  .scene-label {
+    margin-top: 10px;
+    padding: 0.3em 0.8em 0.35em;
+    border-width: 2.5px;
+    border-radius: 16px 18px 15px 19px;
+    font-size: 0.8125rem;
+  }
+  .scene-hit[data-obj='me'] .scene-label {
+    --tail: 28%;
+  }
+  .scene-hit[data-obj='radio'] .scene-label {
+    --tail: 84%;
+  }
+}
+.scene-hit[data-lit] .scene-label,
+.scene-hit[data-says] .scene-label,
+.scene-hit:focus-visible .scene-label {
   opacity: 1;
   transform: none;
+  transition: none;
+  animation: label-pop 400ms linear;
 }
 @media (hover: hover) and (pointer: fine) {
   .scene-hit:hover .scene-label {
     opacity: 1;
     transform: none;
+    transition: none;
+    animation: label-pop 400ms linear;
+  }
+}
+@keyframes label-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-10deg);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.12) rotate(3deg);
+    animation-timing-function: ease-in-out;
+  }
+  72% {
+    transform: scale(0.96) rotate(-1.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
   }
 }
 
 /* Intro loop (HeroScene): one object at a time lights to full with its name,
-   holds, and fades before the next; then it starts over. Touch screens have
+   holds, and goes before the next; then it starts over. Touch screens have
    no hover, so this is where phones learn the names. */
 .scene:not([data-zoom]) .scene-glow[data-lit] {
   opacity: 1;
   transition-duration: 700ms;
-}
-/* A name in the loop arrives slowly (a soft fade and a small rise), so it
-   reads on its own, and leaves a little quicker. */
-.scene-hit[data-lit] .scene-label {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 650ms var(--ease-out),
-    transform 650ms var(--ease-out);
-}
-.scene-label {
-  transition:
-    opacity 450ms var(--ease-out),
-    transform 250ms var(--ease-out);
-}
-@media (hover: none) {
-  .scene-hit:not([data-music]) .scene-label {
-    padding: 0.3rem 0.65rem;
-    font-size: 0.75rem;
-  }
-  /* The laptop and the phone sit near the screen's edge on a phone, so their
-     tags hang toward the middle instead of centring on the point. */
-  .scene-hit[data-obj='laptop'] .scene-label {
-    translate: -72% -100%;
-  }
-  .scene-hit[data-obj='phone'] .scene-label {
-    translate: -82% 0;
-  }
 }
 
 /* Dims the scene while the camera flies into the laptop. */
@@ -854,6 +914,21 @@ html[dir='rtl'] .scene-line {
 @media (max-aspect-ratio: 4/3) {
   .scene-line {
     font-size: clamp(1.75rem, calc(var(--vw) * 0.076), 2.9rem);
+  }
+}
+
+/* Nearly square, like a tablet on its side: too little sky above the picture
+   for the title, which ran under the menu buttons and Ahmed's bubble. It sits
+   beside his head, as on wider screens. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 4/3) {
+  .scene-title {
+    left: calc(var(--stage-x) + var(--stage-w) * 0.41);
+    top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--stage-y) + var(--stage-h) * 0.085));
+    bottom: auto;
+    display: block;
+  }
+  .scene-line {
+    font-size: clamp(1.25rem, calc(var(--vw) * 0.034), 2.5rem);
   }
 }
 
@@ -1085,8 +1160,7 @@ html[dir='rtl'] .scene-hint-inner {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel:not(.work),
-  .scene-label {
+  .glass-panel:not(.work) {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2203,8 +2277,10 @@ html[dir='rtl'] .work-tag {
   .scene-title {
     animation-name: fade-in;
   }
-  .scene-label {
+  /* The bubble fades where it stands instead of popping. */
+  .scene-hit .scene-label {
     transform: none;
+    animation-name: fade-in;
   }
 }
 

@@ -386,6 +386,18 @@ test.describe('rooftop scene', () => {
         })
       )
       .toBe('1');
+    // Every bubble is whole on screen, wherever its object stands.
+    const cut = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.scene-label')]
+        .filter((label) => {
+          label.style.cssText = 'transform: none; transition: none; animation: none';
+          const box = label.getBoundingClientRect();
+          label.style.cssText = '';
+          return box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight;
+        })
+        .map((label) => label.textContent)
+    );
+    expect(cut).toEqual([]);
     // After the radio it starts over from About me.
     await expect(object(page, 'me')).toHaveAttribute('data-lit', '', { timeout: 6000 });
 

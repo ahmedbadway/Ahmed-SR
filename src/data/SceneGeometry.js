@@ -52,8 +52,8 @@ export const SKY_CUTOUT = { x: 13, y: 24, w: 36, h: 14 };
 
 // The five objects, in the order the glow travels and Tab moves. Four open a
 // route; the radio (`music`) plays and stops the ambient track instead.
-// `label` is where the object's name appears on hover and focus (percent of
-// the scene) and whether it hangs above or below that point.
+// `label` is the point the tail of the object's bubble touches (percent of the
+// scene); `below` is its height where the bubble hangs under the object.
 //
 // `hit` is the invisible hit area, in percent of the scene. The areas never
 // overlap, at any screen size: they only touch, and where they touch the
@@ -82,7 +82,7 @@ export const OBJECTS = [
       { x0: { of: 'radio', edge: 'x0' }, x1: { of: 'tea', edge: 'x0' }, y0: { of: 'radio', edge: 'y1' }, y1: 100 },
       { x0: { of: 'tea', edge: 'x0' }, x1: 63.6, y0: { max: [{ of: 'tea', edge: 'y1' }, 82.9] }, y1: 100 },
     ],
-    label: { x: 32, y: 22, side: 'above' },
+    label: { x: 32, y: 22 },
   },
   {
     id: 'laptop',
@@ -92,21 +92,21 @@ export const OBJECTS = [
     extras: [
       { x0: { of: 'tea', edge: 'x1' }, x1: { of: 'phone', edge: 'x0' }, y0: { of: 'phone', edge: 'y0' }, y1: 82.9 },
     ],
-    label: { x: 75, y: 56.5, side: 'above' },
+    label: { x: 75, y: 56.5 },
   },
   {
     id: 'tea',
     route: '/build',
     labelKey: 'scene.tea',
     hit: { small: true, cx: 61.25, w: 6.2, y0: 68.3, h: 9.3 },
-    label: { x: 61.25, y: 66.3, side: 'above' },
+    label: { x: 61.25, y: 66.3 },
   },
   {
     id: 'phone',
     route: '/contact',
     labelKey: 'scene.phone',
     hit: { small: true, cx: 78.35, w: 7.6, y0: 79.6, h: 4.2 },
-    label: { x: 78.3, y: 85, side: 'below' },
+    label: { x: 78.3, y: 79.5, below: 85 },
   },
   {
     // The old radio on the wall corner, between the raised arm and the first
@@ -114,7 +114,7 @@ export const OBJECTS = [
     id: 'radio',
     music: true,
     hit: { small: true, cx: 51.88, w: 10.6, y0: 48.6, h: 12.4 },
-    label: { x: 51.88, y: 47.6, side: 'above' },
+    label: { x: 51.88, y: 47.6 },
   },
 ];
 
@@ -145,7 +145,8 @@ function resolve(value, axis) {
 }
 
 // Inline custom properties for one hit area: its four edges (--x0 ... --y1)
-// and its label point (--lx, --ly, fractions of the stage).
+// and its label point (--lx, --ly, and --ly-below for a name that hangs under its object
+// on wide screens; fractions of the stage).
 export function hitStyle(obj) {
   return {
     '--x0': edgeOf(obj.hit, 'x0'),
@@ -154,6 +155,7 @@ export function hitStyle(obj) {
     '--y1': edgeOf(obj.hit, 'y1'),
     '--lx': Number((obj.label.x / 100).toFixed(4)),
     '--ly': Number((obj.label.y / 100).toFixed(4)),
+    '--ly-below': obj.label.below && Number((obj.label.below / 100).toFixed(4)),
   };
 }
 
