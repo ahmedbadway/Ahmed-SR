@@ -8,7 +8,7 @@ import { CATEGORIES, projects } from '../../data/projects.js';
 import { BACK, BACK_RATIO, CROP_LEFT, PAN, WALL } from '../../data/AboutGeometry.js';
 import { clearFlip, closeFlip, openFlip, skipFlip } from '../../utils/AboutFlip.js';
 import { WORDMARK } from '../Logo.jsx';
-import { CloseButton } from './GlassPanel.jsx';
+import RoofBack from './RoofBack.jsx';
 
 const meObject = () => takeOpener() ?? document.querySelector('.scene-hit[data-obj="me"]');
 
@@ -46,11 +46,11 @@ export default function AboutPanel({ open }) {
       clearFlip(flipRef.current);
       if (!dialog.open) {
         dialog.showModal();
-        // Focus starts on the X in both languages. The browser would pick the
+        // Focus starts on the way back in both languages. The browser would pick the
         // hint above it (the first control) whenever React drew the dialog
         // itself, as it does for an Arabic visit, instead of keeping the
         // prerendered English.
-        dialog.querySelector('.about-close')?.focus({ preventScroll: true });
+        dialog.querySelector('.roof-back')?.focus({ preventScroll: true });
       }
       flipRef.current = openFlip(dialog, { moving: hasNavigated() && !prefersReducedMotion() && !reopening });
       return;
@@ -110,11 +110,11 @@ export default function AboutPanel({ open }) {
     };
   }, []);
 
-  // A tap or a key during the turn skips to the end. Escape, the X and the
-  // hint keep their own job (focus starts on the X, so Enter and Space there close).
+  // A tap or a key during the turn skips to the end. Escape, the way back
+  // and the hint keep their own job (focus starts on the first, so Enter and Space there close).
   const skip = (event) => {
     if (event.key === 'Escape') return;
-    const onClose = event.target.closest?.('.about-close, .about-back');
+    const onClose = event.target.closest?.('.roof-back, .about-back');
     if (onClose && (event.type === 'pointerdown' || event.key === 'Enter' || event.key === ' ')) return;
     skipFlip(flipRef.current);
   };
@@ -181,7 +181,7 @@ export default function AboutPanel({ open }) {
         </div>
 
         {/* The dialog opens with focus here, not on the hint above it. */}
-        <CloseButton onClick={closePanel} className="about-close" />
+        <RoofBack className="roof-back-float" />
       </div>
 
       <p className="about-word font-display" aria-hidden="true">

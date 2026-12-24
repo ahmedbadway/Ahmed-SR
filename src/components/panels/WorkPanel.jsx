@@ -8,6 +8,7 @@ import { CATEGORIES, coverSrc, coverSrcSet, posterSrc, projects, videoSrc } from
 import { hideBrokenImage } from '../../utils/HideBrokenImage.js';
 import { WorkRail, onWarmWork } from '../../utils/WorkRail.js';
 import GlassPanel from './GlassPanel.jsx';
+import RoofBack from './RoofBack.jsx';
 
 const FILTERS = ['all', ...CATEGORIES];
 // A card is about three quarters of a phone's width and three eighths of a
@@ -32,7 +33,7 @@ function countFor(filter) {
 // with a gold button to the live site. A tap on the middle card opens the
 // site too; a tap on a card at the side brings it to the middle. Arrows,
 // a drag, a swipe or the keyboard move along; the filter narrows the row.
-// The back pill, Escape and browser Back fly the camera out to the rooftop.
+// The way back, Escape and browser Back fly the camera out to the rooftop.
 export default function WorkPanel({ open }) {
   const { t, lang } = useLang();
   const reduced = useReducedMotion();
@@ -202,10 +203,7 @@ export default function WorkPanel({ open }) {
     >
       <div ref={pageRef} className="work-page" onKeyDown={onKeyDown}>
         <header className="work-head">
-          <button type="button" onClick={closePanel} className="glass-pill work-back">
-            <ArrowLeft size={16} weight="bold" aria-hidden="true" className="rtl:-scale-x-100" />
-            {t('work.back')}
-          </button>
+          <RoofBack className="work-back" />
           <p className="work-eyebrow font-mono">{t('work.eyebrow').replace('{sites}', sites)}</p>
           <h2 id="work-title" className="work-title font-display">
             {t('work.title')}

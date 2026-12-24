@@ -1379,7 +1379,7 @@ html[dir='rtl'] .about-wall-small {
   position: absolute;
   z-index: 2;
   left: clamp(1.5rem, calc(var(--vw) * 0.07), 7rem);
-  top: max(calc(1.5rem + env(safe-area-inset-top)), calc(var(--vh) * 0.12));
+  top: max(calc(5.25rem + env(safe-area-inset-top)), calc(var(--vh) * 0.12));
   max-width: min(54rem, calc(var(--vw) * 0.64));
 }
 html[dir='rtl'] .about-copy .scene-name {
@@ -1454,19 +1454,122 @@ html[dir='rtl'] .about-back:hover svg {
   }
 }
 
-/* Floats on the sky like the menu button it stands in for. Top right in
-   both languages, physical like the menu button: the corners are picked
-   against the artwork, and the title owns the upper left. The tea page's X
-   is the same. */
-.about-close,
-.tea-close {
+/* The way back to the rooftop (panels/RoofBack.jsx), in the corner reading
+   starts from. The view is the hero picture itself, already loaded. */
+.roof-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  font-size: 0.925rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+  text-shadow: 0 1px 8px var(--sky-text-shade);
+  transition: color 160ms ease;
+}
+.roof-back:focus-visible {
+  border-radius: 14px;
+}
+.roof-back-view {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 44px;
+  overflow: hidden;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px var(--shadow-deep);
+}
+.roof-back-view > span {
+  position: absolute;
+  inset: 0;
+  background-position: 66% 40%;
+  background-size: 210px auto;
+  transition: transform 200ms var(--ease-out);
+}
+.roof-back-view > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: none;
+  filter: drop-shadow(0 0 3px var(--shadow-deep));
+}
+.roof-back:active {
+  color: var(--gold);
+}
+.roof-back:active .roof-back-view {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .roof-back:hover {
+    color: var(--gold);
+  }
+  .roof-back:hover .roof-back-view > span {
+    transform: scale(1.1);
+  }
+}
+.roof-back-float {
   position: absolute;
   z-index: 3;
-  top: max(1rem, env(safe-area-inset-top));
-  right: max(1rem, env(safe-area-inset-right));
-  background: var(--glass-float);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-start: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+@media (min-width: 1024px) {
+  .roof-back-float {
+    inset-block-start: max(1.5rem, env(safe-area-inset-top));
+    inset-inline-start: 1.75rem;
+  }
+}
+/* No room for the words: beside the tea's question on anything narrower than
+   a laptop, and on a phone held sideways, where the title owns the upper
+   left. The picture shrinks to a square with an arrow on it. */
+@media (max-width: 1023px) {
+  .tea .roof-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tea .roof-back-view {
+    width: 44px;
+  }
+  .tea .roof-back-view > span {
+    filter: brightness(0.55);
+  }
+  .tea .roof-back-view > svg {
+    display: block;
+  }
+}
+@media (min-aspect-ratio: 4/3) and (max-height: 500px) {
+  .roof-back-float {
+    inset-inline: auto;
+    right: max(1rem, env(safe-area-inset-right));
+  }
+  .roof-back-float .roof-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .roof-back-float .roof-back-view {
+    width: 44px;
+  }
+  .roof-back-float .roof-back-view > span {
+    filter: brightness(0.55);
+  }
+  .roof-back-float .roof-back-view > svg {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roof-back:hover .roof-back-view > span,
+  .roof-back:active .roof-back-view {
+    transform: none;
+  }
 }
 
 /* The word that pops out of Ahmed and flies through the camera as the
@@ -2650,17 +2753,23 @@ html[dir='rtl'] .tea-hint {
 }
 
 /* Reduce transparency: the controls that float on a picture turn solid (the
-   menu button and the language switch, both X's, the bubbles and the circles). It comes after their
+   menu button and the language switch, the bubbles and the circles). It comes after their
    own rules so it wins over them. */
 @media (prefers-reduced-transparency: reduce) {
   .menu-button,
   .lang-button,
-  .about-close,
-  .tea-close,
   .tea-bubble,
   .tea-pick-button {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  /* The words lie straight on the picture, so they get a plate of their own. */
+  .roof-back {
+    border-radius: 14px;
+    background: var(--glass-solid);
+  }
+  .roof-back-label {
+    padding-inline-end: 0.9rem;
   }
 }
