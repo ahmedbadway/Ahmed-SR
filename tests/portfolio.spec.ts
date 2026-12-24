@@ -148,10 +148,9 @@ test.describe('page shell', () => {
       }
     });
     await page.goto('/');
-    // The prerendered page is there either way: the menu and the switch to
-    // Arabic only work once the app is.
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    await menuPanel(page).getByRole('button', { name: 'العربية' }).click();
+    // The prerendered page is there either way: the switch to Arabic only
+    // works once the app is.
+    await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
     expect(errors).toEqual([]);
@@ -283,7 +282,7 @@ test.describe('rooftop scene', () => {
     }
   });
 
-  test('Tab reaches the menu, then the objects in their glow order, in both languages', async ({
+  test('Tab reaches the menu and the language, then the objects in their glow order, in both languages', async ({
     page,
     request,
     isMobile,
@@ -292,7 +291,7 @@ test.describe('rooftop scene', () => {
     const radio = (await hasTrack(request)) ? RADIO.off : RADIO.waiting;
     const order = async () => {
       const names = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         await page.keyboard.press('Tab');
         names.push(
           await page.evaluate(() => {
@@ -305,13 +304,13 @@ test.describe('rooftop scene', () => {
     };
     await page.goto('/');
     await expect(object(page, 'me')).toHaveAccessibleName('About me');
-    expect(await order()).toEqual(['Open menu', 'About me', 'See my work', 'Build your design', 'Contact me', radio.en]);
+    expect(await order()).toEqual(['Open menu', 'العربية', 'About me', 'See my work', 'Build your design', 'Contact me', radio.en]);
     await page.evaluate(() => window.localStorage.setItem('ab-lang', 'ar'));
     await page.reload();
     // The Arabic render replaces the prerendered English one; wait for it, so
     // the first Tab does not land on a node that is about to be swapped out.
     await expect(object(page, 'me')).toHaveAccessibleName('عنّي');
-    expect(await order()).toEqual(['افتح القائمة', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني', radio.ar]);
+    expect(await order()).toEqual(['افتح القائمة', 'English', 'عنّي', 'شوف شغلي', 'اعمل تصميمك', 'كلّمني', radio.ar]);
   });
 
   test('the title is the name as one h1, then the invitation, and the hint shows once per visit', async ({ page, context }) => {
@@ -399,6 +398,8 @@ test.describe('rooftop scene', () => {
     await expect(page.locator('.scene-hit[data-lit]')).toHaveCount(1, { timeout: 3000 });
 
     // Keyboard focus on an object holds it too, while its focus ring shows the name.
+    // The menu, the language, then me.
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(object(page, 'me')).toBeFocused();
@@ -916,9 +917,8 @@ test.describe('menu', () => {
 });
 
 test.describe('language', () => {
-  test('switches to Arabic with RTL from the menu and persists across reloads', async ({ page }) => {
+  test('switches to Arabic with RTL straight from the rooftop and persists across reloads', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Open menu' }).click();
     await page.getByRole('button', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');

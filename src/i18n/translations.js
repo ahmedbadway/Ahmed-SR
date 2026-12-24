@@ -16,7 +16,6 @@ export const translations = {
     'nav.contact': 'Contact',
     'nav.build': 'Build your design',
 
-    'lang.switch': 'Switch language',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
@@ -172,7 +171,6 @@ export const translations = {
     'nav.contact': 'تواصل',
     'nav.build': 'اعمل تصميمك',
 
-    'lang.switch': 'تغيير اللغة',
     'lang.en': 'English',
     'lang.ar': 'العربية',
 
