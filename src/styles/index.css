@@ -81,9 +81,9 @@
      brightest site (a white page, blurred and dimmed). */
   --work-shade-mid: oklch(0.13 0.02 265 / 0.12);
   --work-shade-edge: oklch(0.12 0.02 265 / 0.66);
-  --work-shade-head: oklch(0.12 0.02 265 / 0.55);
+  --work-shade-head: oklch(0.12 0.02 265 / 0.68);
   --work-shade-foot: oklch(0.12 0.02 265 / 0.6);
-  --work-shade-head-tablet: oklch(0.12 0.02 265 / 0.64);
+  --work-shade-head-tablet: oklch(0.12 0.02 265 / 0.72);
   --work-shade-short: oklch(0.12 0.02 265 / 0.56);
   --work-card-edge: oklch(1 0 0 / 0.22);
   --work-card-ring: oklch(1 0 0 / 0.04);
@@ -354,40 +354,6 @@ html.pre-ar #root {
     .glass-pill:hover {
       background: var(--glass-fill-hover);
       border-color: var(--glass-border-strong);
-    }
-  }
-
-  /* Two or three options in one pill: the language switch. */
-  .segmented {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 9999px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-fill);
-  }
-  .segmented > button {
-    height: 2.5rem;
-    padding-inline: 1rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-  }
-  .segmented > button:active {
-    color: var(--text);
-  }
-  .segmented > button:is([aria-pressed='true'], [aria-selected='true']) {
-    background: var(--glass-fill-hover);
-    color: var(--gold);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .segmented > button:not([aria-pressed='true'], [aria-selected='true']):hover {
-      color: var(--text);
     }
   }
 }
@@ -1137,10 +1103,15 @@ html[dir='rtl'] .scene-hint-inner {
   left: 0;
   padding: max(1rem, env(safe-area-inset-top)) 1rem;
   pointer-events: none;
+  display: flex;
+  direction: ltr;
+  gap: 0.5rem;
 }
-.menu-button {
+.menu-button,
+.lang-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   height: 2.75rem;
   padding-inline: 0.7rem 0.95rem;
@@ -1149,6 +1120,11 @@ html[dir='rtl'] .scene-hint-inner {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   pointer-events: auto;
+}
+.lang-button {
+  padding-inline: 1.05rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 .menu-link {
   display: flex;
@@ -1618,14 +1594,14 @@ html:has(.tea[open]) .site-header {
   inset: 0;
   background:
     radial-gradient(ellipse at 50% 40%, var(--work-shade-mid), var(--work-shade-edge)),
-    linear-gradient(var(--work-shade-head), transparent 32%, transparent 56%, var(--work-shade-foot));
+    linear-gradient(var(--work-shade-head), transparent 40%, transparent 56%, var(--work-shade-foot));
 }
 /* Tablets and small laptops: the lead line sits lower over the picture. */
 @media (min-width: 640px) and (max-width: 1279px) {
   .work-bg-shade {
     background:
       radial-gradient(ellipse at 50% 40%, var(--work-shade-mid), var(--work-shade-edge)),
-      linear-gradient(var(--work-shade-head-tablet), transparent 36%, transparent 56%, var(--work-shade-foot));
+      linear-gradient(var(--work-shade-head-tablet), transparent 42%, transparent 56%, var(--work-shade-foot));
   }
 }
 /* A phone held sideways: the page scrolls over the picture, so any word can
@@ -2674,10 +2650,11 @@ html[dir='rtl'] .tea-hint {
 }
 
 /* Reduce transparency: the controls that float on a picture turn solid (the
-   menu button, both X's, the bubbles and the circles). It comes after their
+   menu button and the language switch, both X's, the bubbles and the circles). It comes after their
    own rules so it wins over them. */
 @media (prefers-reduced-transparency: reduce) {
   .menu-button,
+  .lang-button,
   .about-close,
   .tea-close,
   .tea-bubble,

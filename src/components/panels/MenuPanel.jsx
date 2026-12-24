@@ -15,7 +15,8 @@ const LINKS = [
   { route: '/build', key: 'nav.build', accent: true },
 ];
 
-// The glass menu button and its panel. The button sits in the top-left sky
+// The glass menu button, the language switch beside it (always in view:
+// Ahmed, 2026-12-24) and the menu's panel. The buttons sit in the top-left sky
 // in both languages: the scene is never mirrored, and the top-right sky
 // belongs to the title.
 export default function MenuPanel({ route, open, onOpenChange }) {
@@ -64,6 +65,7 @@ export default function MenuPanel({ route, open, onOpenChange }) {
           <Logo withWordmark={false} />
           <List size={20} weight="bold" aria-hidden="true" />
         </button>
+        <LanguageToggle />
       </header>
 
       <GlassPanel
@@ -118,7 +120,6 @@ export default function MenuPanel({ route, open, onOpenChange }) {
               ))}
             </ul>
           ) : null}
-          <LanguageToggle />
         </div>
 
         <p className="mt-5 text-xs text-faint">
