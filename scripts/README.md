@@ -105,6 +105,12 @@ into `hero-scene` with an AI image edit (Higgsfield, Seedream 5.5) on
 2026-12-13. A fresh export of the original scene will not have it, so paint it
 in again on the new export and cut `hero-radio.png` from that same canvas.
 
+The phone's cutout in the original export did not fit the phone (it took in
+some table and laptop and missed the bottom edge, so the glow drew a second,
+crooked phone). `hero-phone` was traced again by hand from the scene on
+2026-12-24, and the bite the same shape took out of `hero-laptop` was filled.
+With a fresh export, check each cutout against the scene first.
+
 # Tea glass (the Build page)
 
 The tea page (`#/build`, `src/components/tea/`) shows one glass in five
