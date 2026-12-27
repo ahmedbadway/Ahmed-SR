@@ -23,6 +23,9 @@ export default defineConfig(({ isSsrBuild }) => ({
     __TEA_SOUNDS__: JSON.stringify(TEA_SOUNDS),
   },
   build: {
+    // Vite 7 only targets iOS 16 and up by default. Keep the Vite 5 list so older
+    // iPhones still open the site.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     outDir: isSsrBuild ? 'dist-ssr' : 'dist',
     sourcemap: false,
     // The SSR pass only feeds scripts/prerender.mjs; it must not wipe the
