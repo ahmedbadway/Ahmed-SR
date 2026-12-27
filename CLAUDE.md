@@ -56,7 +56,7 @@ When a skill mentions `${CLAUDE_SKILL_DIR}`, it means that skill's own folder (e
 | Choosing the look of a new site | `skills/design-directions/SKILL.md` (soft premium, editorial minimal, brutalist Swiss, Awwwards scroll: pick one section or none, and say which in one line before coding; also colour starting sets and named looks) |
 | Redesign an existing site | `skills/redesign/SKILL.md` |
 | Any motion beyond hover and fade: a scene, camera move, flip, lift, drag, floating cards, video behind content | `skills/interactive-motion/SKILL.md` (mockup-first, one clock, reduced motion per feature, video, contrast over pictures, testing) |
-| Ahmed says "جهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 11-step review, including security + report) |
+| Ahmed says "جهز للتسليم" or "جاهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 11-step review, including security + report) |
 
 ### Checks & testing (run before saying done)
 | Skill | Path | What to run |
