@@ -18,15 +18,16 @@ Rules about tracking, uppercase and italics are for Latin text only.
 3. Layout first, without colours or fonts. Then remove: hide everything except the one main thing, and delete whatever the page does not miss. Detail and motion come last.
 4. Familiar pages keep familiar layouts: a shop should work like the shops people already use. Spend originality on pictures, type, colour and one signature moment.
 5. **Two-step reflex check.** If someone could guess the palette and style from the client's field alone, rework it. If they could guess it from "that field, but avoiding the cliché", rework it again.
+   **Swap test:** put another client's name and logo on the page. If it still fits, it is too general: take shapes, textures, colours and details from this client's own trade, tools and materials.
 6. Do not repeat the previous project's palette, font pair or hero layout.
 
 ## 2. Layout
 
 - One thing is seen first on each screen. Squint: if two things stand out, quieten one. Cropping in on the best part of a picture usually beats adding an element.
-- **Hero:** fits the first screen with the CTA visible. Headline 2 lines at most on desktop, subtext 20 words at most, one main CTA and at most one secondary. At most 4 text elements. It needs a real visual, not a gradient blob. Logos, stats and trust lines go below it.
+- **Hero:** fits the first screen with the CTA visible. Headline 2 lines at most on desktop, subtext 20 words at most, one main CTA and at most one secondary. At most 4 text elements. It needs a real visual, not a gradient blob. Logos, stats and trust lines go below it. A stranger can say what is offered and what to do next within 3 seconds.
 - Prefer a split, offset or asymmetric hero. Centre it only when the message itself is the design.
 - Nav on one line on desktop, 80px high at most.
-- One job per section: a short headline (about 8 words), up to 25 words of text, one visual or one CTA.
+- One job per section: a short headline (about 8 words), up to 25 words of text, one visual or one CTA. Each section answers a question the page has not answered yet, and shows proof (a picture, a real example, a real number). If it repeats, delete it.
 - Vary the sections: 8 sections use at least 4 different layouts, and image-beside-text never runs 3 times in a row. Headline and its paragraph stack; do not float a small paragraph in the opposite corner.
 - Spacing has rhythm: tight inside a group, at least double between groups, more above a heading than below it.
 - Cards only when elevation means something; try spacing first. Never a card inside a card. Bento has exactly as many cells as there is content, and 2 or 3 of them carry an image or a tint.
@@ -66,11 +67,12 @@ Rules about tracking, uppercase and italics are for Latin text only.
 ## 5. Components
 
 - Every interactive element has hover, active, visible focus, loading, empty and error states. Every error and empty state offers a next step.
-- Buttons say what they do in 1 to 3 words, on one line. One label per intent across the page: do not mix "Contact us" and "Let's talk". Tap area 44px or more, by a pseudo-element when the icon is small. The main CTA is bigger than feels normal. Delete sits far from save.
-- Forms: label above the field, never a placeholder as label; error below it, shown after the person leaves the field. Inputs 16px or more, or iPhones zoom. Real `<form>` so Enter submits; the button is disabled and relabelled while it sends; a failed request says what happened and offers a retry. Right keyboard: `type="email"`, `type="tel"`, `inputmode="numeric"`, `autocomplete="one-time-code"`, `enterkeyhint`.
+- Buttons say what they do in 1 to 3 words, on one line. One label per intent across the page: do not mix "Contact us" and "Let's talk". The confirmation uses the button's own word: «احجز» then «تم الحجز», not «تم الإرسال». Tap area 44px or more, by a pseudo-element when the icon is small. The main CTA is bigger than feels normal. Delete sits far from save.
+- Forms: label above the field, never a placeholder as label; error below it, shown after the person leaves the field. Inputs 16px or more, or iPhones zoom. Real `<form>` so Enter submits; the button is disabled and relabelled while it sends; a failed request says what happened and offers a retry. Right keyboard: `type="email"`, `type="tel"`, `inputmode="numeric"`, `autocomplete="one-time-code"`, `enterkeyhint`. Never block pasting.
 - Hover effects only inside `@media (hover: hover) and (pointer: fine)`. Nothing depends on hover.
 - Touch: `:active` states with a transparent tap highlight, `touch-action: manipulation` on buttons, `scroll-snap` and a faded edge on carousels. No dead gaps between menu links.
-- Images reserve their space with `aspect-ratio`. Product shots on white: `mix-blend-mode: multiply` in light mode, a real cut-out for dark.
+- Images reserve their space with `aspect-ratio`. Product shots on white: `mix-blend-mode: multiply` in light mode, a real cut-out for dark. A short loop is a muted video with a poster, never a GIF.
+- **Real content breaks layouts.** Try every card, list and heading with a very long name, a very short one and a missing value, in both languages. Text wraps or clamps (`min-width: 0` on flex children), and an empty field hides its label too.
 - Toasts pause while hovered or focused.
 - Phosphor icons, one weight that matches the text beside them. No hand-drawn SVG illustrations.
 - Sheets: `overscroll-behavior: contain`. Anchors: `scroll-margin-top`. Menus and popovers must not be clipped by `overflow: hidden`; use `<dialog>` or the popover API.
@@ -102,6 +104,7 @@ Scenes, scroll-telling, gestures and video are in `interactive-motion`.
 
 ## 8. The AI look: do not ship
 
+- A near-black page with one bright green or orange accent; every block the same rounded card with the same grey shadow
 - Three equal icon cards; the big-number stats block as a template; a card border around everything
 - A small uppercase label above every heading (1 per 3 sections at most, hero included); section numbers (01 / 02) unless it is a real sequence
 - Coloured stripe on one side of a card; diagonal stripe backgrounds; decorative grid lines, dots, crosshairs
@@ -122,7 +125,9 @@ Look at real screenshots at 375, 768 and 1440px, both languages, both themes. Fi
 2. How many font sizes, accents and radii are there?
 3. Do the hero, nav and buttons keep to sections 2 and 5?
 4. What was removed?
-5. Would a stranger say "AI made that"? If yes, it is not done.
+5. Does it pass the swap test (section 1)?
+6. Which screen is the weakest? Put it beside the same screen on a strong real site in the field, name the biggest difference, and fix it.
+7. Would a stranger say "AI made that"? If yes, it is not done.
 
 ## Sources
 
@@ -134,4 +139,5 @@ Merged on 2026-12-24. The full originals are in the git history of the `ahmedbad
 | Impeccable lite (`skills/impeccable`) | 1, 4, 8, 9 |
 | Emil Kowalski's design engineering (`skills/emil-design-eng`, animations.dev) | 7 |
 | TikTok @charles.unemployed (133 design videos reviewed 2026-12-24; he credits Emil Kowalski, Josh Puckett, Dan Liu, Diego Haz and others), including the design-craft and motion-craft plugins | 1, 2, 3, 4, 5, 7, 8 |
+| Added 2027-01-01: frontend-design (`anthropics/skills`), taste-skill 2.6, web-design-guidelines (`vercel-labs/agent-skills`). Left out: taste's minimum of 8 sections, English-only typography rules, their scripts and hooks | 1, 2, 5, 8, 9 |
 | WCAG 2.2 AA (large text sizes corrected: the originals said 18px) | 4 |
