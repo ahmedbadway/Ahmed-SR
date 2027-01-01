@@ -86,6 +86,7 @@ When a skill mentions `${CLAUDE_SKILL_DIR}`, it means that skill's own folder (e
 - **Mockup first for new pages, new interactions and redesigns:** a small HTML mockup with the real images, recorded as short desktop and phone videos, 2 to 4 options with one recommended. Ahmed picks, then code (see interactive-motion). Small fixes and anything already decided: straight to code, no wireframes
 - **PascalCase** for components and JS files: `HeroSection.jsx`, `Navbar.jsx`
 - **kebab-case** for image names: `hero-box.jpg` (see Client Image System)
+- **Bugs:** find the cause before changing code. Reproduce it, read the whole error, check what changed last, and say the cause in one line. After the fix, repeat the same steps that showed the bug. If two fixes fail, stop and look for the cause again
 - After every edit: flag unused or redundant code for deletion
 - `.env` created and added to `.gitignore` before first commit
 - CSS variables for every color (OKLCH preferred) — no hardcoding
@@ -136,6 +137,7 @@ Everything else: ask first. Never: Redux or global state libraries, styled-compo
 ## 🤖 Claude Code Workflow
 How Ahmed works: page by page. For each page, mockups and discussion first, then one branch and one PR for that page, delivery-ready. He merges himself. When he says "read" or "understand", only learn the code; do not suggest changes.
 
+0. **Understand first:** before big work (a new page, a redesign, a new feature), say in one line what you understood. If something missing would change the result, ask before starting and do not guess: at most 3 questions in one message, each with your recommended answer, so Ahmed can reply "تمام". Look up facts yourself instead of asking. Small fixes and anything already decided: do them without asking
 1. **Before starting (automatically, never wait to be asked):** if you do not see `[Ahmed's session setup]` in your context (the hook did not run), run `bash setup.sh` yourself first. Then read this file, then `LOCAL-CLAUDE.md` if it exists, then the "Always read" skills, then the chosen section of `design-directions` for a new site. If `setup.sh` printed setup problems, tell Ahmed first
 2. **Project brief (`LOCAL-CLAUDE.md`):**
    - If it is missing or still the empty template and Ahmed's message does not give the basics, ask him in ONE short message for: client name, field, pages, main CTA, WhatsApp number. Everything else: choose sensible defaults and list them
@@ -286,4 +288,4 @@ my-project/
 
 ---
 
-**Last updated:** December 24, 2026
+**Last updated:** January 1, 2027
